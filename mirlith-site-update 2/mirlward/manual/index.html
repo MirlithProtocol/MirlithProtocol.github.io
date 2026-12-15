@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mirlward — user manual (beta)</title>
+<meta name="description" content="User manual for Mirlward v0.1.0-beta, a verifiable offline tool for Bitcoin seed phrases and keys."><meta name="robots" content="index, nofollow">
+<meta name="color-scheme" content="dark">
+<style>
+  :root{
+    --stone:        #15191b;
+    --stone-deep:   #0f1314;
+    --limestone:    #e9e6df;
+    --muted:        #97a09d;
+    --faint:        #5b6562;
+    --patina:       #6fb5a4;
+    --patina-dim:   #4a8678;
+    --seam:         #232a2c;
+    --rust:         #c98a6b;   /* used only for "stop" notes */
+    --serif: "Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --sans: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,system-ui,sans-serif;
+    --mono: ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{
+    margin:0;
+    background:radial-gradient(120% 90% at 50% -10%, #1b2123 0%, var(--stone) 46%, var(--stone-deep) 100%) fixed;
+    color:var(--limestone);
+    font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  .frame{margin:0 auto;max-width:860px;padding:72px 32px 56px}
+  @media (max-width:640px){.frame{padding:40px 18px 40px}}
+  .back{font-family:var(--mono);font-size:11px;letter-spacing:.12em;margin:0 0 40px}
+  .back a{color:var(--muted);text-decoration:none}
+  .back a:hover{color:var(--patina)}
+  header{text-align:center}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:var(--patina);margin:0 0 26px;padding-left:.42em}
+  .wordmark{font-family:var(--serif);font-weight:400;font-size:clamp(40px,10vw,64px);line-height:1;letter-spacing:.01em;margin:0;color:var(--limestone);text-shadow:0 1px 0 #000,0 -1px 0 rgba(255,255,255,.04)}
+  .rule{width:54px;height:2px;margin:28px auto;background:var(--patina);box-shadow:0 0 18px -2px var(--patina-dim)}
+  .lede{font-family:var(--serif);font-size:clamp(17px,3vw,20px);line-height:1.62;max-width:32em;margin:0 auto}
+  .status{font-family:var(--mono);font-size:12px;letter-spacing:.04em;color:var(--muted);margin:28px auto 0}
+
+  .body{margin:48px auto 0;max-width:46em}
+  .body h2{font-family:var(--mono);font-weight:400;font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--patina);margin:56px 0 6px;scroll-margin-top:24px}
+  .body h3{font-family:var(--serif);font-weight:400;font-size:26px;line-height:1.25;margin:0 0 18px;color:var(--limestone)}
+  .body p,.body li{font-family:var(--serif);font-size:17px;line-height:1.62}
+  .body p{margin:0 0 14px}
+  .body ol,.body ul{margin:0 0 14px;padding-left:1.4em}
+  .body li{margin:0 0 8px}
+  .body a{color:var(--patina);text-decoration:none;border-bottom:1px solid var(--patina-dim)}
+  .body a:hover{color:#8fd0c0;border-color:#8fd0c0}
+  .body strong{font-weight:600}
+  code,pre{font-family:var(--mono);font-size:13px;color:var(--limestone)}
+  p code,li code{font-size:.84em;background:var(--stone-deep);border:1px solid var(--seam);border-radius:3px;padding:1px 5px;overflow-wrap:anywhere}
+  pre{background:var(--stone-deep);border:1px solid var(--seam);border-radius:4px;padding:14px 16px;overflow-x:auto;line-height:1.7;margin:0 0 16px}
+  .val{font-family:var(--mono);font-size:.86em;color:var(--patina);word-break:break-all}
+
+  section.step{border-top:1px solid var(--seam);padding-top:8px;margin-top:56px}
+  .label{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;margin:0 0 6px}
+
+  figure{margin:22px 0 14px}
+  figure img{display:block;width:100%;height:auto;border:1px solid var(--seam);border-radius:4px;background:#f3ecdd}
+  figcaption{font-family:var(--serif);font-style:italic;font-size:15px;color:var(--muted);margin:8px 2px 0}
+
+  .check{border-left:2px solid var(--patina);padding:6px 0 6px 16px;margin:0 0 18px}
+  .check .label{color:var(--patina)}
+  .stop{border-left:2px solid var(--rust);padding:6px 0 6px 16px;margin:0 0 18px}
+  .stop .label{color:var(--rust)}
+  .note{border:1px solid var(--seam);border-radius:4px;background:rgba(15,19,20,.55);padding:14px 18px;margin:0 0 18px}
+  .note .label{color:var(--muted)}
+  .check p:last-child,.stop p:last-child,.note p:last-child{margin-bottom:0}
+  .more{font-family:var(--mono);font-size:12px;letter-spacing:.04em;color:var(--muted)}
+  .more a{border-bottom-color:var(--seam)}
+
+  .toc{border:1px solid var(--seam);border-radius:4px;padding:18px 22px;margin:0 0 10px;background:rgba(15,19,20,.55)}
+  .toc ol{margin:0;padding-left:1.4em;columns:2;column-gap:32px}
+  @media (max-width:640px){.toc ol{columns:1}}
+  .toc li{font-size:16px;margin:0 0 6px;break-inside:avoid}
+
+  .contact{margin:56px 0 0;text-align:center;font-family:var(--mono);font-size:13px;letter-spacing:.03em}
+  .contact a{color:var(--patina);text-decoration:none;border-bottom:1px solid var(--patina-dim);padding-bottom:2px}
+  .contact a:hover{color:#8fd0c0;border-color:#8fd0c0}
+  .colophon{margin-top:48px;padding-top:22px;border-top:1px solid var(--seam);text-align:center;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--faint);line-height:1.9}
+  .colophon a{color:var(--faint);text-decoration:none;border-bottom:1px solid transparent}
+  .colophon a:hover{color:var(--muted);border-bottom-color:var(--faint)}
+  a:focus-visible{outline:2px solid var(--patina);outline-offset:3px;border-radius:2px}
+
+  .toc .lbl{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+  .body h2{font-family:var(--serif);font-size:25px;letter-spacing:0;text-transform:none;color:var(--limestone);margin:52px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--seam)}
+  .body h3{font-size:19px;margin:24px 0 6px;color:var(--limestone)}
+  .callout{border-left:2px solid var(--patina);padding:6px 0 6px 16px;margin:18px 0}
+  .callout.warn{border-left-color:var(--rust)}
+  .callout .lbl{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--patina);margin:0 0 6px}
+  .callout.warn .lbl{color:var(--rust)}
+  .callout ol{margin-bottom:0}
+  .callout p[style]{color:inherit}
+  .mono{font-family:var(--mono);font-size:.86em;word-break:break-all}
+  .callout .mono{color:var(--patina)}
+  .code{font-family:var(--mono);font-size:.84em;background:var(--stone-deep);border:1px solid var(--seam);border-radius:3px;padding:1px 5px}
+</style>
+</head>
+<body>
+  <main class="frame">
+    <p class="back"><a href="../">&larr; Mirlward</a> &middot; <a href="/learn/">Library</a></p>
+
+    <header>
+      <p class="eyebrow">Mirlward &middot; user manual</p>
+      <h1 class="wordmark">User manual</h1>
+      <div class="rule" aria-hidden="true"></div>
+      <p class="lede">A verifiable, safe-by-default offline tool for Bitcoin seed phrases and keys.</p>
+      <p class="status">Beta &middot; English &middot; applies to the single-file release mirlward_beta.html (v0.1.0-beta)</p>
+    </header>
+
+    <div class="body">
+      <p class="note">Want to try each step with screenshots first? See the <a href="../guide/">hands-on guide</a>.</p>
+
+<div class="toc">
+    <div class="lbl">Contents</div>
+    <ol>
+      <li><a href="#what">What Mirlward is</a></li>
+      <li><a href="#safety">Safety first: use it offline</a></li>
+      <li><a href="#get">Get the file &amp; verify it</a></li>
+      <li><a href="#generate">Generate a new seed</a></li>
+      <li><a href="#verify">Verify a backup (the ritual)</a></li>
+      <li><a href="#tool">Verify this tool</a></li>
+      <li><a href="#passphrase">The optional passphrase</a></li>
+      <li><a href="#addresses">Address types explained</a></li>
+      <li><a href="#scope">What Mirlward does not do</a></li>
+      <li><a href="#faq">Troubleshooting &amp; FAQ</a></li>
+      <li><a href="#standards">Standards &amp; verification</a></li>
+    </ol>
+  </div>
+
+  <h2 id="what">1 · What Mirlward is</h2>
+  <p>Mirlward is a single web page you run on your own computer to work with a Bitcoin <strong>seed phrase</strong> — the 12 or 24 English words that back up a wallet. It does three things:</p>
+  <ul>
+    <li><strong>Generates</strong> a new seed phrase with correct math (a valid BIP39 checksum).</li>
+    <li><strong>Verifies a backup</strong> — checks a phrase for typos and then shows you the wallet's fingerprint and first addresses, so you can confirm your paper backup restores the <em>right</em> wallet before you rely on it.</li>
+    <li><strong>Verifies itself</strong> — lets you prove the Mirlward file you are running has not been tampered with.</li>
+  </ul>
+  <p>It is built for people who hold their own keys and cannot afford a silent mistake — including users in high-risk environments. It is a maintained, verifiable successor to older single-page seed tools.</p>
+
+  <h2 id="safety">2 · Safety first: use it offline</h2>
+  <p>Your seed phrase is the master key to your money. Anyone who sees it controls the coins, and if you lose it there is no recovery. Treat this manual's safety notes as part of the tool.</p>
+  <div class="callout warn">
+    <span class="lbl">Do this for a real backup</span>
+    <ol>
+      <li>Save the Mirlward file to a USB stick.</li>
+      <li>Move it to a computer that is <strong>disconnected from the internet</strong> (air-gapped) — ideally one booted from a clean live USB.</li>
+      <li>Open the file there. Mirlward makes <strong>zero network requests</strong>, so it works with no connection at all.</li>
+      <li>Write the words on paper, in order. Never take a photo, never type them into a phone note or the cloud.</li>
+      <li>When finished, close the page (this wipes everything from memory) and wipe or physically secure the machine.</li>
+    </ol>
+  </div>
+  <p>You can also try Mirlward online just to explore how it works — but never enter a seed phrase that protects real money while your computer is online.</p>
+
+  <h2 id="get">3 · Get the file &amp; verify it</h2>
+  <p>Download Mirlward only from its official source. Because it is a single file, you can check that your copy is exactly the published one:</p>
+  <ol>
+    <li>Note the official <strong>SHA-256 pin</strong> published with the release.</li>
+    <li>Compute your file's hash — either inside Mirlward (section “Verify this tool”), or in a terminal. It is <strong>one file</strong>; only the command differs by operating system, and the resulting hash is identical:
+      <pre>sha256sum mirlward_beta.html                    # Linux
+shasum -a 256 mirlward_beta.html                # macOS
+certutil -hashfile mirlward_beta.html SHA256    # Windows</pre>
+    </li>
+    <li>Compare. If the two strings are identical, your copy is authentic. If not, do not use it.</li>
+  </ol>
+  <div class="callout">
+    <span class="lbl">Current beta pin</span>
+    <p style="margin:0"><span class="mono">55cb0b107bf19165a881b041316c8a124245efb2619778474db91d070065ddc2</span></p>
+    <p style="margin:6px 0 0;font-size:14px;color:var(--muted)">This value belongs to the beta build described by this manual. Each new release has its own pin — always compare against the pin published alongside the exact version you downloaded.</p>
+  </div>
+
+  <h2 id="generate">4 · Generate a new seed</h2>
+  <p>In section <strong>01</strong> of Mirlward:</p>
+  <ol>
+    <li>Click <strong>Generate 24 words</strong> (recommended) or <strong>Generate 12 words</strong>.</li>
+    <li>The words appear numbered, in order. The note confirms the entropy size and that the checksum is valid.</li>
+    <li>Write them down on paper, in the exact order shown.</li>
+    <li>Click <strong>Clear</strong> when done, or just close the page.</li>
+  </ol>
+  <p>The randomness comes from your browser's cryptographic random number generator. For the highest assurance, generate on an offline machine.</p>
+
+  <h2 id="verify">5 · Verify a backup (the ritual)</h2>
+  <p>This is the heart of Mirlward. Most self-custody disasters are a mistyped word or a backup that quietly restores a different wallet. This flow catches both. In section <strong>02</strong>:</p>
+  <ol>
+    <li><strong>Type the phrase</strong> into the box — 12, 15, 18, 21 or 24 English words separated by single spaces.</li>
+    <li>If you used a <strong>passphrase</strong> when you created the wallet, enter it too (see section 7). Leave it empty otherwise.</li>
+    <li>Choose how many addresses to show (5, 10 or 20).</li>
+    <li>Click <strong>Verify &amp; show wallet</strong>.</li>
+  </ol>
+  <p>Mirlward first checks the phrase. If a word is misspelled or the checksum fails, it tells you exactly which word or that the checksum is wrong — <em>before</em> deriving anything. If the phrase is valid, it shows:</p>
+  <ul>
+    <li>the wallet's <strong>key fingerprint</strong>,</li>
+    <li>the account public keys (<strong>xpub</strong>) for legacy and native-SegWit accounts,</li>
+    <li>the <strong>first addresses</strong> of each type.</li>
+  </ul>
+  <div class="callout ok">
+    <span class="lbl">The confirmation step</span>
+    <p style="margin:0">Open your existing wallet, look at its receive addresses, and confirm they match the list Mirlward shows. <strong>If they match, this backup restores the same wallet.</strong> If they do not match, stop — the phrase, the passphrase, or the word order is wrong, and the paper backup is not safe to rely on.</p>
+  </div>
+
+  <h2 id="tool">6 · Verify this tool</h2>
+  <p>Section <strong>03</strong> lets the file prove it is genuine. Drag the Mirlward <span class="code">.html</span> file onto the drop area (or click to choose it). Mirlward computes the file's SHA-256 and shows it. Paste the official published pin into the box: a green <strong>MATCH</strong> means your copy is byte-for-byte the real release; a red <strong>NO MATCH</strong> means it differs and must not be trusted with a real seed.</p>
+  <p>This works fully offline and is the same check as the terminal commands in section 3 — just built into the page.</p>
+
+  <h2 id="passphrase">7 · The optional passphrase</h2>
+  <p>BIP39 supports an optional <strong>passphrase</strong>, sometimes called the “25th word.” It is combined with your seed phrase to produce a completely different wallet. It is <em>not</em> stored in the words — you must remember it separately.</p>
+  <div class="callout warn">
+    <span class="lbl">Important</span>
+    <p style="margin:0">The passphrase is case-sensitive and every character matters. A different passphrase (or none) yields entirely different addresses. If your real wallet used a passphrase, you must enter the exact same one here, or the addresses will not match. Losing the passphrase means losing access even if you still have the words.</p>
+  </div>
+
+  <h2 id="addresses">8 · Address types explained</h2>
+  <p>Mirlward shows two standard address families so you can match whichever your wallet uses:</p>
+  <ul>
+    <li><strong>Legacy (P2PKH)</strong> — addresses beginning with <span class="code">1</span>, derived at <span class="mono">m/44'/0'/0'</span>. The original Bitcoin address format.</li>
+    <li><strong>Native SegWit (P2WPKH, bech32)</strong> — addresses beginning with <span class="code">bc1</span>, derived at <span class="mono">m/84'/0'/0'</span>. The modern default in most current wallets, with lower fees.</li>
+  </ul>
+  <p>Both come from the same seed. When comparing with your wallet, match the type your wallet actually uses — most 2026 wallets use <span class="code">bc1</span> by default.</p>
+
+  <h2 id="scope">9 · What Mirlward does not do</h2>
+  <ul>
+    <li>It does <strong>not</strong> send, receive, or spend coins. It never touches the network or a wallet balance.</li>
+    <li>It does <strong>not</strong> store anything. Reloading the page wipes memory by design.</li>
+    <li>It supports the <strong>English</strong> BIP39 wordlist only.</li>
+    <li>It does <strong>not</strong> yet support SLIP39 / Shamir backups, or non-secp256k1 chains (for example Zcash shielded addresses). These may come as separate, clearly-scoped modules later.</li>
+  </ul>
+
+  <h2 id="faq">10 · Troubleshooting &amp; FAQ</h2>
+  <h3>“Checksum mismatch”</h3>
+  <p>One or more words are wrong, or the order is off. Re-check each word against your paper backup. In a valid BIP39 phrase the last word encodes a checksum, so a single wrong word is caught here.</p>
+  <h3>“Word not recognised”</h3>
+  <p>That word is not in the English BIP39 wordlist. Check spelling. Note some words are only four letters long on purpose (the first four letters are unique). Mirlward is English-only.</p>
+  <h3>The addresses don't match my wallet</h3>
+  <p>Most common causes, in order: (1) your wallet used a passphrase you didn't enter; (2) you're comparing the wrong address type (legacy vs <span class="code">bc1</span>); (3) your wallet uses a non-standard derivation path; (4) a word or the word order is wrong. Work through them one at a time.</p>
+  <h3>Is it safe to paste my real seed here?</h3>
+  <p>Only on a machine you trust, ideally offline. Mirlward never transmits anything, but any tool is only as safe as the computer it runs on.</p>
+  <h3>Why should I trust Mirlward over another single-page tool?</h3>
+  <p>Because you don't have to trust it — you can verify it. The file has a published hash and a reproducible build, and its derivations are checked byte-for-byte against the official BIP32/BIP39 test vectors (see section 11).</p>
+
+  <h2 id="standards">11 · Standards &amp; verification</h2>
+  <p>Mirlward implements the Bitcoin standards exactly, with no custom cryptography:</p>
+  <ul>
+    <li><strong>BIP39</strong> — mnemonic generation, checksum, and seed derivation (PBKDF2-HMAC-SHA512, 2048 iterations).</li>
+    <li><strong>BIP32</strong> — hierarchical key derivation, with standard <span class="mono">HASH160</span> (RIPEMD160∘SHA256) fingerprints.</li>
+    <li><strong>BIP44</strong> (legacy) and <strong>BIP84</strong> (native SegWit) account and address derivation.</li>
+    <li><strong>bech32</strong> (BIP173) address encoding.</li>
+  </ul>
+  <p>Every one of these is verified byte-for-byte against the official test vectors and against independently-audited reference libraries. The published conformance corpus lets any auditor reproduce the check. Nothing external loads at runtime: the wordlist, elliptic-curve math, RIPEMD160, and bech32 are all inside the single file.</p>
+    </div>
+
+    <p class="contact"><a href="mailto:mirlwardofficial@proton.me">mirlwardofficial@proton.me</a></p>
+
+    <footer class="colophon">
+      Text of <a href="https://github.com/mirlward/mirlward/blob/v0.1.0-beta/mirlward_manual.html" rel="noopener">mirlward_manual.html</a> at v0.1.0-beta &middot; Apache-2.0<br>
+      Independent research &middot; ORCID <a href="https://orcid.org/0009-0007-0632-1365" rel="noopener">0009-0007-0632-1365</a>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<!--
+  SPDX-FileCopyrightText: 2026 Mirlward contributors
+  SPDX-License-Identifier: Apache-2.0
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verify software before you trust it — Digital Hygiene Library</title>
+<meta name="description" content="Check that a download is the real one: SHA-256 hashes, published pins and OpenPGP signatures, on macOS, Linux and Windows."><meta name="robots" content="index, nofollow">
+<meta name="color-scheme" content="dark">
+<style>
+  :root{
+    --stone:#15191b;--stone-deep:#0f1314;--card:#121617;
+    --limestone:#e9e6df;--muted:#97a09d;--faint:#5b6562;
+    --patina:#6fb5a4;--patina-dim:#4a8678;--seam:#232a2c;
+    --alert:#d08a6e;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:radial-gradient(120% 90% at 50% -10%,#1b2123 0%,var(--stone) 46%,var(--stone-deep) 100%);background-attachment:fixed;color:var(--limestone);font-family:var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;display:flex;min-height:100%}
+  .frame{margin:auto;width:100%;max-width:760px;padding:72px 32px 56px;text-align:center}
+  .back{font-family:var(--mono);font-size:11px;letter-spacing:.12em;margin:0 0 40px}
+  .back a{color:var(--muted);text-decoration:none}
+  .back a:hover{color:var(--patina)}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:var(--patina);margin:0 0 26px;padding-left:.42em}
+  h1{font-family:var(--serif);font-weight:400;font-size:clamp(36px,8vw,58px);line-height:1.04;letter-spacing:.005em;margin:0;text-shadow:0 1px 0 #000}
+  .rule{width:54px;height:2px;margin:28px auto;background:var(--patina);box-shadow:0 0 18px -2px var(--patina-dim)}
+  .lede{font-family:var(--serif);font-size:clamp(18px,3.4vw,20px);line-height:1.6;max-width:31em;margin:0 auto}
+  .status{font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;color:var(--muted);margin:28px auto 0;max-width:40em;line-height:1.8}
+
+  .body{text-align:left;margin:46px auto 0;max-width:38em}
+  .body h2{font-family:var(--serif);font-weight:400;font-size:26px;line-height:1.25;margin:56px 0 14px;padding-bottom:10px;border-bottom:1px solid var(--seam)}
+  .body h2 .n{font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--patina);display:block;margin-bottom:6px}
+  .body h3{font-family:var(--serif);font-weight:600;font-size:19px;margin:30px 0 8px}
+  .body p,.body li{font-family:var(--serif);font-size:17px;line-height:1.62}
+  .body p{margin:0 0 14px}
+  .body ul,.body ol{margin:0 0 14px;padding-left:1.3em}
+  .body li{margin:0 0 8px}
+  .body a{color:var(--patina);text-decoration:none;border-bottom:1px solid var(--patina-dim)}
+  .body a:hover{color:#8fd0c0;border-color:#8fd0c0}
+  .body strong{font-weight:600}
+  code,.k{font-family:var(--mono);font-size:.82em;background:var(--stone-deep);border:1px solid var(--seam);border-radius:3px;padding:1px 5px;color:var(--limestone);white-space:nowrap}
+  .menu{font-family:var(--mono);font-size:.82em;color:#cfe5df;white-space:nowrap}
+  pre{font-family:var(--mono);font-size:12.5px;line-height:1.6;background:var(--stone-deep);border:1px solid var(--seam);border-radius:4px;padding:14px 16px;overflow-x:auto;margin:0 0 14px;color:var(--limestone)}
+
+  .box{margin:20px 0;padding:14px 18px;background:var(--card);border:1px solid var(--seam);border-left:2px solid var(--patina);border-radius:4px}
+  .box.warn{border-left-color:var(--alert)}
+  .box .lbl{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--patina);margin-bottom:6px}
+  .box.warn .lbl{color:var(--alert)}
+  .box p:last-child,.box ul:last-child,.box ol:last-child{margin-bottom:0}
+
+  .stage{margin:20px 0;padding:6px 20px 8px;background:var(--card);border:1px solid var(--seam);border-radius:4px}
+  .stage .tag{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;padding:3px 8px;border-radius:2px;margin:14px 0 4px;border:1px solid var(--seam);color:var(--muted)}
+  .stage .tag.on{color:var(--stone-deep);background:var(--patina);border-color:var(--patina)}
+  .stage h3{margin-top:8px}
+
+  .diagram pre{font-size:11.5px;color:var(--muted)}
+
+  .toc{margin:8px 0 0;padding:14px 18px;background:var(--card);border:1px solid var(--seam);border-radius:4px}
+  .toc .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .body .toc ol{margin:0;columns:2;column-gap:28px}
+  .body .toc li{font-size:15.5px;margin:0 0 4px}
+  .body .toc a{border-bottom:none}
+  @media (max-width:560px){.body .toc ol{columns:1}}
+
+  table{width:100%;border-collapse:collapse;margin:0 0 14px;font-size:15px}
+  th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--seam);font-family:var(--serif);line-height:1.5}
+  th{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:400}
+  td:first-child{font-family:var(--mono);font-size:13px;white-space:nowrap;color:#cfe5df}
+
+  .next{margin:56px 0 0;padding-top:20px;border-top:1px solid var(--seam)}
+  .colophon{margin-top:56px;padding-top:22px;border-top:1px solid var(--seam);font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--faint);line-height:1.9}
+  .colophon a{color:var(--faint);text-decoration:none}
+  .colophon a:hover{color:var(--muted)}
+  a:focus-visible{outline:2px solid var(--patina);outline-offset:3px;border-radius:2px}
+  @media (max-width:520px){.frame{padding:48px 18px 40px}.stage{padding:4px 14px 6px}code,.k,.menu{white-space:normal;overflow-wrap:anywhere}}
+</style>
+</head>
+<body>
+<main class="frame">
+  <p class="back"><a href="/learn/">&larr; Library</a></p>
+  <p class="eyebrow">Foundations</p>
+  <h1>Verify software before you trust it</h1>
+  <div class="rule" aria-hidden="true"></div>
+  <p class="lede">How to check that a download is the real one and not a convincing fake:
+  hashes, published pins and signatures, in plain terms, on macOS, Linux and Windows.</p>
+  <p class="status">Beginner &middot; ~8 min read &middot; ~15 min practice<br>
+  Checked against: GnuPG 2.5, Gpg4win 5.1, the download pages of Electrum 4.8.4, Bitcoin Core 32.1 and Tails &middot; 15 December 2026</p>
+
+  <div class="body">
+
+    <p>Every wallet guide starts with "download the software". That is the step attackers
+    like most. Fake wallet sites, look-alike domains, search ads and "update now" pop-ups
+    have all been used to hand people a program that looks right and sends their coins
+    elsewhere. Checking a download takes a few minutes and closes that door.</p>
+
+    <div class="box">
+      <span class="lbl">Two questions, two tools</span>
+      <ul>
+        <li><strong>Is this exactly the file that was published?</strong> A <strong>hash</strong>
+        answers that.</li>
+        <li><strong>Was it published by the people I think?</strong> A <strong>signature</strong>
+        answers that.</li>
+      </ul>
+      <p>A hash on its own is only as trustworthy as the place you got it from. A signature
+      ties the file to a key you checked in advance.</p>
+    </div>
+
+    <div class="toc">
+      <p class="lbl">Contents</p>
+      <ol>
+        <li><a href="#hash">What a hash is</a></li>
+        <li><a href="#compute">Compute a hash</a></li>
+        <li><a href="#where">Where the expected hash comes from</a></li>
+        <li><a href="#practice">Practice: check a real release</a></li>
+        <li><a href="#sign">Signatures</a></li>
+        <li><a href="#real">How real projects do it</a></li>
+        <li><a href="#limits">What this does not prove</a></li>
+        <li><a href="#checklist">Checklist</a></li>
+      </ol>
+    </div>
+
+    <h2 id="hash"><span class="n">1</span>What a hash is</h2>
+    <p>A hash function turns any file into a short, fixed-length fingerprint. The one used
+    everywhere today, <strong>SHA-256</strong>, gives 64 hexadecimal characters. Three
+    properties make it useful:</p>
+    <ul>
+      <li>The same file always gives the same hash, on any computer.</li>
+      <li>Change a single bit of the file and the hash changes completely.</li>
+      <li>Nobody can practically make a different file with the same hash.</li>
+    </ul>
+    <p>So if the hash of your download equals the hash the authors published, you have
+    exactly their file, byte for byte. A <strong>pin</strong> is simply that published hash,
+    written down in a place you can return to.</p>
+
+    <h2 id="compute"><span class="n">2</span>Compute a hash</h2>
+    <p>Every major system has a built-in tool. Open a terminal (macOS, Linux) or PowerShell
+    (Windows) in the folder with the file and run one line:</p>
+<pre>shasum -a 256 FILE                 # macOS
+sha256sum FILE                     # Linux
+Get-FileHash FILE                  # Windows PowerShell (SHA-256 by default)
+certutil -hashfile FILE SHA256     # Windows, older command prompt</pre>
+    <p>The output is the 64-character hash. Now compare it with the expected value.</p>
+    <div class="box warn">
+      <span class="lbl">Compare all of it, or let the computer compare</span>
+      <p>Glancing at the first and last few characters is how people get fooled. Either
+      compare the whole string, or have the computer do it:</p>
+<pre># macOS / Linux: prints "FILE: OK" or "FAILED"
+echo "EXPECTED_HASH  FILE" | shasum -a 256 -c     # macOS
+echo "EXPECTED_HASH  FILE" | sha256sum -c         # Linux
+
+# Windows PowerShell: prints True or False
+(Get-FileHash FILE).Hash -eq "EXPECTED_HASH"</pre>
+      <p>Note the <strong>two spaces</strong> between the hash and the file name in the
+      first two lines.</p>
+    </div>
+
+    <h2 id="where"><span class="n">3</span>Where the expected hash comes from</h2>
+    <p>This is the part most guides skip. If an attacker controls the page you downloaded
+    from, they can replace the file <em>and</em> the hash next to it. Both will match, and
+    both will be fake. The padlock in your browser does not help: it proves you reached the
+    site, not that the site is honest today.</p>
+    <p>So get the expected hash from a <strong>second, independent place</strong>, one the
+    attacker would also have to control:</p>
+    <ul>
+      <li>the project's own website <em>and</em> its release page on a code host;</li>
+      <li>a hash you wrote down when you first checked the tool;</li>
+      <li>a signed announcement (see section 5);</li>
+      <li>someone you trust who checked it independently.</li>
+    </ul>
+    <p>Two places agreeing is far stronger than one. A project that publishes its pin in
+    several places is making this easy for you.</p>
+
+    <h2 id="practice"><span class="n">4</span>Practice: check a real release</h2>
+    <div class="stage">
+      <span class="tag on">Hands-on</span>
+      <h3>Verify the Mirlward seed tool against two sources</h3>
+      <p>Mirlward is a single HTML file, which makes it a clean first exercise.</p>
+      <ol>
+        <li>Download <code>mirlward_beta.html</code> from the
+        <a href="https://github.com/mirlward/mirlward/releases/tag/v0.1.0-beta" rel="noopener">v0.1.0-beta release on GitHub</a>.</li>
+        <li>Compute its hash with the command for your system (section 2).</li>
+        <li><strong>Source one:</strong> the pin on the <a href="/mirlward/">Mirlward page</a>
+        of this site.</li>
+        <li><strong>Source two:</strong> the release page on GitHub, which lists a SHA-256
+        digest next to each file, and the <code>.sha256</code> file published with it.</li>
+        <li>All of them must be the same 64 characters. If any differ, do not use the file.</li>
+      </ol>
+      <p>This site and GitHub are run separately, so a single compromised server cannot
+      change both. The <a href="/mirlward/guide/">Mirlward practice run</a> continues from
+      here.</p>
+    </div>
+
+    <h2 id="sign"><span class="n">5</span>Signatures</h2>
+    <p>A signature solves the "where did the hash come from" problem more strongly. The
+    developers sign each release with their private key. You check it with their
+    <strong>public key</strong>, which you obtained and confirmed <em>once</em>, in advance.
+    After that, a fake file or a fake hash fails the check, even if it comes from the
+    official site.</p>
+
+    <h3>Get the tool</h3>
+    <p>Most projects sign with OpenPGP, and the standard free tool is GnuPG
+    (<code>gpg</code>):</p>
+    <ul>
+      <li><strong>Linux:</strong> usually already installed; otherwise from your distribution's package manager.</li>
+      <li><strong>Windows:</strong> <strong>Gpg4win</strong> from <code>gpg4win.org</code>.</li>
+      <li><strong>macOS:</strong> <strong>GPG Suite</strong> from <code>gpgtools.org</code>
+      (the key manager and command-line tools are free; only its mail add-on is paid), or
+      <code>brew install gnupg</code> if you use Homebrew.</li>
+    </ul>
+    <p>Yes, you are downloading a verification tool that you would ideally verify too.
+    Start with the copy your system ships, or check the installer's hash against two
+    sources as in section 3.</p>
+
+    <h3>The three steps</h3>
+    <div class="stage">
+      <span class="tag">Once per project</span>
+      <h3>1. Import the developer's public key, and confirm it</h3>
+<pre>gpg --import developer-key.asc
+gpg --fingerprint</pre>
+      <p>Compare the key's <strong>fingerprint</strong> (40 hex characters, often shown in
+      groups of four) with the one the project publishes, and with at least one independent
+      place: a second site, a talk or paper by the developer, someone who has used the key
+      for years. This step is what makes everything after it meaningful.</p>
+    </div>
+    <div class="stage">
+      <span class="tag on">Every download</span>
+      <h3>2. Verify the signature</h3>
+<pre>gpg --verify FILE.asc FILE</pre>
+      <p>Look for <strong>Good signature</strong> and a key fingerprint that matches the one you
+      confirmed. Anything else (BAD signature, no public key, a different key) means stop.</p>
+    </div>
+    <div class="stage">
+      <span class="tag on">Every download</span>
+      <h3>3. Read the warning correctly</h3>
+      <p>GnuPG often adds <em>"WARNING: This key is not certified with a trusted
+      signature!"</em>. That is normal. It only means you have not formally marked the key as
+      trusted inside GnuPG. What matters is the line <strong>Good signature</strong> together
+      with the fingerprint you checked yourself in step 1.</p>
+    </div>
+
+    <h2 id="real"><span class="n">6</span>How real projects do it</h2>
+    <p>Details change; follow each project's own instructions on its official site. As of
+    the date above:</p>
+    <ul>
+      <li><strong>Electrum</strong> publishes a <code>.asc</code> signature next to each
+      download, signed by several builders, and lists a developer key fingerprint on
+      <code>electrum.org</code>.</li>
+      <li><strong>Bitcoin Core</strong> publishes one file of hashes,
+      <code>SHA256SUMS</code>, signed by several independent builders in
+      <code>SHA256SUMS.asc</code>. You check your file against the list
+      (<code>sha256sum --ignore-missing --check SHA256SUMS</code>) and then check the list's
+      signatures.</li>
+      <li><strong>Tails</strong> verifies the image for you in the browser on its download
+      page; a BitTorrent download is checked automatically; an OpenPGP signature is also
+      provided.</li>
+      <li><strong>Mirlward</strong> publishes a SHA-256 pin in several places, ships a
+      self-check panel inside the file, and has a reproducible build (see its
+      <a href="https://github.com/mirlward/mirlward/blob/main/SECURITY.md" rel="noopener">security policy</a>).</li>
+    </ul>
+    <p>Several builders signing the same result is a strong design: an attacker would have to
+    compromise all of them at once.</p>
+
+    <h2 id="limits"><span class="n">7</span>What this does not prove</h2>
+    <ul>
+      <li><strong>Not that the software is good.</strong> Verification proves you have the
+      authors' file, not that it is free of bugs. Open source, independent review and
+      <strong>reproducible builds</strong> (anyone can rebuild the same file from source and
+      get the same hash) address that.</li>
+      <li><strong>Not that your computer is clean.</strong> Malware on your machine can lie to
+      you about anything it displays. That is why the secret half of a wallet lives on a
+      clean, offline system (see <a href="/learn/self-custody/">Self-custody: the whole
+      cycle</a>).</li>
+      <li><strong>Not that the key is right</strong>, unless you confirmed the fingerprint
+      independently in step 1.</li>
+    </ul>
+
+    <h2 id="checklist"><span class="n">8</span>Checklist</h2>
+    <ul>
+      <li>Downloaded only from the project's real site or release page, never from an ad,
+      an app-store clone or a link in a message.</li>
+      <li>Hash computed on your own machine and compared in full, or by the computer.</li>
+      <li>Expected hash taken from at least two independent places.</li>
+      <li>Where a signature exists: key fingerprint confirmed once, independently;
+      <strong>Good signature</strong> from that key on every download.</li>
+      <li>Any mismatch: delete the file, download again from the official source, check again.
+      Never "try it anyway".</li>
+      <li>No in-app "update from this link". Update by downloading and verifying again.</li>
+    </ul>
+
+    <div class="next">
+      <p>Next: <a href="/learn/self-custody/">Self-custody: the whole cycle</a>, or
+      <a href="/learn/">back to the library</a>.</p>
+      <p>This guide is educational. It is not financial, legal or tax advice. No one from this
+      project will ever ask for your seed phrase.</p>
+    </div>
+  </div>
+
+  <footer class="colophon">
+    Digital Hygiene Library &middot; mirlith.org<br>
+    <a href="mailto:vladyslav@mirlith.org">vladyslav@mirlith.org</a>
+  </footer>
+</main>
+</body>
+</html>
