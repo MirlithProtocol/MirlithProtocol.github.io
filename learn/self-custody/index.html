@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<!--
+  SPDX-FileCopyrightText: 2026 Mirlward contributors
+  SPDX-License-Identifier: Apache-2.0
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self-custody: the whole cycle — Digital Hygiene Library</title>
+<meta name="description" content="Create a Bitcoin wallet offline, prove the backup, watch it safely, hand out an address, and spend without exposing the secret. Free, open tools only."><meta name="robots" content="index, nofollow">
+<meta name="color-scheme" content="dark">
+<style>
+  :root{
+    --stone:#15191b;--stone-deep:#0f1314;--card:#121617;
+    --limestone:#e9e6df;--muted:#97a09d;--faint:#5b6562;
+    --patina:#6fb5a4;--patina-dim:#4a8678;--seam:#232a2c;
+    --alert:#d08a6e;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:radial-gradient(120% 90% at 50% -10%,#1b2123 0%,var(--stone) 46%,var(--stone-deep) 100%);background-attachment:fixed;color:var(--limestone);font-family:var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;display:flex;min-height:100%}
+  .frame{margin:auto;width:100%;max-width:760px;padding:72px 32px 56px;text-align:center}
+  .back{font-family:var(--mono);font-size:11px;letter-spacing:.12em;margin:0 0 40px}
+  .back a{color:var(--muted);text-decoration:none}
+  .back a:hover{color:var(--patina)}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:var(--patina);margin:0 0 26px;padding-left:.42em}
+  h1{font-family:var(--serif);font-weight:400;font-size:clamp(36px,8vw,58px);line-height:1.04;letter-spacing:.005em;margin:0;text-shadow:0 1px 0 #000}
+  .rule{width:54px;height:2px;margin:28px auto;background:var(--patina);box-shadow:0 0 18px -2px var(--patina-dim)}
+  .lede{font-family:var(--serif);font-size:clamp(18px,3.4vw,20px);line-height:1.6;max-width:31em;margin:0 auto}
+  .status{font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;color:var(--muted);margin:28px auto 0;max-width:40em;line-height:1.8}
+
+  .body{text-align:left;margin:46px auto 0;max-width:38em}
+  .body h2{font-family:var(--serif);font-weight:400;font-size:26px;line-height:1.25;margin:56px 0 14px;padding-bottom:10px;border-bottom:1px solid var(--seam)}
+  .body h2 .n{font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--patina);display:block;margin-bottom:6px}
+  .body h3{font-family:var(--serif);font-weight:600;font-size:19px;margin:30px 0 8px}
+  .body p,.body li{font-family:var(--serif);font-size:17px;line-height:1.62}
+  .body p{margin:0 0 14px}
+  .body ul,.body ol{margin:0 0 14px;padding-left:1.3em}
+  .body li{margin:0 0 8px}
+  .body a{color:var(--patina);text-decoration:none;border-bottom:1px solid var(--patina-dim)}
+  .body a:hover{color:#8fd0c0;border-color:#8fd0c0}
+  .body strong{font-weight:600}
+  code,.k{font-family:var(--mono);font-size:.82em;background:var(--stone-deep);border:1px solid var(--seam);border-radius:3px;padding:1px 5px;color:var(--limestone);white-space:nowrap}
+  .menu{font-family:var(--mono);font-size:.82em;color:#cfe5df;white-space:nowrap}
+  pre{font-family:var(--mono);font-size:12.5px;line-height:1.6;background:var(--stone-deep);border:1px solid var(--seam);border-radius:4px;padding:14px 16px;overflow-x:auto;margin:0 0 14px;color:var(--limestone)}
+
+  .box{margin:20px 0;padding:14px 18px;background:var(--card);border:1px solid var(--seam);border-left:2px solid var(--patina);border-radius:4px}
+  .box.warn{border-left-color:var(--alert)}
+  .box .lbl{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--patina);margin-bottom:6px}
+  .box.warn .lbl{color:var(--alert)}
+  .box p:last-child,.box ul:last-child,.box ol:last-child{margin-bottom:0}
+
+  .stage{margin:20px 0;padding:6px 20px 8px;background:var(--card);border:1px solid var(--seam);border-radius:4px}
+  .stage .tag{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;padding:3px 8px;border-radius:2px;margin:14px 0 4px;border:1px solid var(--seam);color:var(--muted)}
+  .stage .tag.on{color:var(--stone-deep);background:var(--patina);border-color:var(--patina)}
+  .stage h3{margin-top:8px}
+
+  .diagram pre{font-size:11.5px;color:var(--muted)}
+
+  .toc{margin:8px 0 0;padding:14px 18px;background:var(--card);border:1px solid var(--seam);border-radius:4px}
+  .toc .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .body .toc ol{margin:0;columns:2;column-gap:28px}
+  .body .toc li{font-size:15.5px;margin:0 0 4px}
+  .body .toc a{border-bottom:none}
+  @media (max-width:560px){.body .toc ol{columns:1}}
+
+  table{width:100%;border-collapse:collapse;margin:0 0 14px;font-size:15px}
+  th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--seam);font-family:var(--serif);line-height:1.5}
+  th{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:400}
+  td:first-child{font-family:var(--mono);font-size:13px;white-space:nowrap;color:#cfe5df}
+
+  .next{margin:56px 0 0;padding-top:20px;border-top:1px solid var(--seam)}
+  .colophon{margin-top:56px;padding-top:22px;border-top:1px solid var(--seam);font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--faint);line-height:1.9}
+  .colophon a{color:var(--faint);text-decoration:none}
+  .colophon a:hover{color:var(--muted)}
+  a:focus-visible{outline:2px solid var(--patina);outline-offset:3px;border-radius:2px}
+  @media (max-width:520px){.frame{padding:48px 18px 40px}.stage{padding:4px 14px 6px}code,.k,.menu{white-space:normal;overflow-wrap:anywhere}}
+</style>
+</head>
+<body>
+<main class="frame">
+  <p class="back"><a href="/learn/">&larr; Library</a></p>
+  <p class="eyebrow">Foundations</p>
+  <h1>Self-custody: the whole cycle</h1>
+  <div class="rule" aria-hidden="true"></div>
+  <p class="lede">Create a wallet offline, prove the backup restores it, watch it safely,
+  hand out an address, and spend without the secret ever touching the internet.
+  One walkthrough, start to finish.</p>
+  <p class="status">Beginner &middot; ~17 min read &middot; free, open software only<br>
+  Checked against: Electrum 4.8.4 (menu labels from its source code), Tails 7 with its bundled Electrum &middot; 15 December 2026</p>
+
+  <div class="body">
+
+    <p>This guide is for anyone holding their own keys for the first time, or anyone who
+    suspects there are gaps in how they do it. It needs no special hardware: a laptop, a
+    free live operating system on a USB stick and free, verifiable software are enough.
+    The aim is not to make you an expert. It is to carry you through the whole cycle
+    without a single avoidable mistake.</p>
+
+    <div class="box">
+      <span class="lbl">The one idea everything rests on</span>
+      <p>A wallet has a <strong>secret half</strong> that can spend and a <strong>public
+      half</strong> that can only watch. Keep them on different machines: the secret never
+      touches the internet; the public half is what you monitor and share. Professional
+      custodians work on the same principle. Open standards make it available to one
+      careful person.</p>
+    </div>
+
+    <div class="diagram"><pre>  1 CREATE      2 PROTECT     3 WATCH       4 DELIVER     5 SPEND
+  seed made  →  backup     →  watch-only →  address    →  signed
+  offline       proven        over Tor      signed        offline
+                              ── information hygiene runs under all of it ──</pre></div>
+
+    <div class="box warn">
+      <span class="lbl">Rehearse first</span>
+      <p>Run the whole cycle once with a throwaway wallet and a trivial amount before you
+      do it with money that matters. The skill comes from repetition, not from reading.</p>
+    </div>
+
+    <div class="toc">
+      <p class="lbl">Contents</p>
+      <ol>
+        <li><a href="#model">The mental model</a></li>
+        <li><a href="#leaks">What leaks, and to whom</a></li>
+        <li><a href="#tools">The toolkit</a></li>
+        <li><a href="#create">Create the wallet, offline</a></li>
+        <li><a href="#backup">Prove the backup</a></li>
+        <li><a href="#watch">Watch-only monitoring</a></li>
+        <li><a href="#tor">Tor, or your own node</a></li>
+        <li><a href="#sign">Signatures, explained</a></li>
+        <li><a href="#deliver">Hand over an address</a></li>
+        <li><a href="#spend">Spend: the air-gapped flow</a></li>
+        <li><a href="#gate">The signing gate</a></li>
+        <li><a href="#fees">Fees and coin control</a></li>
+        <li><a href="#checklist">One-page checklist</a></li>
+        <li><a href="#glossary">Glossary</a></li>
+      </ol>
+    </div>
+
+    <h2 id="model"><span class="n">1</span>The mental model</h2>
+    <ul>
+      <li><strong>The secret</strong> is your seed: the 12 or 24 words, plus an optional
+      passphrase. It can sign, which means it can move money. It lives offline only: on
+      paper, and on an offline machine when it has to be typed.</li>
+      <li><strong>The public half</strong> is your account public key (an <code>xpub</code>
+      or <code>zpub</code>) and the addresses derived from it. It can watch balances and
+      incoming payments but cannot spend. It is safe on an online machine.</li>
+    </ul>
+    <p>So you run the wallet in two roles: a <strong>watch-only</strong> wallet online that
+    sees your money, and a <strong>signing</strong> wallet offline that authorises spending.
+    They meet only through a file that carries a transaction between them. The secret and
+    the network are never in the same place at the same time.</p>
+
+    <h2 id="leaks"><span class="n">2</span>What leaks, and to whom</h2>
+    <p>Hygiene is concrete: for each piece of data, know who can see it and what it reveals.</p>
+
+    <h3>The seed: the whole secret</h3>
+    <p>Anyone who sees the words and the passphrase controls the coins. There is no recovery
+    from a leak. The seed never goes on an online or mobile device, into a photo, a notes
+    app, cloud storage, or a password manager that syncs.</p>
+
+    <h3>The xpub or zpub: not secret, but revealing</h3>
+    <p>An account public key cannot spend, but it exposes <strong>every address you will ever
+    use and their entire history</strong>. Hand it to someone and you have shown them your
+    whole wallet, permanently.</p>
+    <div class="box warn">
+      <span class="lbl">Never paste a zpub into a website</span>
+      <p>A website that "checks a balance" from your zpub receives two things: the zpub
+      itself (a permanent map of your wallet) and your IP address (a link from that wallet to
+      you). Tor hides only the IP. It does not take back the zpub you handed over. Put the
+      zpub only into software you run yourself.</p>
+    </div>
+
+    <h3>Address and IP: the quiet link</h3>
+    <p>When a wallet or block explorer looks up your address, the server on the other end
+    learns which addresses you asked about and the IP you asked from. That ties your coins
+    to your location, even for a watch-only setup. The fix is to ask through Tor or your own
+    node (section 7), not to stop watching.</p>
+
+    <h3>Clean and burned addresses</h3>
+    <p>An address that has appeared in a chat, an exchange withdrawal tied to your identity,
+    or an explorer opened from your home connection is <strong>burned</strong>: permanently
+    linked to you. Keep any address that will receive meaningful funds <strong>clean</strong>:
+    give it only to its payer, over a channel you trust, and watch it privately.</p>
+
+    <h2 id="tools"><span class="n">3</span>The toolkit</h2>
+    <ul>
+      <li><strong>Tails</strong>, a live operating system that starts from a USB stick and
+      forgets everything at shutdown. This is the only place the secret is allowed to exist.
+      Tails already includes <strong>Electrum</strong>.</li>
+      <li><strong>Electrum</strong> on your everyday computer, for the watch-only role. It
+      supports watch-only wallets and PSBT, the file format that carries a transaction
+      between the two machines.</li>
+      <li><strong>A Nostr app</strong> (any desktop or mobile client) to make a signing
+      identity, used in section 9.</li>
+      <li><strong>Two USB sticks</strong>: one for Tails, one used only to carry transaction
+      files across the gap.</li>
+    </ul>
+    <div class="box warn">
+      <span class="lbl">Step zero: verify the software before you trust it</span>
+      <p>Wallet software has a long history of convincing fakes and fake "update" pop-ups.</p>
+      <ul>
+        <li><strong>Tails:</strong> download only from <code>tails.net</code> and follow its
+        own verification steps for the image.</li>
+        <li><strong>Electrum:</strong> download only from <code>electrum.org</code>, not an
+        app store, a search ad or a look-alike domain. Check the download's GPG signature as
+        the site explains, and compare the signing key's fingerprint with an independent
+        source.</li>
+        <li>Ignore any in-app message that tells you to update from a link.</li>
+      </ul>
+      <p>An unverified tool is an untrusted tool: do not open a wallet in it.</p>
+    </div>
+
+    <h2 id="create"><span class="n">4</span>Create the wallet, offline</h2>
+    <div class="stage">
+      <span class="tag">Offline &middot; Tails</span>
+      <h3>Generate the seed where no network can reach it</h3>
+      <ol>
+        <li>Start the computer from the Tails stick. Do <strong>not</strong> connect to a
+        network: leave Wi-Fi off and the cable unplugged.</li>
+        <li>Open Electrum from the Tails applications menu. Choose
+        <span class="menu">Standard wallet</span> &rarr; <span class="menu">Create a new seed</span>.
+        Electrum makes a native SegWit seed by default; its addresses start with <code>bc1</code>.</li>
+        <li>Write the words <strong>on paper, in order</strong>, by hand. Never photograph them
+        or type them into anything that could sync. Electrum then asks you to type the phrase
+        back. That is normal.</li>
+        <li>Optional passphrase: on the seed screen, <span class="menu">Options</span> &rarr;
+        <span class="menu">Extend this seed with custom words</span>. It adds a secret that is
+        not in the words. It is powerful, but if you forget it the wallet is gone. Store it
+        <strong>separately</strong> from the words, never in the same place.</li>
+        <li><strong>Record your reference values.</strong> <span class="menu">Wallet</span>
+        &rarr; <span class="menu">Information</span> shows the
+        <strong>Master Public Key</strong> (<code>zpub…</code>) and the
+        <strong>BIP32 root fingerprint</strong> (8 hex characters). <span class="menu">View</span> &rarr; <span class="menu">Addresses</span> opens a tab
+        that lists the addresses; the top receiving one is the <strong>first receiving address</strong>
+        (<code>bc1…</code>). Write the fingerprint and the first address down. They are not
+        secret; they are how you will recognise this wallet later.</li>
+      </ol>
+    </div>
+    <div class="box">
+      <span class="lbl">Electrum seeds are not BIP39</span>
+      <p>Electrum uses its own seed format. An Electrum seed restores in Electrum, but most
+      other wallets and hardware devices expect BIP39 phrases. If you want a phrase that is
+      portable across wallets, make a BIP39 phrase with a BIP39 tool, for example the offline
+      <a href="/mirlward/">Mirlward</a>, and restore it in Electrum with
+      <span class="menu">I already have a seed</span> &rarr; <span class="menu">Options</span>
+      &rarr; <span class="menu">BIP39 seed</span>, choosing native SegWit. Either way, the
+      rest of this guide is the same.</p>
+    </div>
+    <div class="box">
+      <span class="lbl">Why offline generation matters</span>
+      <p>Making a seed and deriving its addresses is local arithmetic; no network is needed or
+      wanted. If the machine that created your secret was never online, no remote attacker was
+      ever in a position to see it. This is the one moment you cannot safely redo later.</p>
+    </div>
+
+    <h2 id="backup"><span class="n">5</span>Prove the backup</h2>
+    <p>Self-custody fails quietly when a paper backup has a typo, a wrong word order or a
+    forgotten passphrase, and so restores a <em>different</em> wallet. You discover that only
+    when you try to recover, which is exactly the wrong time. Prove the backup before you
+    rely on it.</p>
+    <div class="stage">
+      <span class="tag">Offline &middot; Tails</span>
+      <h3>Restore from paper and confirm it lands on the same wallet</h3>
+      <ol>
+        <li>Still offline, restore a new wallet from your written words: <span class="menu">Standard wallet</span>
+        &rarr; <span class="menu">I already have a seed</span>. If you set a passphrase, tick <span class="menu">Options</span> &rarr; <span class="menu">Extend this seed with custom words</span> and enter it.</li>
+        <li>Compare the <strong>BIP32 root fingerprint</strong> and the <strong>first
+        <code>bc1…</code> address</strong> with what you recorded.</li>
+        <li><strong>Match:</strong> the paper restores the right wallet. <strong>Mismatch:</strong>
+        stop. A word, the order or the passphrase is wrong. Fix it and repeat until it matches.</li>
+        <li>Copy the <strong><code>zpub…</code></strong> from <span class="menu">Wallet</span>
+        &rarr; <span class="menu">Information</span> onto the transport stick. It is public.
+        Check twice that you copied the zpub, <strong>not</strong> the seed.</li>
+        <li>Shut Tails down. It forgets the seed. You keep the paper, the passphrase (stored
+        apart) and the zpub.</li>
+      </ol>
+    </div>
+    <p>To practise this exact check without risking anything, try the
+    <a href="/mirlward/guide/">Mirlward practice run</a> on the public test phrase.</p>
+    <div class="box warn">
+      <span class="lbl">The zpub and xpub trap</span>
+      <p>The key's prefix decides the address type: <code>zpub…</code> gives native SegWit
+      (<code>bc1…</code>), <code>xpub…</code> gives legacy (<code>1…</code>). Some tools label
+      a <code>bc1</code> wallet's key as <code>xpub</code>, and importing it then derives the
+      wrong addresses. Use the zpub that Electrum shows. After any import, check the first
+      address against your reference.</p>
+    </div>
+
+    <h2 id="watch"><span class="n">6</span>Watch-only monitoring</h2>
+    <div class="stage">
+      <span class="tag on">Online &middot; everyday computer</span>
+      <h3>A wallet that can see but cannot spend</h3>
+      <ol>
+        <li>Install Electrum from <code>electrum.org</code> and verify it (section 3). No seed
+        will ever be typed into this copy.</li>
+        <li><span class="menu">File</span> &rarr; <span class="menu">New/Restore</span>, give it a
+        name, <span class="menu">Standard wallet</span> &rarr; <span class="menu">Use a master key</span>,
+        and paste the <code>zpub…</code> from the transport stick.</li>
+        <li>Electrum creates a <strong>watching-only</strong> wallet. It says so, and it never
+        asks for a seed, because it holds none.</li>
+        <li>Check that the first receiving address equals your reference. Match: right wallet,
+        no secret on this machine. Mismatch: stop and check the key type (section 5).</li>
+        <li>Turn on Tor (section 7) before relying on it.</li>
+      </ol>
+    </div>
+
+    <h2 id="tor"><span class="n">7</span>Tor, or your own node</h2>
+    <p>Without Tor, the public server your wallet asks can tie your addresses to your IP.</p>
+    <ol>
+      <li>Have Tor running: the Tor Browser open, or the Tor service installed on your system.</li>
+      <li>In Electrum: <span class="menu">Tools</span> &rarr; <span class="menu">Network</span>
+      &rarr; <span class="menu">Proxy</span> tab &rarr; <span class="menu">Detect Tor proxy</span>.
+      If it does not find it, set a <code>SOCKS5</code> proxy at <code>127.0.0.1</code>, port
+      <code>9150</code> for the Tor Browser or <code>9050</code> for the system Tor service.</li>
+      <li>The server now sees a Tor exit, not you.</li>
+    </ol>
+    <h3>Stronger: your own node</h3>
+    <p>Tor hides your IP, but the server still sees which addresses you ask about. To remove
+    that middleman, run your own node: <strong>Bitcoin Core</strong> plus an
+    <strong>Electrum server</strong> (<code>electrs</code> or <code>Fulcrum</code>) that your
+    wallet connects to. Ready-made node systems install all of it on a small computer with
+    a web dashboard: for example <strong>StartOS</strong> and <strong>RaspiBlitz</strong>,
+    which are open source; <strong>umbrelOS</strong> is free to use but its licence is not
+    an open-source one. You need an always-on mini-PC or single-board computer and an SSD of
+    about 1–2 TB; the first sync takes hours to days. Then point Electrum at it in
+    <span class="menu">Tools</span> &rarr; <span class="menu">Network</span>.</p>
+    <p>A sensible order: Tor today, your own node later. They do not conflict.</p>
+
+    <h2 id="sign"><span class="n">8</span>Signatures, explained</h2>
+    <p>A digital signature lets anyone check two things about a message without asking you or
+    trusting a server: <strong>who</strong> signed it (the holder of a particular key) and that
+    <strong>nothing changed</strong> since (alter one character and the check fails). It is the
+    same family of mathematics that protects the coins.</p>
+    <p>Nostr is the easiest way in. A Nostr identity <em>is</em> a key pair: a public key you
+    share (<code>npub…</code>) and a private key you keep (<code>nsec…</code>). There is no
+    account, e-mail or password. Publishing a note and signing it are the same action: every
+    note is signed with your key using Schnorr signatures on the same curve as Bitcoin keys.</p>
+    <div class="stage">
+      <span class="tag on">One-time setup</span>
+      <h3>Create a signing identity, no terminal needed</h3>
+      <ol>
+        <li>Install a Nostr app and choose to <strong>create a new account</strong>, not to log
+        in. It generates your <code>npub</code> and <code>nsec</code>.</li>
+        <li><strong>Back up the <code>nsec</code> offline, now.</strong> Treat it like a seed:
+        no support desk can restore it. Never paste it into a website.</li>
+        <li>Publish a note with any text. You have just made a signature.</li>
+        <li>Copy the note's share link and open it in a public viewer such as
+        <code>njump.me</code>. Its raw or JSON view shows <code>id</code>, <code>pubkey</code>
+        and <code>sig</code>: the proof anyone can check.</li>
+      </ol>
+    </div>
+    <div class="box warn">
+      <span class="lbl">Two key pairs, two jobs</span>
+      <p>The Nostr key signs <em>messages</em>; the wallet seed controls <em>coins</em>. Never
+      mix them, and never bring a wallet seed near a Nostr app.</p>
+    </div>
+
+    <h2 id="deliver"><span class="n">9</span>Hand over an address, tamper-evident</h2>
+    <p>Money does not go to the address you verified; it goes to whatever address is in the
+    <strong>last message your payer reads</strong>. Clipboard malware that swaps addresses, a
+    compromised mailbox, a fake "updated payment details" message: all of it sits between your
+    screen and theirs. Payments cannot be reversed. An unsigned address in a message is the
+    weakest link in the chain.</p>
+    <div class="box warn">
+      <span class="lbl">Publish your key first, or the signature proves nothing</span>
+      <p>A signature only says "whoever holds <em>this</em> key signed this". An attacker can sign
+      their own address with their own key. So, well before it matters, publish your
+      <code>npub</code> where the other side already trusts to find you: your website, a public
+      profile, earlier signed messages.</p>
+    </div>
+    <div class="stage">
+      <span class="tag on">Delivery</span>
+      <h3>Sign the address, then send it</h3>
+      <ol>
+        <li>Write the exact message in plain text, with enough context that it cannot be reused:
+<pre>Receiving address for &lt;purpose&gt;.
+Native SegWit (bc1), single address.
+bc1q… &lt;your verified address&gt;
+date: &lt;today&gt;</pre></li>
+        <li><strong>Check the address once more</strong> against your offline reference. A
+        signature faithfully authenticates a wrong address too.</li>
+        <li>Publish that exact text as a note. It is now signed.</li>
+        <li>Copy the note's link.</li>
+        <li>Send the address, your <code>npub</code> and the link over your usual channel, with
+        the three checks below.</li>
+        <li>For a large amount, also read the first and last characters aloud over a separate
+        channel. That closes the last gap no signature can.</li>
+      </ol>
+    </div>
+    <h3>How the other side checks it</h3>
+    <ol>
+      <li>Open the link in a browser; no sign-up is needed. Find the raw or JSON view. The
+      <code>content</code> field is your text with the address.</li>
+      <li>See that the viewer reports the signature as valid. If anyone changed one character,
+      it would fail.</li>
+      <li>Compare the note's author key with the <code>npub</code> you published in advance. A
+      match turns "signed by someone" into "signed by you".</li>
+    </ol>
+    <p>A later change of address must come as a <strong>new signed note</strong> from the same
+    key, never as a plain-text "correction". That is the classic scam.</p>
+
+    <h2 id="spend"><span class="n">10</span>Spend: the air-gapped flow</h2>
+    <p>The two halves cooperate through a <strong>PSBT</strong> (Partially Signed Bitcoin
+    Transaction, BIP174), an open standard used by nearly every hardware wallet. It is a file
+    that travels out unsigned and comes back signed. It contains no secret, and a signed PSBT
+    cannot be altered without breaking the signature.</p>
+    <div class="diagram"><pre>  ONLINE (watch-only)                    OFFLINE (Tails, signer)
+  1 build unsigned  ──[ PSBT ]──►        2 review on the offline screen
+                                           sign with seed (+ passphrase)
+  4 broadcast       ◄─[ signed PSBT ]──  3 save signed PSBT</pre></div>
+    <p>Name the two files differently, for example <code>tx_unsigned.psbt</code> and
+    <code>tx_signed.psbt</code>, so you never broadcast the wrong one.</p>
+
+    <div class="stage">
+      <span class="tag on">Online &middot; watch-only</span>
+      <h3>Build the unsigned transaction</h3>
+      <ol>
+        <li>Open the watch-only wallet, Tor on.</li>
+        <li>Optional but recommended: choose which coins to spend (section 12).</li>
+        <li><span class="menu">Send</span> tab: paste the recipient address and read it back against
+        an independent copy. Enter the amount.</li>
+        <li><span class="menu">Pay…</span> &rarr; set the fee &rarr; <span class="menu">Preview</span>.</li>
+        <li>In the transaction window: <span class="menu">Share</span> &rarr;
+        <span class="menu">Save to file</span> onto the transport stick (or
+        <span class="menu">Show as QR code</span>). A watch-only wallet can only produce an
+        unsigned transaction.</li>
+      </ol>
+    </div>
+    <div class="stage">
+      <span class="tag">Offline &middot; Tails</span>
+      <h3>Review and sign</h3>
+      <ol>
+        <li>Start Tails without a network. Open Electrum and restore the signing wallet from
+        the paper (and passphrase), or open it if you saved it.</li>
+        <li><span class="menu">Tools</span> &rarr; <span class="menu">Load transaction</span>
+        &rarr; <span class="menu">From file</span>.</li>
+        <li>Go through the signing gate (section 11) on this screen.</li>
+        <li>Only if everything checks out: <span class="menu">Sign</span>. Then
+        <span class="menu">Share</span> &rarr; <span class="menu">Save to file</span> as the
+        signed file. Do not broadcast here; this machine has no network.</li>
+      </ol>
+    </div>
+    <div class="stage">
+      <span class="tag on">Online &middot; watch-only</span>
+      <h3>Broadcast</h3>
+      <ol>
+        <li><span class="menu">Tools</span> &rarr; <span class="menu">Load transaction</span>
+        &rarr; <span class="menu">From file</span>, and choose the <em>signed</em> file.</li>
+        <li>One last look at recipient, amount and fee, then <span class="menu">Broadcast</span>.</li>
+        <li>Watch it appear as unconfirmed, then confirm. After that, wipe the transport stick.
+        That is tidiness, not secrecy.</li>
+      </ol>
+    </div>
+    <div class="box warn">
+      <span class="lbl">The passphrase decides the wallet</span>
+      <p>If the offline wallet shows unexpected addresses, you probably restored without the
+      passphrase or with a wrong one. Stop. Never sign from the wrong wallet.</p>
+    </div>
+
+    <h2 id="gate"><span class="n">11</span>The signing gate</h2>
+    <p>Everything else is logistics; this step protects the money. Malware on the online
+    machine can change what you <em>think</em> you are sending. Confirm the truth on the
+    offline screen, where it cannot reach, before you sign:</p>
+    <ul>
+      <li><strong>Recipient:</strong> character by character against your independent copy:
+      the start, the end and a few groups in the middle.</li>
+      <li><strong>Amount:</strong> exactly what you intend, in the units shown.</li>
+      <li><strong>Change:</strong> the leftover must return to <em>your</em> wallet. Change sent
+      to a stranger is the classic theft pattern.</li>
+      <li><strong>Fee:</strong> sensible for current conditions. An absurd fee is a sign of
+      tampering.</li>
+    </ul>
+    <div class="box warn">
+      <span class="lbl">If anything is off, or you are rushing</span>
+      <p>Do not sign. Throw the file away and rebuild it. Most irreversible losses happen in a
+      hurry.</p>
+    </div>
+
+    <h2 id="fees"><span class="n">12</span>Fees and coin control</h2>
+    <p><strong>Fee rate.</strong> Fees are paid per virtual byte of the transaction, not as a
+    share of the amount. When the network is busy and nothing is urgent, choose a moderate rate
+    and wait.</p>
+    <p><strong>Replace-By-Fee.</strong> Leave it enabled. If a transaction is stuck, right-click
+    it in <span class="menu">History</span> &rarr; <span class="menu">Increase fee</span>, and
+    sign the new file offline the same way.</p>
+    <p><strong>Coins.</strong> Your balance is a set of separate pieces of received coins
+    (UTXOs). Show them with <span class="menu">View</span> &rarr; <span class="menu">Coins</span>.
+    Right-click to spend exactly the ones you choose, or to freeze some. Keeping coins from
+    different sources apart preserves a clear record of where they came from and avoids linking
+    your addresses on-chain.</p>
+
+    <h2 id="checklist"><span class="n">13</span>One-page checklist</h2>
+    <ul>
+      <li>Tails and Electrum downloaded from their real sites and verified.</li>
+      <li>Seed created offline; words on paper in order; passphrase, if any, stored apart.</li>
+      <li>Backup proven: a fresh restore shows the same fingerprint and first address.</li>
+      <li>Watch-only wallet from the zpub; first address matches the reference.</li>
+      <li>Tor (or your own node) on before relying on it.</li>
+      <li>Nostr key created, <code>nsec</code> backed up offline, <code>npub</code> published in advance.</li>
+      <li>Receiving address kept clean and delivered signed; large amounts read back separately.</li>
+      <li>Spending through PSBT; recipient, amount, change and fee checked on the offline screen.</li>
+      <li>Any address change only as a new signed note.</li>
+    </ul>
+
+    <h2 id="glossary"><span class="n">14</span>Glossary</h2>
+    <table>
+      <tr><th>Term</th><th>Meaning</th></tr>
+      <tr><td>seed</td><td>The words (plus optional passphrase) that <em>are</em> the wallet. The whole secret.</td></tr>
+      <tr><td>passphrase</td><td>An optional extra secret not contained in the words. Forget it and the wallet is lost.</td></tr>
+      <tr><td>xpub / zpub</td><td>Account public key. Cannot spend; reveals all addresses and history. zpub gives <code>bc1</code> addresses.</td></tr>
+      <tr><td>fingerprint</td><td>A short identifier of the wallet's root key. Not secret; used to recognise a wallet.</td></tr>
+      <tr><td>watch-only</td><td>A wallet made from a public key alone. Sees funds, cannot move them.</td></tr>
+      <tr><td>air gap</td><td>A machine kept fully offline, where the seed may be typed and used to sign.</td></tr>
+      <tr><td>PSBT</td><td>A transaction file that goes from the online builder to the offline signer and back (BIP174).</td></tr>
+      <tr><td>UTXO</td><td>One unspent piece of received coins.</td></tr>
+      <tr><td>change</td><td>The leftover of a payment, returned to your own wallet.</td></tr>
+      <tr><td>RBF</td><td>Replace-By-Fee: re-issuing a pending transaction with a higher fee.</td></tr>
+      <tr><td>npub / nsec</td><td>Nostr public key (share it) and private key (never share it).</td></tr>
+      <tr><td>relay</td><td>A server that passes Nostr notes along. It cannot forge signatures.</td></tr>
+    </table>
+
+    <div class="next">
+      <p>Next: <a href="/learn/">back to the library</a>, or practise the backup check with the
+      <a href="/mirlward/guide/">Mirlward practice run</a>.</p>
+      <p>This guide is educational. It is not financial, legal or tax advice. No one from this
+      project will ever ask for your seed phrase.</p>
+    </div>
+  </div>
+
+  <footer class="colophon">
+    Digital Hygiene Library &middot; mirlith.org<br>
+    <a href="mailto:vladyslav@mirlith.org">vladyslav@mirlith.org</a>
+  </footer>
+</main>
+</body>
+</html>

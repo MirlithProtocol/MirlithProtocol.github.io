@@ -105,6 +105,23 @@
     max-width:34em;
   }
 
+  .library{
+    margin:40px 0 0;
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+  }
+  .library a{
+    color:var(--patina);
+    text-decoration:none;
+    border-bottom:1px solid var(--patina-dim);
+    padding-bottom:2px;
+    transition:color .18s ease,border-color .18s ease;
+  }
+  .library a:hover{color:#8fd0c0;border-color:#8fd0c0}
+  .library span{display:block;margin-top:12px;font-size:11px;letter-spacing:.04em;text-transform:none;color:var(--muted)}
+
   .contact{
     margin:46px 0 0;
     font-family:var(--mono);
@@ -130,7 +147,7 @@
     color:var(--faint);
     line-height:1.9;
   }
-  .colophon a{color:var(--faint);text-decoration:none;border-bottom:1px solid transparent}
+  .colophon a{overflow-wrap:anywhere;color:var(--faint);text-decoration:none;border-bottom:1px solid transparent}
   .colophon a:hover{color:var(--muted);border-bottom-color:var(--faint)}
 
   /* focus + motion accessibility */
@@ -146,6 +163,7 @@
   .rule{animation-delay:.20s}
   .lede{animation-delay:.26s}
   .status{animation-delay:.34s}
+  .library{animation-delay:.37s}
   .contact{animation-delay:.40s}
   .colophon{animation-delay:.48s}
 
@@ -173,6 +191,11 @@
     </p>
 
     <p class="status">Documentation and reference materials are in preparation.</p>
+
+    <p class="library">
+      <a href="/learn/">Digital Hygiene Library &rarr;</a>
+      <span>Practical guides to keeping your keys, money and identity in your own hands</span>
+    </p>
 
     <p class="contact">
       <a href="mailto:vladyslav@mirlith.org">vladyslav@mirlith.org</a>
