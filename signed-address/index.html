@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<!--
+  SPDX-FileCopyrightText: 2026 Mirlward contributors
+  SPDX-License-Identifier: Apache-2.0
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Handing over a payment address, tamper-evident — Digital Hygiene Library</title>
+<meta name="description" content="Sign the message that carries your Bitcoin receiving address so any substitution shows: publish your key first, sign, and let the payer check."><meta name="robots" content="index, nofollow">
+<meta name="color-scheme" content="dark">
+<style>
+  :root{
+    --stone:#15191b;--stone-deep:#0f1314;--card:#121617;
+    --limestone:#e9e6df;--muted:#97a09d;--faint:#5b6562;
+    --patina:#6fb5a4;--patina-dim:#4a8678;--seam:#232a2c;
+    --alert:#d08a6e;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:radial-gradient(120% 90% at 50% -10%,#1b2123 0%,var(--stone) 46%,var(--stone-deep) 100%);background-attachment:fixed;color:var(--limestone);font-family:var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;display:flex;min-height:100%}
+  .frame{margin:auto;width:100%;max-width:760px;padding:72px 32px 56px;text-align:center}
+  .back{font-family:var(--mono);font-size:11px;letter-spacing:.12em;margin:0 0 40px}
+  .back a{color:var(--muted);text-decoration:none}
+  .back a:hover{color:var(--patina)}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:var(--patina);margin:0 0 26px;padding-left:.42em}
+  h1{font-family:var(--serif);font-weight:400;font-size:clamp(36px,8vw,58px);line-height:1.04;letter-spacing:.005em;margin:0;text-shadow:0 1px 0 #000}
+  .rule{width:54px;height:2px;margin:28px auto;background:var(--patina);box-shadow:0 0 18px -2px var(--patina-dim)}
+  .lede{font-family:var(--serif);font-size:clamp(18px,3.4vw,20px);line-height:1.6;max-width:31em;margin:0 auto}
+  .status{font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;color:var(--muted);margin:28px auto 0;max-width:40em;line-height:1.8}
+
+  .body{text-align:left;margin:46px auto 0;max-width:38em}
+  .body h2{font-family:var(--serif);font-weight:400;font-size:26px;line-height:1.25;margin:56px 0 14px;padding-bottom:10px;border-bottom:1px solid var(--seam)}
+  .body h2 .n{font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--patina);display:block;margin-bottom:6px}
+  .body h3{font-family:var(--serif);font-weight:600;font-size:19px;margin:30px 0 8px}
+  .body p,.body li{font-family:var(--serif);font-size:17px;line-height:1.62}
+  .body p{margin:0 0 14px}
+  .body ul,.body ol{margin:0 0 14px;padding-left:1.3em}
+  .body li{margin:0 0 8px}
+  .body a{color:var(--patina);text-decoration:none;border-bottom:1px solid var(--patina-dim)}
+  .body a:hover{color:#8fd0c0;border-color:#8fd0c0}
+  .body strong{font-weight:600}
+  code,.k{font-family:var(--mono);font-size:.82em;background:var(--stone-deep);border:1px solid var(--seam);border-radius:3px;padding:1px 5px;color:var(--limestone);white-space:nowrap}
+  .menu{font-family:var(--mono);font-size:.82em;color:#cfe5df;white-space:nowrap}
+  pre{font-family:var(--mono);font-size:12.5px;line-height:1.6;background:var(--stone-deep);border:1px solid var(--seam);border-radius:4px;padding:14px 16px;overflow-x:auto;margin:0 0 14px;color:var(--limestone)}
+
+  .box{margin:20px 0;padding:14px 18px;background:var(--card);border:1px solid var(--seam);border-left:2px solid var(--patina);border-radius:4px}
+  .box.warn{border-left-color:var(--alert)}
+  .box .lbl{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--patina);margin-bottom:6px}
+  .box.warn .lbl{color:var(--alert)}
+  .box p:last-child,.box ul:last-child,.box ol:last-child{margin-bottom:0}
+
+  .stage{margin:20px 0;padding:6px 20px 8px;background:var(--card);border:1px solid var(--seam);border-radius:4px}
+  .stage .tag{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;padding:3px 8px;border-radius:2px;margin:14px 0 4px;border:1px solid var(--seam);color:var(--muted)}
+  .stage .tag.on{color:var(--stone-deep);background:var(--patina);border-color:var(--patina)}
+  .stage h3{margin-top:8px}
+
+  .diagram pre{font-size:11.5px;color:var(--muted)}
+
+  .toc{margin:8px 0 0;padding:14px 18px;background:var(--card);border:1px solid var(--seam);border-radius:4px}
+  .toc .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .body .toc ol{margin:0;columns:2;column-gap:28px}
+  .body .toc li{font-size:15.5px;margin:0 0 4px}
+  .body .toc a{border-bottom:none}
+  @media (max-width:560px){.body .toc ol{columns:1}}
+
+  table{width:100%;border-collapse:collapse;margin:0 0 14px;font-size:15px}
+  th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--seam);font-family:var(--serif);line-height:1.5}
+  th{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:400}
+  td:first-child{font-family:var(--mono);font-size:13px;white-space:nowrap;color:#cfe5df}
+
+  .next{margin:56px 0 0;padding-top:20px;border-top:1px solid var(--seam)}
+  .colophon{margin-top:56px;padding-top:22px;border-top:1px solid var(--seam);font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--faint);line-height:1.9}
+  .colophon a{color:var(--faint);text-decoration:none}
+  .colophon a:hover{color:var(--muted)}
+  a:focus-visible{outline:2px solid var(--patina);outline-offset:3px;border-radius:2px}
+  @media (max-width:520px){.frame{padding:48px 18px 40px}.stage{padding:4px 14px 6px}code,.k,.menu{white-space:normal;overflow-wrap:anywhere}}
+</style>
+</head>
+<body>
+<main class="frame">
+  <p class="back"><a href="/learn/">&larr; Library</a></p>
+  <p class="eyebrow">Identity and signatures</p>
+  <h1>Handing over a payment address, tamper-evident</h1>
+  <div class="rule" aria-hidden="true"></div>
+  <p class="lede">You checked your receiving address with great care. The payment still goes
+  to whatever address is in the last message your payer reads. Here is how to sign that
+  message so any substitution shows.</p>
+  <p class="status">Intermediate &middot; ~8 min read<br>
+  Checked against: Nostr NIP-01 and NIP-05 (nostr-protocol/nips), the njump.me note viewer &middot; 16 December 2026</p>
+
+  <div class="body">
+
+    <div class="toc">
+      <p class="lbl">Contents</p>
+      <ol>
+        <li><a href="#threat">The threat: a swapped address</a></li>
+        <li><a href="#proves">What a signature proves</a></li>
+        <li><a href="#bind">Publish your key first</a></li>
+        <li><a href="#public">Public or private signing?</a></li>
+        <li><a href="#setup">One-time setup</a></li>
+        <li><a href="#deliver">Delivery, step by step</a></li>
+        <li><a href="#check">How the payer checks</a></li>
+        <li><a href="#pitfalls">Pitfalls</a></li>
+        <li><a href="#sequence">The whole sequence on one page</a></li>
+      </ol>
+    </div>
+
+    <h2 id="threat"><span class="n">1</span>The threat: a swapped address</h2>
+    <p>Everything between your screen and your payer's eyes is open to attack:</p>
+    <ul>
+      <li><strong>Clipboard malware</strong> quietly replaces a <code>bc1…</code> address with
+      the attacker's as you copy and paste.</li>
+      <li><strong>A compromised mailbox</strong>, yours or theirs, lets someone change the
+      address in transit or in a reply.</li>
+      <li><strong>A fake follow-up</strong>, "sorry, please use this updated address
+      instead", arrives from a look-alike account.</li>
+    </ul>
+    <p>A Bitcoin payment cannot be reversed. If the wrong address reaches the payer, the money
+    is gone. An unsigned address pasted into a message is the weakest link in the whole chain,
+    and the easiest to reach, because it lives outside your careful offline world.</p>
+
+    <h2 id="proves"><span class="n">2</span>What a signature proves</h2>
+    <p>A signed message gives your payer two guarantees at once:</p>
+    <ul>
+      <li><strong>Who:</strong> it was signed by the holder of a particular key.</li>
+      <li><strong>Unchanged:</strong> not one character was altered afterwards. Change a
+      single letter of the address and the check fails.</li>
+    </ul>
+    <p>Nostr makes this easy without a terminal. Every Nostr note is signed: the app takes a
+    SHA-256 hash of the note's contents (your key, the time, the text) and signs that hash with
+    your private key, using Schnorr signatures on the same curve as Bitcoin. Anyone with your
+    public key can redo the hash and check the signature, without a server and without you.</p>
+    <div class="diagram"><pre>  address + context + date ──► Nostr note ──► signed with your nsec
+                                                    │
+         payer opens the link ──► signature valid?  and  key == the npub you published?
+                                                    │
+                                   both yes ──► the address is yours and unaltered</pre></div>
+    <div class="box warn">
+      <span class="lbl">What it does not prove</span>
+      <p>A signature proves authorship, not correctness. It will faithfully authenticate a
+      wrong address if that is what you signed. Check the address against your offline
+      reference immediately before signing.</p>
+    </div>
+
+    <h2 id="bind"><span class="n">3</span>Publish your key first</h2>
+    <div class="box warn">
+      <span class="lbl">Without this step, a signature proves nothing</span>
+      <p>A valid signature only says "whoever holds <em>this</em> key signed this". An attacker
+      can sign their own address with their own key and look just as legitimate. The signature
+      means something only if your payer already knows, from a source they trust, that this
+      key is yours.</p>
+    </div>
+    <p>So the real work happens well before you send any address. Publish your public key
+    (<code>npub…</code>) in places the payer already trusts to find you:</p>
+    <ul>
+      <li>your own website, and your profile or README on a code host;</li>
+      <li>an application, proposal or contract you sent them earlier;</li>
+      <li>earlier signed messages they have already seen from you;</li>
+      <li>next to a durable public identifier you use in your field.</li>
+    </ul>
+    <p>Two or three places that agree are much stronger than one.</p>
+    <div class="box">
+      <span class="lbl">Optional: tie the key to your domain (NIP-05)</span>
+      <p>If you have your own website, you can publish a small file at
+      <code>https://yourdomain/.well-known/nostr.json</code> that maps a name to your key in
+      hex form. Nostr apps then show you as <code>name@yourdomain</code> and confirm the match.
+      This proves control of the domain, not identity: it helps when your payer already knows
+      your domain, and adds nothing when they do not. If the file later points to a different
+      key, apps stop showing the name, which is itself a useful alarm.</p>
+    </div>
+
+    <h2 id="public"><span class="n">4</span>Public or private signing?</h2>
+    <p>Publishing a signed note puts the address on public relays, permanently and next to your
+    name. Relays may ignore a later request to delete it. That is a real privacy cost: the
+    address becomes public and linked to you, before the payment even arrives.</p>
+    <ul>
+      <li><strong>Public note: fine</strong> when the payment is public anyway, for example a
+      grant from a foundation that publishes its grantees, or a donation address you advertise.</li>
+      <li><strong>Sign privately</strong> when the payment should stay between you and the payer.
+      A PGP signature does the same job without publishing anything: you sign the message text
+      and send it only to the payer. The library's guide to signing with PGP and Nostr covers
+      how.</li>
+    </ul>
+    <p>The rest of this guide uses a public Nostr note, because it needs no terminal and the
+    payer can check it in a browser.</p>
+
+    <h2 id="setup"><span class="n">5</span>One-time setup</h2>
+    <div class="stage">
+      <span class="tag">Well in advance</span>
+      <h3>Create the key and make it known</h3>
+      <ol>
+        <li><strong>Create a Nostr identity</strong> in any Nostr app: choose to create a new
+        account, not to log in. The app generates your <code>npub</code> (public) and
+        <code>nsec</code> (private).</li>
+        <li><strong>Back up the <code>nsec</code> offline, now.</strong> It is a private key:
+        there is no support desk that can restore it, and anyone who has it can sign as you.
+        Never paste it into a website. Only the <code>npub</code> ever goes out.</li>
+        <li><strong>Publish the <code>npub</code></strong> in the places from section 3, early
+        enough that it is already there, and already seen, when it matters.</li>
+      </ol>
+    </div>
+    <div class="box warn">
+      <span class="lbl">Two key pairs, two jobs</span>
+      <p>The Nostr key signs <em>messages</em>; your wallet seed controls <em>coins</em>. Both
+      use the same curve, but they are separate keys. Never mix them, and never bring a wallet
+      seed near a Nostr app.</p>
+    </div>
+
+    <h2 id="deliver"><span class="n">6</span>Delivery, step by step</h2>
+    <div class="stage">
+      <span class="tag on">When the payer asks</span>
+      <h3>Sign the address, then send it</h3>
+      <ol>
+        <li><strong>Wait until you are asked.</strong> Hand over an address only when a payment
+        is actually agreed and the payer requests it.</li>
+        <li><strong>Use a fresh address for this payer.</strong> Take an unused address from your
+        wallet, so different payers' payments are not linked to each other on-chain.</li>
+        <li><strong>Write the exact message</strong> in plain text, with enough context that it
+        cannot be reused for something else:
+<pre>Bitcoin receiving address for &lt;what the payment is for&gt;
+from &lt;payer&gt;.
+Native SegWit (bc1), single address:
+bc1q… &lt;your verified address&gt;
+date: &lt;today&gt;</pre></li>
+        <li><strong>Check the address once more</strong> against your offline reference, character
+        by character.</li>
+        <li><strong>Publish that exact text as a note.</strong> Publishing is signing: the note is
+        now signed with your key.</li>
+        <li><strong>Copy the note's link</strong> (Share or Copy link in your app). A link of the
+        form <code>njump.me/nevent…</code> opens in any browser.</li>
+        <li><strong>Send the payer</strong>, over your usual channel: the address as text, your
+        <code>npub</code>, the link to the signed note, and the checking instructions from section 7.</li>
+        <li><strong>For a large amount, read it back</strong> over a separate channel: a short call
+        or a message on another platform, confirming the first and last groups of characters.
+        That closes the last gap no signature can.</li>
+      </ol>
+    </div>
+
+    <h2 id="check"><span class="n">7</span>How the payer checks</h2>
+    <p>Make it easy for them. You can paste this into your message as it is:</p>
+<pre>How to check this address:
+1. Open the link. No account is needed. Find the note's
+   raw / JSON / "event data" view (often in a "..." menu).
+2. Make sure the viewer reports the signature as valid.
+   If anyone changed a character, it would fail.
+3. Make sure the note's author key matches the npub
+   published on &lt;where you published it&gt;.
+If all three hold, the address in the note is mine and
+unaltered. If anything differs, do not pay, and contact
+me through another channel.</pre>
+    <p>Step 3 is the one that matters most: it turns "signed by someone" into "signed by you".
+    The viewer may show the key as <code>npub…</code> or as 64 hex characters; those are two
+    spellings of the same key.</p>
+
+    <h2 id="pitfalls"><span class="n">8</span>Pitfalls</h2>
+    <ul>
+      <li><strong>A key nobody knows is worthless.</strong> If the payer cannot tie the key to
+      you independently, the signature carries no weight (section 3).</li>
+      <li><strong>Signing does not check the address.</strong> Verify before you sign.</li>
+      <li><strong>A public note is public.</strong> Put nothing private in it, and expect it to
+      stay visible (section 4).</li>
+      <li><strong>Addresses are never "updated" in plain text.</strong> A follow-up that changes
+      the address is the classic scam. A genuine change comes only as a new signed note from
+      the same key. Tell your payer this in advance.</li>
+      <li><strong>The <code>nsec</code> is a secret.</strong> Losing it means losing the identity;
+      leaking it means someone else can sign as you. If it leaks, publish a new key through the
+      same trusted places and tell your payers.</li>
+    </ul>
+
+    <h2 id="sequence"><span class="n">9</span>The whole sequence on one page</h2>
+    <div class="stage">
+      <span class="tag">Do now</span>
+      <h3>A. Wallet</h3>
+      <ol>
+        <li>Create the wallet offline and prove the backup restores it
+        (see <a href="/learn/self-custody/">Self-custody: the whole cycle</a>).</li>
+        <li>Record the reference values offline: fingerprint and first addresses.</li>
+      </ol>
+    </div>
+    <div class="stage">
+      <span class="tag">Do now</span>
+      <h3>B. Identity</h3>
+      <ol>
+        <li>Create the Nostr key; back up the <code>nsec</code> offline.</li>
+        <li>Publish the <code>npub</code> in two or three places your payers trust.</li>
+      </ol>
+    </div>
+    <div class="stage">
+      <span class="tag on">When asked</span>
+      <h3>C. Deliver</h3>
+      <ol>
+        <li>Fresh address; message with context and date; address re-checked offline.</li>
+        <li>Note published; link copied.</li>
+        <li>Address, <code>npub</code>, link and checking instructions sent; large amounts read back.</li>
+      </ol>
+    </div>
+    <div class="stage">
+      <span class="tag on">After it lands</span>
+      <h3>D. Receive</h3>
+      <ol>
+        <li>Watch for the payment with a watch-only wallet over Tor, never by pasting the address
+        into an explorer from your home connection.</li>
+        <li>Note the date and amount for your records.</li>
+      </ol>
+    </div>
+
+    <div class="next">
+      <p>Next: <a href="/learn/self-custody/">Self-custody: the whole cycle</a>, or
+      <a href="/learn/">back to the library</a>.</p>
+      <p>This guide is educational. It is not financial, legal or tax advice. No one from this
+      project will ever ask for your seed phrase.</p>
+    </div>
+  </div>
+
+  <footer class="colophon">
+    Digital Hygiene Library &middot; mirlith.org<br>
+    <a href="mailto:vladyslav@mirlith.org">vladyslav@mirlith.org</a>
+  </footer>
+</main>
+</body>
+</html>
