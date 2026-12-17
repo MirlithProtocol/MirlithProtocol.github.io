@@ -79,6 +79,19 @@
   .colophon a:hover{color:var(--muted)}
   a:focus-visible{outline:2px solid var(--patina);outline-offset:3px;border-radius:2px}
   @media (max-width:520px){.frame{padding:48px 18px 40px}.stage{padding:4px 14px 6px}code,.k,.menu{white-space:normal;overflow-wrap:anywhere}}
+
+  /* where this fits */
+  .fitslbl{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:34px auto 8px;max-width:608px;text-align:left}
+  .fitslbl a{color:var(--patina);text-decoration:none;border-bottom:1px solid var(--patina-dim)}
+  .fits{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:0 auto;max-width:38em;text-align:left}
+  .fits > div{background:#121617;border:1px solid var(--seam);border-radius:4px;padding:10px 12px}
+  .fits > .here{border-color:var(--patina)}
+  .fits span{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .fits a,.fits b{font-family:var(--serif);font-size:15px;line-height:1.35;font-weight:400;color:var(--limestone)}
+  .fits a{color:var(--patina);text-decoration:none;border-bottom:1px solid var(--patina-dim)}
+  .fits a:hover{color:#8fd0c0}
+  .next p.link{margin-bottom:10px}
+  @media (max-width:560px){.fits{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -91,6 +104,9 @@
   hashes, published pins and signatures, in plain terms, on macOS, Linux and Windows.</p>
   <p class="status">Beginner &middot; ~8 min read &middot; ~15 min practice<br>
   Checked against: GnuPG 2.5, Gpg4win 5.1, the download pages of Electrum 4.8.4, Bitcoin Core 32.1 and Tails &middot; 15 December 2026</p>
+
+    <p class="fitslbl">Where this fits &middot; <a href="/learn/#map">see the map</a></p>
+  <nav class="fits" aria-label="Where this fits"><div><span>Builds on</span><a href="/learn/#start">Start here: the one idea</a></div><div class="here"><span>You are here</span><b>Verify software before you trust it</b></div><div><span>Leads to</span><a href="/learn/self-custody/">Self-custody: the whole cycle</a></div></nav>
 
   <div class="body">
 
@@ -294,8 +310,8 @@ gpg --fingerprint</pre>
     </ul>
 
     <div class="next">
-      <p>Next: <a href="/learn/self-custody/">Self-custody: the whole cycle</a>, or
-      <a href="/learn/">back to the library</a>.</p>
+      <p class="link"><strong>Builds on:</strong> <a href="/learn/#start">the one idea</a>. A secret half that never goes online is only as safe as the tools that touch it, so the tools come first.</p>
+      <p class="link"><strong>Next:</strong> <a href="/learn/self-custody/">Self-custody: the whole cycle</a>. Its first step uses a verified tool to create a wallet offline.</p>
       <p>This guide is educational. It is not financial, legal or tax advice. No one from this
       project will ever ask for your seed phrase.</p>
     </div>
