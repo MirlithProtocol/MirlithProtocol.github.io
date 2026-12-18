@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<!--
+  SPDX-FileCopyrightText: 2026 Mirlward contributors
+  SPDX-License-Identifier: Apache-2.0
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A watch-only wallet and information hygiene — Digital Hygiene Library</title>
+<meta name="description" content="See your bitcoin arrive with no secret on your everyday computer, and know exactly what each piece of data reveals, and to whom."><meta name="robots" content="index, nofollow">
+<meta name="color-scheme" content="dark">
+<style>
+  :root{
+    --stone:#15191b;--stone-deep:#0f1314;--card:#121617;
+    --limestone:#e9e6df;--muted:#97a09d;--faint:#5b6562;
+    --patina:#6fb5a4;--patina-dim:#4a8678;--seam:#232a2c;
+    --alert:#d08a6e;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:radial-gradient(120% 90% at 50% -10%,#1b2123 0%,var(--stone) 46%,var(--stone-deep) 100%);background-attachment:fixed;color:var(--limestone);font-family:var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;display:flex;min-height:100%}
+  .frame{margin:auto;width:100%;max-width:760px;padding:72px 32px 56px;text-align:center}
+  .back{font-family:var(--mono);font-size:11px;letter-spacing:.12em;margin:0 0 40px}
+  .back a{color:var(--muted);text-decoration:none}
+  .back a:hover{color:var(--patina)}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:var(--patina);margin:0 0 26px;padding-left:.42em}
+  h1{font-family:var(--serif);font-weight:400;font-size:clamp(36px,8vw,58px);line-height:1.04;letter-spacing:.005em;margin:0;text-shadow:0 1px 0 #000}
+  .rule{width:54px;height:2px;margin:28px auto;background:var(--patina);box-shadow:0 0 18px -2px var(--patina-dim)}
+  .lede{font-family:var(--serif);font-size:clamp(18px,3.4vw,20px);line-height:1.6;max-width:31em;margin:0 auto}
+  .status{font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;color:var(--muted);margin:28px auto 0;max-width:40em;line-height:1.8}
+
+  .body{text-align:left;margin:46px auto 0;max-width:38em}
+  .body h2{font-family:var(--serif);font-weight:400;font-size:26px;line-height:1.25;margin:56px 0 14px;padding-bottom:10px;border-bottom:1px solid var(--seam)}
+  .body h2 .n{font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--patina);display:block;margin-bottom:6px}
+  .body h3{font-family:var(--serif);font-weight:600;font-size:19px;margin:30px 0 8px}
+  .body p,.body li{font-family:var(--serif);font-size:17px;line-height:1.62}
+  .body p{margin:0 0 14px}
+  .body ul,.body ol{margin:0 0 14px;padding-left:1.3em}
+  .body li{margin:0 0 8px}
+  .body a{color:var(--patina);text-decoration:none;border-bottom:1px solid var(--patina-dim)}
+  .body a:hover{color:#8fd0c0;border-color:#8fd0c0}
+  .body strong{font-weight:600}
+  code,.k{font-family:var(--mono);font-size:.82em;background:var(--stone-deep);border:1px solid var(--seam);border-radius:3px;padding:1px 5px;color:var(--limestone);white-space:nowrap}
+  .menu{font-family:var(--mono);font-size:.82em;color:#cfe5df;white-space:nowrap}
+  pre{font-family:var(--mono);font-size:12.5px;line-height:1.6;background:var(--stone-deep);border:1px solid var(--seam);border-radius:4px;padding:14px 16px;overflow-x:auto;margin:0 0 14px;color:var(--limestone)}
+
+  .box{margin:20px 0;padding:14px 18px;background:var(--card);border:1px solid var(--seam);border-left:2px solid var(--patina);border-radius:4px}
+  .box.warn{border-left-color:var(--alert)}
+  .box .lbl{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--patina);margin-bottom:6px}
+  .box.warn .lbl{color:var(--alert)}
+  .box p:last-child,.box ul:last-child,.box ol:last-child{margin-bottom:0}
+
+  .stage{margin:20px 0;padding:6px 20px 8px;background:var(--card);border:1px solid var(--seam);border-radius:4px}
+  .stage .tag{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;padding:3px 8px;border-radius:2px;margin:14px 0 4px;border:1px solid var(--seam);color:var(--muted)}
+  .stage .tag.on{color:var(--stone-deep);background:var(--patina);border-color:var(--patina)}
+  .stage h3{margin-top:8px}
+
+  .diagram pre{font-size:11.5px;color:var(--muted)}
+
+  .toc{margin:8px 0 0;padding:14px 18px;background:var(--card);border:1px solid var(--seam);border-radius:4px}
+  .toc .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .body .toc ol{margin:0;columns:2;column-gap:28px}
+  .body .toc li{font-size:15.5px;margin:0 0 4px}
+  .body .toc a{border-bottom:none}
+  @media (max-width:560px){.body .toc ol{columns:1}}
+
+  table{width:100%;border-collapse:collapse;margin:0 0 14px;font-size:15px}
+  th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--seam);font-family:var(--serif);line-height:1.5}
+  th{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:400}
+  td:first-child{font-family:var(--mono);font-size:13px;white-space:nowrap;color:#cfe5df}
+
+  .next{margin:56px 0 0;padding-top:20px;border-top:1px solid var(--seam)}
+  .colophon{margin-top:56px;padding-top:22px;border-top:1px solid var(--seam);font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--faint);line-height:1.9}
+  .colophon a{color:var(--faint);text-decoration:none}
+  .colophon a:hover{color:var(--muted)}
+  a:focus-visible{outline:2px solid var(--patina);outline-offset:3px;border-radius:2px}
+  @media (max-width:520px){.frame{padding:48px 18px 40px}.stage{padding:4px 14px 6px}code,.k,.menu{white-space:normal;overflow-wrap:anywhere}}
+
+  /* where this fits */
+  .fitslbl{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:34px auto 8px;max-width:608px;text-align:left}
+  .fitslbl a{color:var(--patina);text-decoration:none;border-bottom:1px solid var(--patina-dim)}
+  .fits{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:0 auto;max-width:38em;text-align:left}
+  .fits > div{background:#121617;border:1px solid var(--seam);border-radius:4px;padding:10px 12px}
+  .fits > .here{border-color:var(--patina)}
+  .fits span{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .fits a,.fits b{font-family:var(--serif);font-size:15px;line-height:1.35;font-weight:400;color:var(--limestone)}
+  .fits a{color:var(--patina);text-decoration:none;border-bottom:1px solid var(--patina-dim)}
+  .fits a:hover{color:#8fd0c0}
+  .next p.link{margin-bottom:10px}
+  @media (max-width:560px){.fits{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="frame">
+  <p class="back"><a href="/learn/">&larr; Library</a></p>
+  <p class="eyebrow">Hands-on</p>
+  <h1>A watch-only wallet and information hygiene</h1>
+  <div class="rule" aria-hidden="true"></div>
+  <p class="lede">A watch-only wallet lets your everyday computer see every payment without
+  holding anything that could move it. It is safe for your coins, but not automatically safe
+  for your privacy. This guide covers both.</p>
+  <p class="status">Intermediate &middot; ~10 min read<br>
+  Checked against: Electrum 4.9.0 (latest on electrum.org; menu labels from its source code, identical in 4.8.4) &middot; 18 December 2026</p>
+
+  <p class="fitslbl">Where this fits &middot; <a href="/learn/#map">see the map</a></p>
+  <nav class="fits" aria-label="Where this fits"><div><span>Builds on</span><a href="/learn/self-custody/#backup">Self-custody: prove the backup</a></div><div class="here"><span>You are here</span><b>A watch-only wallet</b></div><div><span>Leads to</span><a href="/learn/signed-address/">Handing over a payment address</a></div></nav>
+
+  <div class="body">
+
+    <div class="toc">
+      <p class="lbl">Contents</p>
+      <ol>
+        <li><a href="#what">What watch-only can and cannot do</a></li>
+        <li><a href="#reveals">What each piece reveals</a></li>
+        <li><a href="#key">The right public key</a></li>
+        <li><a href="#setup">Set it up, Tor first</a></li>
+        <li><a href="#server">What the server still learns</a></li>
+        <li><a href="#receive">Receiving: fresh addresses, the gap limit</a></li>
+        <li><a href="#arrived">Has it really arrived?</a></li>
+        <li><a href="#local">The wallet file and labels</a></li>
+        <li><a href="#checklist">Checklist</a></li>
+      </ol>
+    </div>
+
+    <h2 id="what"><span class="n">1</span>What watch-only can and cannot do</h2>
+    <p>A watch-only wallet is built from your account <strong>public</strong> key alone. It
+    derives the same addresses as your real wallet, because deriving addresses needs only the
+    public key, but it has no private key, so it cannot sign.</p>
+    <table>
+      <tr><th>Action</th><th>In a watch-only wallet</th></tr>
+      <tr><td>see</td><td>Show your balance, history and every incoming payment as it confirms.</td></tr>
+      <tr><td>receive</td><td>Hand out fresh receiving addresses of your wallet.</td></tr>
+      <tr><td>prepare</td><td>Build an unsigned transaction, to be signed offline.</td></tr>
+      <tr><td>not sign</td><td>Move a single satoshi. There is no secret on the machine to steal.</td></tr>
+    </table>
+    <p>That last row is the point. Malware on your everyday computer can watch what you
+    watch, but it cannot spend. The secret stays on paper and on the offline machine, as set
+    up in <a href="/learn/self-custody/">Self-custody: the whole cycle</a>.</p>
+
+    <h2 id="reveals"><span class="n">2</span>What each piece reveals</h2>
+    <p>Information hygiene means knowing, for every piece of data, who can see it and what
+    they learn from it. Moving a wallet to watch-only removes the first row of risk, not the
+    rest.</p>
+    <table>
+      <tr><th>Data</th><th>What it reveals</th></tr>
+      <tr><td>seed + passphrase</td><td>Everything, including the power to spend. Offline only;
+      never on this computer.</td></tr>
+      <tr><td>zpub / xpub</td><td>Every address the wallet will ever use, and their whole
+      history, past and future. Cannot spend. Treat it as private.</td></tr>
+      <tr><td>one address</td><td>The payments to that address, and whatever they connect to
+      on-chain. Whoever you give it to sees them.</td></tr>
+      <tr><td>your IP</td><td>Where you are. Combined with the addresses you look up, it ties
+      the coins to you.</td></tr>
+      <tr><td>wallet file</td><td>The zpub, your labels and your history, on this disk.</td></tr>
+      <tr><td>labels</td><td>Who paid you and why, in your own words.</td></tr>
+    </table>
+    <div class="box warn">
+      <span class="lbl">The zpub is the one people give away</span>
+      <p>Portfolio apps and "balance checker" websites ask for an xpub or zpub because it is
+      "safe". It is safe for the coins: they cannot spend. But they now hold a permanent map of
+      your wallet and the IP you sent it from. Put the zpub only into software you run
+      yourself.</p>
+    </div>
+
+    <h2 id="key"><span class="n">3</span>The right public key</h2>
+    <p>Electrum accepts an account key that starts with <code>xpub</code>, <code>ypub</code> or
+    <code>zpub</code>, and the prefix decides which kind of addresses it derives:</p>
+    <ul>
+      <li><code>zpub…</code> &rarr; native SegWit, addresses start with <code>bc1q</code>;</li>
+      <li><code>ypub…</code> &rarr; nested SegWit, addresses start with <code>3</code>;</li>
+      <li><code>xpub…</code> &rarr; legacy, addresses start with <code>1</code>.</li>
+    </ul>
+    <p>Some tools and hardware wallets export the key of a <code>bc1q</code> wallet with an
+    <code>xpub</code> prefix. Paste that into Electrum and it watches the right key but the
+    <em>wrong address type</em>: none of your payments show, and the balance stays at zero.</p>
+    <p>The safest source is Electrum itself, restored from your seed offline:
+    <span class="menu">Wallet</span> &rarr; <span class="menu">Information</span> &rarr;
+    <strong>Master Public Key</strong>. That is the same step that proves your backup
+    (<a href="/learn/self-custody/#backup">Self-custody, section 5</a>), so you collect the zpub
+    as a by-product.</p>
+    <div class="box">
+      <span class="lbl">The test that settles it</span>
+      <p>Whatever the source, compare the <strong>first receiving address</strong> of the new
+      watch-only wallet with the one you wrote down offline. Same address: right key, right
+      type. Different: stop, and do not hand out any address from it.</p>
+    </div>
+
+    <h2 id="setup"><span class="n">4</span>Set it up, Tor first</h2>
+    <p>Order matters. The moment a wallet opens online, Electrum asks a server about all of its
+    addresses. If Tor is not on yet, that first request already links your whole wallet to
+    your IP. So the proxy goes in <em>before</em> the zpub.</p>
+    <div class="stage">
+      <span class="tag on">Online &middot; everyday computer</span>
+      <h3>Tor, then the wallet, then the check</h3>
+      <ol>
+        <li><strong>Verify Electrum</strong> before you install it
+        (<a href="/learn/verify-software/">Verify software before you trust it</a>). Download it
+        only from <code>electrum.org</code>.</li>
+        <li><strong>Start Tor:</strong> open the Tor Browser, or run the Tor service on your
+        system.</li>
+        <li><strong>Point Electrum at Tor.</strong> On the very first start Electrum shows
+        <span class="menu">Network Configuration</span>: tick
+        <span class="menu">Use Proxy</span>, then on the <span class="menu">Proxy</span> page press
+        <span class="menu">Detect Tor proxy</span>. If Electrum has run before, open
+        <span class="menu">Tools</span> &rarr; <span class="menu">Network</span> &rarr;
+        <span class="menu">Proxy</span> in any open wallet and do the same. If detection fails,
+        set <code>SOCKS5</code>, host <code>127.0.0.1</code>, port <code>9150</code> for the Tor
+        Browser or <code>9050</code> for the Tor service.</li>
+        <li><strong>Create the wallet:</strong> <span class="menu">File</span> &rarr;
+        <span class="menu">New/Restore</span>, give it a plain name that says nothing about its
+        purpose, then <span class="menu">Standard wallet</span> &rarr;
+        <span class="menu">Use a master key</span>, and paste the zpub.</li>
+        <li><strong>Set a password</strong> on the <span class="menu">Wallet Password</span> page.
+        For a watch-only wallet there are no keys to protect, but the password encrypts the
+        wallet file on disk, which holds your zpub, labels and history (section 8).</li>
+        <li><strong>Check the first receiving address</strong> against your offline record, in
+        the <span class="menu">Addresses</span> tab (<span class="menu">View</span> &rarr;
+        <span class="menu">Addresses</span> if it is hidden). Electrum also tells you this
+        is a watching-only wallet; it never asks for a seed.</li>
+      </ol>
+    </div>
+
+    <h2 id="server"><span class="n">5</span>What the server still learns</h2>
+    <p>Electrum does not download the whole blockchain. It asks an <strong>Electrum
+    server</strong> for the history of your addresses. Electrum's own network settings say it
+    plainly: the server you get your history from learns your wallet addresses. Tor changes
+    <em>who</em> it thinks is asking, not <em>what</em> is asked.</p>
+    <table>
+      <tr><th>Setup</th><th>What the history server sees</th></tr>
+      <tr><td>no Tor</td><td>All your addresses, grouped as one wallet, and your IP.</td></tr>
+      <tr><td>Tor</td><td>All your addresses, grouped as one wallet, from an anonymous exit.</td></tr>
+      <tr><td>own node</td><td>Nothing reaches a third party: the server is yours.</td></tr>
+    </table>
+    <p>Two habits follow from the "grouped as one wallet" part:</p>
+    <ul>
+      <li><strong>Keep unrelated money in separate wallets</strong>, and open them in separate
+      Electrum sessions. Wallets opened side by side share one connection, so the server can
+      link them.</li>
+      <li><strong>Do not click "View on block explorer".</strong> Electrum offers it on every
+      address and transaction. It opens a public website in your normal browser, outside
+      Electrum's Tor setting, and hands that site the address with your IP.</li>
+    </ul>
+    <div class="box">
+      <span class="lbl">Your own node, and the single-server setting</span>
+      <p>The full fix is your own node: Bitcoin Core plus an Electrum server, see
+      <a href="/learn/self-custody/#tor">Self-custody, section 7</a>. Once it runs, set
+      <span class="menu">Tools</span> &rarr; <span class="menu">Network</span> &rarr;
+      <span class="menu">Connection mode</span> to <span class="menu">Connect only to a single
+      server</span> and enter your server. Use that mode <strong>only</strong> with a server you
+      run: Electrum warns that on a public server it disables fork detection and is a security
+      risk.</p>
+    </div>
+
+    <h2 id="receive"><span class="n">6</span>Receiving: fresh addresses, the gap limit</h2>
+    <p>Give every payer their own address. Reusing one ties all its payments together on-chain
+    for anyone who looks.</p>
+    <ol>
+      <li>In the <span class="menu">Receive</span> tab, create a request: Electrum takes the next
+      unused address. The description stays on your computer only.</li>
+      <li>Choose the <span class="menu">Expiry</span> with care. Electrum reserves the address
+      until the request expires, and may offer it again afterwards. For a payment that could
+      take weeks, choose a long expiry or <em>Never</em>.</li>
+      <li>Before you send it, compare the address with the same address in your offline
+      wallet. A watch-only wallet on an online machine is exactly where an address could be
+      swapped. Then hand it over signed:
+      <a href="/learn/signed-address/">Handing over a payment address, tamper-evident</a>.</li>
+    </ol>
+    <div class="box warn">
+      <span class="lbl">The gap limit: payments that seem to vanish</span>
+      <p>A wallet restored from a key cannot know how many addresses you have used, so it looks
+      ahead: in Electrum, until it finds <strong>20 unused receiving addresses in a row</strong>.
+      If you hand out more than 20 addresses that are not paid yet, a payment to the 21st may not
+      show at all. The coins are safe; the wallet is just not looking there.</p>
+      <p>Keep the queue short, or raise the limit: <span class="menu">View</span> &rarr;
+      <span class="menu">Console</span>, then, in the Console tab,
+      <code>changegaplimit(50, iknowwhatimdoing=True)</code>. Electrum asks for that flag on
+      purpose: a wallet you later restore from the seed starts at 20 again, and you must raise it
+      there too, or the later payments will look missing.</p>
+    </div>
+
+    <h2 id="arrived"><span class="n">7</span>Has it really arrived?</h2>
+    <ul>
+      <li><strong>Unconfirmed</strong> means the payment was broadcast but is not in a block yet.
+      It can still be replaced or dropped. Do not treat it as received.</li>
+      <li><strong>Confirmed</strong> means it is in a block. Each new block adds a confirmation.
+      For small sums one is usually enough; for a large one, wait for several, commonly six.</li>
+      <li><strong>Electrum checks inclusion itself.</strong> For each confirmed transaction it
+      verifies a short proof against the chain of block headers, so a server cannot simply
+      invent a confirmed payment. What a server <em>can</em> do is leave something out. If a
+      payment you expect is missing, the next step is another server or your own node, not
+      panic.</li>
+    </ul>
+    <p>When a payment lands, write down the date, the amount and whatever your own records
+    need, offline or in your own files, not in a cloud spreadsheet next to the address.</p>
+
+    <h2 id="local"><span class="n">8</span>The wallet file and labels</h2>
+    <ul>
+      <li><strong>The file is disposable.</strong> Lose it and you rebuild the wallet from the
+      zpub in two minutes. What you would lose is your labels and request descriptions.</li>
+      <li><strong>Labels are a diary of your finances.</strong> "Rent from…", "Invoice 14 to…":
+      they sit in the wallet file. Keep the file encrypted (section 4). To keep a copy,
+      <span class="menu">Wallet</span> &rarr; <span class="menu">Labels</span> &rarr;
+      <span class="menu">Export</span> makes a plain, readable file: store it as privately as the
+      zpub, and never in synced storage.</li>
+      <li><strong>Backups of this computer copy the file too.</strong> Cloud backup and sync
+      folders carry the zpub off the machine. Keep the Electrum data folder out of them, or
+      make sure the file is encrypted.</li>
+      <li><strong>Screenshots leak.</strong> A screenshot of the wallet shows addresses and
+      amounts; a screenshot of the information screen shows the zpub.</li>
+    </ul>
+
+    <h2 id="checklist"><span class="n">9</span>Checklist</h2>
+    <ul>
+      <li>Electrum from <code>electrum.org</code>, verified; no "update" links.</li>
+      <li>Tor on <em>before</em> the zpub goes in; own node when you can.</li>
+      <li>zpub taken from Electrum offline; first address matches your record.</li>
+      <li>Wallet password set, so the file on disk is encrypted.</li>
+      <li>zpub never pasted into a website, app or chat.</li>
+      <li>A fresh address per payer, checked against the offline wallet, handed over signed.</li>
+      <li>Unrelated wallets kept apart; no "View on block explorer".</li>
+      <li>Fewer than 20 unpaid addresses outstanding, or a raised gap limit you have written down.</li>
+      <li>Labels exported only to private, unsynced storage.</li>
+    </ul>
+
+    <div class="next">
+      <p class="link"><strong>Builds on:</strong> <a href="/learn/self-custody/#backup">Self-custody, sections 5–7</a>: proving the backup is the step that gives you the zpub, and section 7 covers Tor and your own node.</p>
+      <p class="link"><strong>Next:</strong> the watch-only wallet hands out the address; the next step is getting it to your payer intact: <a href="/learn/signed-address/">Handing over a payment address, tamper-evident</a>. When it is time to spend, the watch-only wallet also builds the transaction for the offline signer: <a href="/learn/psbt/">Spending without exposing the key: air-gapped PSBT</a>.</p>
+      <p>This guide is educational. It is not financial, legal or tax advice. No one from this
+      project will ever ask for your seed phrase.</p>
+    </div>
+  </div>
+
+  <footer class="colophon">
+    Digital Hygiene Library &middot; mirlith.org<br>
+    <a href="mailto:vladyslav@mirlith.org">vladyslav@mirlith.org</a>
+  </footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digital Hygiene Library — mirlith.org</title>
+<meta name="description" content="Practical, verifiable guides to keeping your keys, money and identity in your own hands. Free, open tools only."><meta name="robots" content="index, nofollow">
+<meta name="color-scheme" content="dark">
+<style>
+  :root{
+    --stone:        #15191b;
+    --stone-deep:   #0f1314;
+    --limestone:    #e9e6df;
+    --muted:        #97a09d;
+    --faint:        #5b6562;
+    --patina:       #6fb5a4;
+    --patina-dim:   #4a8678;
+    --seam:         #232a2c;
+    --serif: "Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --sans: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,system-ui,sans-serif;
+    --mono: ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    background:
+      radial-gradient(120% 90% at 50% -10%, #1b2123 0%, var(--stone) 46%, var(--stone-deep) 100%);
+    background-attachment:fixed;
+    color:var(--limestone);
+    font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    display:flex;
+    min-height:100%;
+  }
+
+  .frame{
+    margin:auto;
+    width:100%;
+    max-width:760px;
+    padding:72px 32px 56px;
+    text-align:center;
+    position:relative;
+  }
+  .frame::before{
+    content:"";
+    position:absolute;
+    top:0;bottom:0;left:50%;
+    width:1px;
+    background:linear-gradient(180deg,transparent,var(--seam) 14%,var(--seam) 86%,transparent);
+    opacity:.5;
+    z-index:-1;
+  }
+
+  .back{font-family:var(--mono);font-size:11px;letter-spacing:.12em;margin:0 0 40px}
+  .back a{color:var(--muted);text-decoration:none}
+  .back a:hover{color:var(--patina)}
+
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.42em;
+    text-transform:uppercase;
+    color:var(--patina);
+    margin:0 0 30px;
+    padding-left:.42em;
+  }
+
+  .wordmark{
+    font-family:var(--serif);
+    font-weight:400;
+    font-size:clamp(52px,15vw,92px);
+    line-height:.96;
+    letter-spacing:.01em;
+    margin:0;
+    color:var(--limestone);
+    text-shadow:0 1px 0 #000, 0 -1px 0 rgba(255,255,255,.04);
+  }
+
+  .rule{
+    width:54px;height:2px;
+    margin:30px auto 30px;
+    background:var(--patina);
+    box-shadow:0 0 18px -2px var(--patina-dim);
+  }
+
+  .lede{
+    font-family:var(--serif);
+    font-size:clamp(18px,3.4vw,21px);
+    line-height:1.62;
+    color:var(--limestone);
+    max-width:30em;
+    margin:0 auto;
+  }
+
+  .status{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:.04em;
+    color:var(--muted);
+    margin:34px auto 0;
+    max-width:36em;
+  }
+
+  /* body copy */
+  .body{text-align:left;margin:46px auto 0;max-width:38em}
+  .body h2{font-family:var(--mono);font-weight:400;font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--patina);margin:52px 0 6px}
+  .body .h2note{font-family:var(--serif);font-size:15.5px;line-height:1.55;color:var(--muted);margin:0 0 16px}
+  .body p,.body li{font-family:var(--serif);font-size:17px;line-height:1.62;color:var(--limestone)}
+  .body p{margin:0 0 14px}
+  .body ul,.body ol{margin:0 0 14px;padding-left:1.3em}
+  .body li{margin:0 0 8px}
+  .body a{color:var(--patina);text-decoration:none;border-bottom:1px solid var(--patina-dim)}
+  .body a:hover{color:#8fd0c0;border-color:#8fd0c0}
+  .body strong{font-weight:600}
+  .warn{border-left:2px solid var(--patina);padding:4px 0 4px 16px;margin:0 0 14px}
+
+  /* catalogue */
+  .body .shelf{list-style:none;margin:0;padding:0}
+  .shelf > li{
+    margin:0 0 12px;
+    padding:16px 18px 14px;
+    background:#121617;
+    border:1px solid var(--seam);
+    border-radius:4px;
+  }
+  .shelf > li.live{border-left:2px solid var(--patina)}
+  .shelf .title{
+    font-family:var(--serif);font-size:19px;line-height:1.35;margin:0 0 6px;color:var(--limestone);
+  }
+  .shelf .title a{border-bottom-color:var(--patina-dim)}
+  .shelf .what{font-family:var(--serif);font-size:16px;line-height:1.55;color:var(--muted);margin:0 0 10px}
+  .shelf .meta{
+    font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--faint);
+    margin:0;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;
+  }
+  .state{
+    font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+    padding:2px 8px;border-radius:2px;border:1px solid var(--seam);color:var(--faint);
+  }
+  .state.live{color:var(--stone-deep);background:var(--patina);border-color:var(--patina)}
+  .ext{font-family:var(--mono);font-size:11px;color:var(--faint);letter-spacing:.04em}
+
+  .principle{
+    margin:0 0 14px;padding:16px 18px;
+    background:var(--stone-deep);border:1px solid var(--seam);border-left:2px solid var(--patina);border-radius:4px;
+  }
+  .principle p:last-child{margin:0}
+
+  .contact{
+    margin:56px 0 0;
+    font-family:var(--mono);
+    font-size:13px;
+    letter-spacing:.03em;
+  }
+  .contact a{
+    color:var(--patina);
+    text-decoration:none;
+    border-bottom:1px solid var(--patina-dim);
+    padding-bottom:2px;
+  }
+  .contact a:hover{color:#8fd0c0;border-color:#8fd0c0}
+
+  .colophon{
+    margin-top:64px;
+    padding-top:22px;
+    border-top:1px solid var(--seam);
+    font-family:var(--mono);
+    font-size:10.5px;
+    letter-spacing:.08em;
+    color:var(--faint);
+    line-height:1.9;
+  }
+  .colophon a{color:var(--faint);text-decoration:none;border-bottom:1px solid transparent}
+  .colophon a:hover{color:var(--muted);border-bottom-color:var(--faint)}
+
+  a:focus-visible{outline:2px solid var(--patina);outline-offset:3px;border-radius:2px}
+
+  @media (max-width:520px){
+    .frame{padding:48px 18px 40px}
+    .shelf > li{padding:14px 14px 12px}
+  }
+
+  /* library map */
+  .map{display:block;width:100%;height:auto;margin:6px 0 10px}
+  .map .tt{fill:var(--limestone);font-family:var(--serif);font-size:15px}
+  .map .st{fill:var(--muted);font-family:var(--mono);font-size:10.5px;letter-spacing:.03em}
+  .map .cap{fill:var(--patina);font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase}
+  .map a .nd rect{transition:fill .15s ease}
+  .map a:hover .nd rect,.map a:focus .nd rect{fill:#1a2322}
+  .map a:focus{outline:none}
+  .map a:focus-visible .nd rect{stroke-width:2}
+  .map-tall{display:none;max-width:420px;margin-left:auto;margin-right:auto}
+  .maphint{font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:var(--faint);margin:0 0 14px}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  @media (max-width:560px){.map-wide{display:none}.map-tall{display:block}}
+</style>
+</head>
+<body>
+  <main class="frame">
+    <p class="back"><a href="/">&larr; mirlith.org</a></p>
+
+    <p class="eyebrow">Digital hygiene</p>
+
+    <h1 class="wordmark">Library</h1>
+
+    <div class="rule" aria-hidden="true"></div>
+
+    <p class="lede">
+      Practical guides to keeping your keys, your money and your identity in your
+      own hands. Written for careful people, not only for experts, and built on
+      free, open tools you can check for yourself.
+    </p>
+
+    <p class="status">English &middot; free to read and share &middot; first topics: Bitcoin self-custody and signed identity</p>
+
+    <div class="body">
+
+      <h2 id="start">Start here</h2>
+      <div class="principle">
+        <p>Almost everything in this library follows from one idea. A wallet, or any
+        digital identity, has a <strong>secret half</strong> that can act (spend, sign)
+        and a <strong>public half</strong> that can only be checked or watched. Keep the
+        secret offline and never on the same machine as the network; share and monitor
+        only the public half.</p>
+      </div>
+      <h2 id="map">Map</h2>
+      <p class="h2note">How the topics depend on each other. Each box opens the best guide available for it; dashed boxes are still in preparation.</p>
+      <svg class="map map-wide" viewBox="0 0 640 476" role="img" aria-labelledby="mapw-t"><title id="mapw-t">Map of the library</title><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#5b6562" stroke-width="1.5"/></marker></defs><a href="/learn/self-custody/#model"><g class="nd"><rect x="160" y="10" width="320" height="54" rx="5" fill="#121617" stroke="#8a9592" stroke-width="1"/><text class="tt" x="320.0" y="29.0" text-anchor="middle" dominant-baseline="central">One idea</text><text class="st" x="320.0" y="48.0" text-anchor="middle" dominant-baseline="central">secret half offline · public half online</text></g></a><line x1="320" y1="64" x2="320" y2="92" stroke="#5b6562" stroke-width="1" marker-end="url(#ah)"/><a href="/learn/self-custody/#create"><g class="nd"><rect x="20" y="96" width="104" height="54" rx="5" fill="#121617" stroke="#6fb5a4" stroke-width="1"/><text class="tt" x="72.0" y="115.0" text-anchor="middle" dominant-baseline="central">Create</text><text class="st" x="72.0" y="134.0" text-anchor="middle" dominant-baseline="central">seed offline</text></g></a><a href="/learn/self-custody/#backup"><g class="nd"><rect x="144" y="96" width="104" height="54" rx="5" fill="#121617" stroke="#6fb5a4" stroke-width="1"/><text class="tt" x="196.0" y="115.0" text-anchor="middle" dominant-baseline="central">Prove</text><text class="st" x="196.0" y="134.0" text-anchor="middle" dominant-baseline="central">the backup</text></g></a><a href="/learn/watch-only/"><g class="nd"><rect x="268" y="96" width="104" height="54" rx="5" fill="#121617" stroke="#6fb5a4" stroke-width="1"/><text class="tt" x="320.0" y="115.0" text-anchor="middle" dominant-baseline="central">Watch</text><text class="st" x="320.0" y="134.0" text-anchor="middle" dominant-baseline="central">watch-only</text></g></a><a href="/learn/signed-address/"><g class="nd"><rect x="392" y="96" width="104" height="54" rx="5" fill="#121617" stroke="#6fb5a4" stroke-width="1"/><text class="tt" x="444.0" y="115.0" text-anchor="middle" dominant-baseline="central">Hand over</text><text class="st" x="444.0" y="134.0" text-anchor="middle" dominant-baseline="central">signed address</text></g></a><a href="/learn/psbt/"><g class="nd"><rect x="516" y="96" width="104" height="54" rx="5" fill="#121617" stroke="#6fb5a4" stroke-width="1"/><text class="tt" x="568.0" y="115.0" text-anchor="middle" dominant-baseline="central">Spend</text><text class="st" x="568.0" y="134.0" text-anchor="middle" dominant-baseline="central">air-gapped</text></g></a><line x1="124" y1="123" x2="142" y2="123" stroke="#5b6562" stroke-width="1" marker-end="url(#ah)"/><line x1="248" y1="123" x2="266" y2="123" stroke="#5b6562" stroke-width="1" marker-end="url(#ah)"/><line x1="372" y1="123" x2="390" y2="123" stroke="#5b6562" stroke-width="1" marker-end="url(#ah)"/><line x1="496" y1="123" x2="514" y2="123" stroke="#5b6562" stroke-width="1" marker-end="url(#ah)"/><a href="/learn/signed-address/#setup"><g class="nd"><rect x="190" y="196" width="168" height="54" rx="5" fill="#121617" stroke="#a99cc9" stroke-width="1"/><text class="tt" x="274.0" y="215.0" text-anchor="middle" dominant-baseline="central">Your identity key</text><text class="st" x="274.0" y="234.0" text-anchor="middle" dominant-baseline="central">Nostr or PGP</text></g></a><a href="/learn/signed-address/#proves"><g class="nd"><rect x="380" y="196" width="128" height="54" rx="5" fill="#121617" stroke="#a99cc9" stroke-width="1"/><text class="tt" x="444.0" y="215.0" text-anchor="middle" dominant-baseline="central">Signatures</text><text class="st" x="444.0" y="234.0" text-anchor="middle" dominant-baseline="central">who · unchanged</text></g></a><line x1="358" y1="223" x2="377" y2="223" stroke="#5b6562" stroke-width="1" marker-end="url(#ah)"/><line x1="444" y1="196" x2="444" y2="153" stroke="#5b6562" stroke-width="1" marker-end="url(#ah)"/><a href="/learn/verify-software/"><g class="nd"><rect x="20" y="286" width="600" height="54" rx="5" fill="#121617" stroke="#8a9592" stroke-width="1"/><text class="tt" x="320.0" y="305.0" text-anchor="middle" dominant-baseline="central">Verify software before you trust it</text><text class="st" x="320.0" y="324.0" text-anchor="middle" dominant-baseline="central">under every step</text></g></a><g class="nd" opacity="0.55"><rect x="90" y="370" width="220" height="54" rx="5" fill="#121617" stroke="#d08a6e" stroke-width="1" stroke-dasharray="4 3"/><text class="tt" x="200.0" y="389.0" text-anchor="middle" dominant-baseline="central">If something leaked</text><text class="st" x="200.0" y="408.0" text-anchor="middle" dominant-baseline="central">seed or channel?</text></g><g class="nd" opacity="0.55"><rect x="330" y="370" width="220" height="54" rx="5" fill="#121617" stroke="#d08a6e" stroke-width="1" stroke-dasharray="4 3"/><text class="tt" x="440.0" y="389.0" text-anchor="middle" dominant-baseline="central">Many wallets or multisig?</text><text class="st" x="440.0" y="408.0" text-anchor="middle" dominant-baseline="central">one key or several</text></g><line x1="20" y1="456" x2="38" y2="456" stroke="#6fb5a4" stroke-width="2"/><text class="st" x="44" y="456" dominant-baseline="central">money</text><line x1="110" y1="456" x2="128" y2="456" stroke="#a99cc9" stroke-width="2"/><text class="st" x="134" y="456" dominant-baseline="central">identity</text><line x1="210" y1="456" x2="228" y2="456" stroke="#8a9592" stroke-width="2"/><text class="st" x="234" y="456" dominant-baseline="central">foundations</text><line x1="330" y1="456" x2="348" y2="456" stroke="#d08a6e" stroke-width="2"/><text class="st" x="354" y="456" dominant-baseline="central">when things go wrong</text><line x1="505" y1="456" x2="523" y2="456" stroke="#5b6562" stroke-width="2" stroke-dasharray="4 3"/><text class="st" x="529" y="456" dominant-baseline="central">in preparation</text></svg>
+      <svg class="map map-tall" viewBox="0 0 340 852" role="img" aria-labelledby="mapt-t"><title id="mapt-t">Map of the library</title><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#5b6562" stroke-width="1.5"/></marker></defs><a href="/learn/self-custody/#model"><g class="nd"><rect x="30" y="10" width="280" height="50" rx="5" fill="#121617" stroke="#8a9592" stroke-width="1"/><text class="tt" x="170.0" y="27.0" text-anchor="middle" dominant-baseline="central">One idea</text><text class="st" x="170.0" y="46.0" text-anchor="middle" dominant-baseline="central">secret offline · public online</text></g></a><a href="/learn/verify-software/"><g class="nd"><rect x="30" y="84" width="280" height="50" rx="5" fill="#121617" stroke="#8a9592" stroke-width="1"/><text class="tt" x="170.0" y="101.0" text-anchor="middle" dominant-baseline="central">Verify software</text><text class="st" x="170.0" y="120.0" text-anchor="middle" dominant-baseline="central">under every step</text></g></a><line x1="170" y1="62" x2="170" y2="81" stroke="#5b6562" stroke-width="1" marker-end="url(#ah)"/><a href="/learn/self-custody/#create"><g class="nd"><rect x="30" y="158" width="280" height="50" rx="5" fill="#121617" stroke="#6fb5a4" stroke-width="1"/><text class="tt" x="170.0" y="175.0" text-anchor="middle" dominant-baseline="central">Create</text><text class="st" x="170.0" y="194.0" text-anchor="middle" dominant-baseline="central">seed offline</text></g></a><line x1="170" y1="136" x2="170" y2="155" stroke="#5b6562" stroke-width="1" marker-end="url(#ah)"/><a href="/learn/self-custody/#backup"><g class="nd"><rect x="30" y="232" width="280" height="50" rx="5" fill="#121617" stroke="#6fb5a4" stroke-width="1"/><text class="tt" x="170.0" y="249.0" text-anchor="middle" dominant-baseline="central">Prove</text><text class="st" x="170.0" y="268.0" text-anchor="middle" dominant-baseline="central">the backup</text></g></a><line x1="170" y1="210" x2="170" y2="229" stroke="#5b6562" stroke-width="1" marker-end="url(#ah)"/><a href="/learn/watch-only/"><g class="nd"><rect x="30" y="306" width="280" height="50" rx="5" fill="#121617" stroke="#6fb5a4" stroke-width="1"/><text class="tt" x="170.0" y="323.0" text-anchor="middle" dominant-baseline="central">Watch</text><text class="st" x="170.0" y="342.0" text-anchor="middle" dominant-baseline="central">watch-only</text></g></a><line x1="170" y1="284" x2="170" y2="303" stroke="#5b6562" stroke-width="1" marker-end="url(#ah)"/><a href="/learn/signed-address/"><g class="nd"><rect x="30" y="380" width="280" height="50" rx="5" fill="#121617" stroke="#6fb5a4" stroke-width="1"/><text class="tt" x="170.0" y="397.0" text-anchor="middle" dominant-baseline="central">Hand over</text><text class="st" x="170.0" y="416.0" text-anchor="middle" dominant-baseline="central">signed address</text></g></a><line x1="170" y1="358" x2="170" y2="377" stroke="#5b6562" stroke-width="1" marker-end="url(#ah)"/><a href="/learn/psbt/"><g class="nd"><rect x="30" y="454" width="280" height="50" rx="5" fill="#121617" stroke="#6fb5a4" stroke-width="1"/><text class="tt" x="170.0" y="471.0" text-anchor="middle" dominant-baseline="central">Spend</text><text class="st" x="170.0" y="490.0" text-anchor="middle" dominant-baseline="central">air-gapped</text></g></a><line x1="170" y1="432" x2="170" y2="451" stroke="#5b6562" stroke-width="1" marker-end="url(#ah)"/><text class="cap" x="30" y="540">Identity branch · feeds Hand over</text><a href="/learn/signed-address/#setup"><g class="nd"><rect x="30" y="552" width="280" height="50" rx="5" fill="#121617" stroke="#a99cc9" stroke-width="1"/><text class="tt" x="170.0" y="569.0" text-anchor="middle" dominant-baseline="central">Your identity key</text><text class="st" x="170.0" y="588.0" text-anchor="middle" dominant-baseline="central">Nostr or PGP</text></g></a><line x1="170" y1="604" x2="170" y2="623" stroke="#5b6562" stroke-width="1" marker-end="url(#ah)"/><a href="/learn/signed-address/#proves"><g class="nd"><rect x="30" y="626" width="280" height="50" rx="5" fill="#121617" stroke="#a99cc9" stroke-width="1"/><text class="tt" x="170.0" y="643.0" text-anchor="middle" dominant-baseline="central">Signatures</text><text class="st" x="170.0" y="662.0" text-anchor="middle" dominant-baseline="central">who · unchanged</text></g></a><text class="cap" x="30" y="712">When things go wrong</text><g class="nd" opacity="0.55"><rect x="30" y="724" width="280" height="50" rx="5" fill="#121617" stroke="#d08a6e" stroke-width="1" stroke-dasharray="4 3"/><text class="tt" x="170.0" y="741.0" text-anchor="middle" dominant-baseline="central">If something leaked</text><text class="st" x="170.0" y="760.0" text-anchor="middle" dominant-baseline="central">in preparation</text></g><g class="nd" opacity="0.55"><rect x="30" y="788" width="280" height="50" rx="5" fill="#121617" stroke="#d08a6e" stroke-width="1" stroke-dasharray="4 3"/><text class="tt" x="170.0" y="805.0" text-anchor="middle" dominant-baseline="central">Many wallets or multisig?</text><text class="st" x="170.0" y="824.0" text-anchor="middle" dominant-baseline="central">in preparation</text></g></svg>
+      <ol class="sr-only">
+  <li>One idea: keep the secret half offline and the public half online. <a href="/learn/self-custody/#model">Read it</a>.</li>
+  <li>Under every step: <a href="/learn/verify-software/">verify software before you trust it</a>.</li>
+  <li>The money cycle: <a href="/learn/self-custody/#create">create</a>, <a href="/learn/self-custody/#backup">prove the backup</a>, <a href="/learn/watch-only/">watch</a>, <a href="/learn/signed-address/">hand over a signed address</a>, <a href="/learn/psbt/">spend air-gapped</a>.</li>
+  <li>The identity branch feeds the hand-over step: <a href="/learn/signed-address/#setup">your identity key</a>, then <a href="/learn/signed-address/#proves">signatures</a>.</li>
+  <li>When things go wrong (in preparation): if something leaked; many wallets or multisig.</li>
+</ol>
+
+      <p>Pick the shelf that matches where you are:</p>
+      <ul>
+        <li><strong>Never held your own keys?</strong> Read <em>Foundations</em> first, in order.</li>
+        <li><strong>Already use a wallet?</strong> Go to <em>Hands-on</em> and check your setup against it.</li>
+        <li><strong>Need to prove something is from you?</strong> See <em>Identity and signatures</em>.</li>
+        <li><strong>Think something leaked?</strong> Go straight to <em>When something goes wrong</em>.</li>
+      </ul>
+
+      <h2>Foundations</h2>
+      <p class="h2note">The ideas everything else is built on. No tools needed yet.</p>
+      <ol class="shelf">
+        <li class="live">
+          <p class="title"><a href="/learn/self-custody/">Self-custody: the whole cycle</a></p>
+          <p class="what">Create a wallet offline, prove the backup restores it, watch it safely,
+          hand out an address, spend without exposing the secret. One walkthrough, start to finish.</p>
+          <p class="meta"><span class="state live">Available</span><span>Beginner</span><span>~17 min read</span></p>
+        </li>
+        <li class="live">
+          <p class="title"><a href="/learn/verify-software/">Verify software before you trust it</a></p>
+          <p class="what">How to check that a download is the real one: hashes, published pins and
+          signatures, in plain terms, on macOS, Linux and Windows.</p>
+          <p class="meta"><span class="state live">Available</span><span>Beginner</span><span>~8 min read &middot; ~15 min practice</span></p>
+        </li>
+      </ol>
+
+      <h2>Hands-on</h2>
+      <p class="h2note">Step-by-step practice. Rehearse each one with a test phrase or a trivial amount first.</p>
+      <ol class="shelf">
+        <li class="live">
+          <p class="title"><a href="/mirlward/guide/">Mirlward: a hands-on practice run</a></p>
+          <p class="what">Check a seed tool and a paper backup on the public test phrase: download and hash
+          check, offline self-check, backup check, two deliberate mistakes, the passphrase. With screenshots.</p>
+          <p class="meta"><span class="state live">Available</span><span>Beginner</span><span>~10 min read &middot; ~30 min practice</span></p>
+        </li>
+        <li class="live">
+          <p class="title"><a href="/mirlward/manual/">Mirlward: user manual</a></p>
+          <p class="what">What each panel of the offline seed tool does, and what it deliberately does not do.</p>
+          <p class="meta"><span class="state live">Available</span><span>Reference</span><span>~8 min read</span></p>
+        </li>
+        <li class="live">
+          <p class="title"><a href="/learn/watch-only/">A watch-only wallet and information hygiene</a></p>
+          <p class="what">See your funds arrive with no secret on your everyday computer, and know what each
+          piece of data reveals and to whom: seed, public key, address, IP.</p>
+          <p class="meta"><span class="state live">Available</span><span>Intermediate</span><span>~10 min read</span></p>
+        </li>
+        <li class="live">
+          <p class="title"><a href="/learn/psbt/">Spending without exposing the key: air-gapped PSBT</a></p>
+          <p class="what">Build a transaction online, sign it on a machine that never touches the network,
+          broadcast it. The signing gate, fees and recovery.</p>
+          <p class="meta"><span class="state live">Available</span><span>Intermediate</span><span>~11 min read &middot; ~40 min rehearsal</span></p>
+        </li>
+      </ol>
+
+      <h2>Identity and signatures</h2>
+      <p class="h2note">Proving that a message really came from you, and was not changed on the way.</p>
+      <ol class="shelf">
+        <li>
+          <p class="title">Signing messages with PGP and Nostr</p>
+          <p class="what">Two ways to make a signature anyone can check without a server: what they are,
+          how they differ, how to make and verify one.</p>
+          <p class="meta"><span class="state">In preparation</span><span>Beginner</span></p>
+        </li>
+        <li>
+          <p class="title">Your first Nostr signature, no terminal</p>
+          <p class="what">Create a key, publish a signed note, let someone verify it. A short checklist in a desktop app.</p>
+          <p class="meta"><span class="state">In preparation</span><span>Beginner</span></p>
+        </li>
+        <li class="live">
+          <p class="title"><a href="/learn/signed-address/">Handing over a payment address, tamper-evident</a></p>
+          <p class="what">The weakest link in receiving money is the message that carries your address.
+          How to sign it so any substitution shows, and why the key must be published first.</p>
+          <p class="meta"><span class="state live">Available</span><span>Intermediate</span><span>~8 min read</span></p>
+        </li>
+      </ol>
+
+      <h2>When something goes wrong</h2>
+      <p class="h2note">Decisions that are easier to make calmly, in advance.</p>
+      <ol class="shelf">
+        <li>
+          <p class="title">If something leaked: a response plan</p>
+          <p class="what">Seed at risk, or only the machine or the channel? A fast triage and what to do in each case.</p>
+          <p class="meta"><span class="state">In preparation</span><span>All levels</span></p>
+        </li>
+        <li>
+          <p class="title">Many wallets or one multisig?</p>
+          <p class="what">Why splitting funds across many wallets usually adds risk, and when a 2-of-3 setup is worth its complexity.</p>
+          <p class="meta"><span class="state">In preparation</span><span>Advanced</span></p>
+        </li>
+      </ol>
+
+      <h2>Reference</h2>
+      <ol class="shelf">
+        <li class="live">
+          <p class="title"><a href="https://github.com/mirlward/mirlward/blob/main/THREAT_MODEL.md" rel="noopener">Mirlward threat model</a> <span class="ext">github.com</span></p>
+          <p class="what">What the seed tool protects against, what it does not, and the assumptions behind it.</p>
+          <p class="meta"><span class="state live">Available</span><span>Advanced</span></p>
+        </li>
+        <li class="live">
+          <p class="title"><a href="https://github.com/mirlward/mirlward/blob/main/SECURITY.md" rel="noopener">Mirlward security policy</a> <span class="ext">github.com</span></p>
+          <p class="what">How to verify a release and how to report a vulnerability privately.</p>
+          <p class="meta"><span class="state live">Available</span><span>Reference</span></p>
+        </li>
+        <li>
+          <p class="title">Glossary</p>
+          <p class="what">Seed, passphrase, xpub, watch-only, PSBT, npub and the rest, in one place.</p>
+          <p class="meta"><span class="state">In preparation</span><span>All levels</span></p>
+        </li>
+      </ol>
+
+      <h2>How these guides are written</h2>
+      <ul>
+        <li>Free, open-source tools only. Nothing to buy, no accounts to open.</li>
+        <li>Every guide says which software versions it was checked against, and when.</li>
+        <li>Practice comes first: a public test phrase or a trivial amount before anything real.</li>
+      </ul>
+      <p class="warn">No guide here will ever ask you to type your seed phrase into a website,
+      and no one from this project will ever ask you for it. Anyone who does is attacking you.</p>
+      <p>These guides are educational. They are not financial, legal or tax advice.</p>
+    </div>
+
+    <p class="contact">
+      <a href="mailto:vladyslav@mirlith.org">vladyslav@mirlith.org</a>
+    </p>
+
+    <footer class="colophon">
+      Independent research<br>
+      ORCID <a href="https://orcid.org/0009-0007-0632-1365" rel="noopener">0009-0007-0632-1365</a>
+    </footer>
+  </main>
+</body>
+</html>
