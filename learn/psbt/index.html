@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<!--
+  SPDX-FileCopyrightText: 2026 Mirlward contributors
+  SPDX-License-Identifier: Apache-2.0
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spending without exposing the key: air-gapped PSBT — Digital Hygiene Library</title>
+<meta name="description" content="Build a Bitcoin transaction online, sign it on a machine that never touches the network, broadcast it. The signing gate, fees, rehearsal and recovery."><meta name="robots" content="index, nofollow">
+<meta name="color-scheme" content="dark">
+<style>
+  :root{
+    --stone:#15191b;--stone-deep:#0f1314;--card:#121617;
+    --limestone:#e9e6df;--muted:#97a09d;--faint:#5b6562;
+    --patina:#6fb5a4;--patina-dim:#4a8678;--seam:#232a2c;
+    --alert:#d08a6e;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:radial-gradient(120% 90% at 50% -10%,#1b2123 0%,var(--stone) 46%,var(--stone-deep) 100%);background-attachment:fixed;color:var(--limestone);font-family:var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;display:flex;min-height:100%}
+  .frame{margin:auto;width:100%;max-width:760px;padding:72px 32px 56px;text-align:center}
+  .back{font-family:var(--mono);font-size:11px;letter-spacing:.12em;margin:0 0 40px}
+  .back a{color:var(--muted);text-decoration:none}
+  .back a:hover{color:var(--patina)}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:var(--patina);margin:0 0 26px;padding-left:.42em}
+  h1{font-family:var(--serif);font-weight:400;font-size:clamp(36px,8vw,58px);line-height:1.04;letter-spacing:.005em;margin:0;text-shadow:0 1px 0 #000}
+  .rule{width:54px;height:2px;margin:28px auto;background:var(--patina);box-shadow:0 0 18px -2px var(--patina-dim)}
+  .lede{font-family:var(--serif);font-size:clamp(18px,3.4vw,20px);line-height:1.6;max-width:31em;margin:0 auto}
+  .status{font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;color:var(--muted);margin:28px auto 0;max-width:40em;line-height:1.8}
+
+  .body{text-align:left;margin:46px auto 0;max-width:38em}
+  .body h2{font-family:var(--serif);font-weight:400;font-size:26px;line-height:1.25;margin:56px 0 14px;padding-bottom:10px;border-bottom:1px solid var(--seam)}
+  .body h2 .n{font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--patina);display:block;margin-bottom:6px}
+  .body h3{font-family:var(--serif);font-weight:600;font-size:19px;margin:30px 0 8px}
+  .body p,.body li{font-family:var(--serif);font-size:17px;line-height:1.62}
+  .body p{margin:0 0 14px}
+  .body ul,.body ol{margin:0 0 14px;padding-left:1.3em}
+  .body li{margin:0 0 8px}
+  .body a{color:var(--patina);text-decoration:none;border-bottom:1px solid var(--patina-dim)}
+  .body a:hover{color:#8fd0c0;border-color:#8fd0c0}
+  .body strong{font-weight:600}
+  code,.k{font-family:var(--mono);font-size:.82em;background:var(--stone-deep);border:1px solid var(--seam);border-radius:3px;padding:1px 5px;color:var(--limestone);white-space:nowrap}
+  .menu{font-family:var(--mono);font-size:.82em;color:#cfe5df;white-space:nowrap}
+  pre{font-family:var(--mono);font-size:12.5px;line-height:1.6;background:var(--stone-deep);border:1px solid var(--seam);border-radius:4px;padding:14px 16px;overflow-x:auto;margin:0 0 14px;color:var(--limestone)}
+
+  .box{margin:20px 0;padding:14px 18px;background:var(--card);border:1px solid var(--seam);border-left:2px solid var(--patina);border-radius:4px}
+  .box.warn{border-left-color:var(--alert)}
+  .box .lbl{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--patina);margin-bottom:6px}
+  .box.warn .lbl{color:var(--alert)}
+  .box p:last-child,.box ul:last-child,.box ol:last-child{margin-bottom:0}
+
+  .stage{margin:20px 0;padding:6px 20px 8px;background:var(--card);border:1px solid var(--seam);border-radius:4px}
+  .stage .tag{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;padding:3px 8px;border-radius:2px;margin:14px 0 4px;border:1px solid var(--seam);color:var(--muted)}
+  .stage .tag.on{color:var(--stone-deep);background:var(--patina);border-color:var(--patina)}
+  .stage h3{margin-top:8px}
+
+  .diagram pre{font-size:11.5px;color:var(--muted)}
+
+  .toc{margin:8px 0 0;padding:14px 18px;background:var(--card);border:1px solid var(--seam);border-radius:4px}
+  .toc .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .body .toc ol{margin:0;columns:2;column-gap:28px}
+  .body .toc li{font-size:15.5px;margin:0 0 4px}
+  .body .toc a{border-bottom:none}
+  @media (max-width:560px){.body .toc ol{columns:1}}
+
+  table{width:100%;border-collapse:collapse;margin:0 0 14px;font-size:15px}
+  th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--seam);font-family:var(--serif);line-height:1.5}
+  th{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:400}
+  td:first-child{font-family:var(--mono);font-size:13px;white-space:nowrap;color:#cfe5df}
+
+  .next{margin:56px 0 0;padding-top:20px;border-top:1px solid var(--seam)}
+  .colophon{margin-top:56px;padding-top:22px;border-top:1px solid var(--seam);font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--faint);line-height:1.9}
+  .colophon a{color:var(--faint);text-decoration:none}
+  .colophon a:hover{color:var(--muted)}
+  a:focus-visible{outline:2px solid var(--patina);outline-offset:3px;border-radius:2px}
+  @media (max-width:520px){.frame{padding:48px 18px 40px}.stage{padding:4px 14px 6px}code,.k,.menu{white-space:normal;overflow-wrap:anywhere}}
+
+  /* where this fits */
+  .fitslbl{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:34px auto 8px;max-width:608px;text-align:left}
+  .fitslbl a{color:var(--patina);text-decoration:none;border-bottom:1px solid var(--patina-dim)}
+  .fits{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:0 auto;max-width:38em;text-align:left}
+  .fits > div{background:#121617;border:1px solid var(--seam);border-radius:4px;padding:10px 12px}
+  .fits > .here{border-color:var(--patina)}
+  .fits span{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .fits a,.fits b{font-family:var(--serif);font-size:15px;line-height:1.35;font-weight:400;color:var(--limestone)}
+  .fits a{color:var(--patina);text-decoration:none;border-bottom:1px solid var(--patina-dim)}
+  .fits a:hover{color:#8fd0c0}
+  .next p.link{margin-bottom:10px}
+  @media (max-width:560px){.fits{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="frame">
+  <p class="back"><a href="/learn/">&larr; Library</a></p>
+  <p class="eyebrow">Hands-on</p>
+  <h1>Spending without exposing the key: air-gapped PSBT</h1>
+  <div class="rule" aria-hidden="true"></div>
+  <p class="lede">Your seed has never touched the network. Spending does not have to change
+  that. The transaction is built online, signed offline and carried between the two as a
+  file. Only one step in that loop protects your money, and this guide is mostly about
+  that step.</p>
+  <p class="status">Intermediate &middot; ~11 min read &middot; ~40 min first rehearsal<br>
+  Checked against: Electrum 4.9.0 (latest on electrum.org, menu labels from its source code), Tails 7.19 with its bundled Electrum, BIP174 &middot; 18 December 2026</p>
+
+  <p class="fitslbl">Where this fits &middot; <a href="/learn/#map">see the map</a></p>
+  <nav class="fits" aria-label="Where this fits"><div><span>Builds on</span><a href="/learn/watch-only/">A watch-only wallet</a></div><div class="here"><span>You are here</span><b>Air-gapped PSBT</b></div><div><span>Leads to</span><b>If something leaked (in preparation)</b></div></nav>
+
+  <div class="body">
+
+    <div class="toc">
+      <p class="lbl">Contents</p>
+      <ol>
+        <li><a href="#idea">The loop, and why it is safe</a></li>
+        <li><a href="#inside">What travels in the file</a></li>
+        <li><a href="#ready">Before the first spend</a></li>
+        <li><a href="#build">Build (online)</a></li>
+        <li><a href="#carry">Carry</a></li>
+        <li><a href="#gate">The signing gate (offline)</a></li>
+        <li><a href="#broadcast">Broadcast (online)</a></li>
+        <li><a href="#fees">Fees, stuck and mistaken transactions</a></li>
+        <li><a href="#coins">Choosing coins</a></li>
+        <li><a href="#rehearse">Rehearse first</a></li>
+        <li><a href="#trouble">When something goes wrong</a></li>
+        <li><a href="#checklist">Checklist</a></li>
+      </ol>
+    </div>
+
+    <h2 id="idea"><span class="n">1</span>The loop, and why it is safe</h2>
+    <div class="diagram"><pre>  ONLINE  (watch-only, no secret)          OFFLINE  (signer, no network)
+  1 build unsigned  ──[ unsigned PSBT ]──►  2 check on the offline screen
+                                               sign
+  4 broadcast       ◄──[ signed PSBT ]────  3 save the signed file</pre></div>
+    <p>The secret and the network are never on the same machine. Malware on the online
+    computer can see your wallet and can tamper with what it builds, but it never gets the
+    key. Malware that somehow reached the offline machine has no network to send the key
+    out through.</p>
+    <p>The file in between is a <strong>PSBT</strong>, a Partially Signed Bitcoin Transaction
+    (BIP174). It is the same open format hardware wallets use, so this skill carries over if
+    you later move the signer onto a device.</p>
+    <div class="box">
+      <span class="lbl">What "tamper" means here</span>
+      <p>The online machine cannot steal the key, but it can try to make you sign the wrong
+      thing: a swapped recipient, change sent to a stranger, a huge fee. Nothing in the loop
+      stops that automatically. The check on the offline screen does (section 6).</p>
+    </div>
+
+    <h2 id="inside"><span class="n">2</span>What travels in the file</h2>
+    <p>A PSBT carries the unsigned transaction plus everything the signer needs to judge it
+    without a network:</p>
+    <ul>
+      <li><strong>The coins being spent</strong>, with their amounts. That lets the offline
+      machine compute the fee itself instead of trusting a number from the online one.</li>
+      <li><strong>The outputs</strong>: who gets how much, and the change.</li>
+      <li><strong>Key information</strong>: which of your keys each input and the change belong
+      to. The signer checks this against its own seed.</li>
+    </ul>
+    <p>None of it is secret: no private key, no seed. A lost or copied PSBT cannot move your
+    coins, and a signed PSBT cannot be changed without breaking the signature. Treat it like a
+    bank statement: private, not dangerous.</p>
+
+    <h2 id="ready"><span class="n">3</span>Before the first spend</h2>
+    <ol>
+      <li><strong>The online half:</strong> a watch-only wallet from your zpub, first address
+      checked, Tor on (<a href="/learn/watch-only/">A watch-only wallet and information
+      hygiene</a>).</li>
+      <li><strong>The offline half:</strong> a Tails stick you have verified, started with no
+      network, and the paper backup, with the passphrase if you use one
+      (<a href="/learn/self-custody/">Self-custody, sections 3–5</a>).</li>
+      <li><strong>A transport stick</strong> used for nothing but PSBT files. It carries no
+      secret, but it crosses the gap every time, so nothing else should ride on it.</li>
+      <li><strong>The recipient's address from a channel you trust</strong>, ideally signed
+      (<a href="/learn/signed-address/">Handing over a payment address</a>), written down
+      separately from the online computer.</li>
+      <li><strong>Time.</strong> If you are in a hurry, do not start.</li>
+    </ol>
+
+    <h2 id="build"><span class="n">4</span>Build (online)</h2>
+    <div class="stage">
+      <span class="tag on">Online &middot; watch-only</span>
+      <h3>Make the unsigned file</h3>
+      <ol>
+        <li>Open the watch-only wallet, Tor on.</li>
+        <li>Optional: choose exactly which coins to spend (section 9).</li>
+        <li><span class="menu">Send</span> tab: paste the address into
+        <span class="menu">Pay to</span>, enter the amount, press
+        <span class="menu">Pay…</span>.</li>
+        <li>Set the fee (section 8), then <span class="menu">Preview</span>. The watch-only
+        wallet cannot sign, so the transaction window shows it unsigned.</li>
+        <li><span class="menu">Share</span> &rarr; <span class="menu">Save to file</span>, onto
+        the transport stick. Name it plainly, for example <code>tx-unsigned.psbt</code>.</li>
+      </ol>
+    </div>
+    <p>Electrum marks every transaction it builds as replaceable (RBF), so a fee that turns
+    out too low can be raised later (section 8). There is no switch to forget.</p>
+
+    <h2 id="carry"><span class="n">5</span>Carry</h2>
+    <ul>
+      <li><strong>USB stick:</strong> the usual way. Copy the file, unmount, move the stick.</li>
+      <li><strong>QR code:</strong> <span class="menu">Share</span> &rarr;
+      <span class="menu">Show as QR code</span> on one side,
+      <span class="menu">Tools</span> &rarr; <span class="menu">Load transaction</span> &rarr;
+      <span class="menu">From QR code</span> on the other, with a camera. It works for small
+      transactions; a PSBT with many inputs may be too large for one code, and Electrum will
+      say so.</li>
+    </ul>
+    <p>Two files will exist: the unsigned one going out and the signed one coming back.
+    Different names, for example <code>tx-unsigned.psbt</code> and
+    <code>tx-signed.psbt</code>, make it impossible to broadcast the wrong one.</p>
+
+    <h2 id="gate"><span class="n">6</span>The signing gate (offline)</h2>
+    <div class="stage">
+      <span class="tag">Offline &middot; Tails, no network</span>
+      <h3>Open, check, and only then sign</h3>
+      <ol>
+        <li>Start Tails without a network. Open Electrum and restore the signing wallet from the
+        paper, with the passphrase, or open it from Persistent Storage if you keep it there.</li>
+        <li>First check that this is the right wallet: its first receiving address must equal
+        your record. A wrong or missing passphrase opens a different, empty wallet.</li>
+        <li><span class="menu">Tools</span> &rarr; <span class="menu">Load transaction</span>
+        &rarr; <span class="menu">From file</span>, and pick the unsigned file.</li>
+        <li>Go through the five checks below, on this screen.</li>
+        <li>Only if all five pass: <span class="menu">Sign</span>, then
+        <span class="menu">Share</span> &rarr; <span class="menu">Save to file</span> as
+        <code>tx-signed.psbt</code>. Shut Tails down.</li>
+      </ol>
+    </div>
+    <table>
+      <tr><th>Check</th><th>What to look at on the offline screen</th></tr>
+      <tr><td>1 recipient</td><td>The output address against your <em>independent</em> copy,
+      not against what you pasted: the start, the end and a few groups in the middle. Address
+      swapping is the most common attack, and it happens on the online side.</td></tr>
+      <tr><td>2 amount</td><td>Exactly what you meant, in the units shown (BTC or sat).</td></tr>
+      <tr><td>3 change</td><td>The leftover output must be <strong>highlighted as
+      <em>Change Address</em></strong> (yellow in Electrum's colours). The offline wallet
+      decides that from its own keys, so the online machine cannot fake it. An output that is
+      neither the recipient nor highlighted as yours is money leaving to a stranger.</td></tr>
+      <tr><td>4 fee</td><td>Computed by the offline wallet from the amounts in the file. It
+      should match what you chose. Electrum also warns when a fee is 5% of the amount or more,
+      or above 600 sat/vB; on a normal payment, either warning means stop.</td></tr>
+      <tr><td>5 inputs</td><td>Only coins you meant to spend. With coin control (section 9) you
+      know exactly which ones those are.</td></tr>
+    </table>
+    <div class="box warn">
+      <span class="lbl">If anything is off</span>
+      <p>Do not sign, and do not "fix" it on the offline machine. Delete the file, go back
+      online, find out why, and build a new one. A signature is final once broadcast.</p>
+    </div>
+
+    <h2 id="broadcast"><span class="n">7</span>Broadcast (online)</h2>
+    <div class="stage">
+      <span class="tag on">Online &middot; watch-only</span>
+      <h3>Send the signed file</h3>
+      <ol>
+        <li><span class="menu">Tools</span> &rarr; <span class="menu">Load transaction</span>
+        &rarr; <span class="menu">From file</span>, and pick the <em>signed</em> file.</li>
+        <li>One last look: recipient, amount, fee. Then
+        <span class="menu">Broadcast</span>. It goes out over Tor, like everything else from this
+        wallet.</li>
+        <li>It appears in <span class="menu">History</span> as unconfirmed, then confirms.
+        Once it has, delete both files from the transport stick. That is tidiness, not
+        secrecy.</li>
+      </ol>
+    </div>
+
+    <h2 id="fees"><span class="n">8</span>Fees, stuck and mistaken transactions</h2>
+    <p><strong>Fees are paid per size, not per amount</strong>: in satoshis per virtual byte
+    (sat/vB). A transaction that spends many small coins is bigger, and costs more, than one
+    that spends a single large coin. In the fee step Electrum offers several ways to choose:
+    <span class="menu">ETA</span> (a target number of blocks),
+    <span class="menu">Mempool</span> (a position in the queue),
+    <span class="menu">Feerate</span> and <span class="menu">FIXED</span>. When nothing is urgent,
+    choose a moderate rate and let it wait.</p>
+    <p>Every fix below is a <em>new</em> transaction, so it goes through the same loop: build
+    online, check and sign offline, broadcast online.</p>
+    <table>
+      <tr><th>Situation</th><th>What to do, from the transaction in <span class="menu">History</span></th></tr>
+      <tr><td>stuck, too cheap</td><td>Right-click &rarr; <span class="menu">Increase fee</span>.
+      The new version pays more and replaces the old one.</td></tr>
+      <tr><td>wrong, pending</td><td>Right-click &rarr; <span class="menu">Cancel
+      (double-spend)</span>. It sends the same coins back to your own wallet with a higher fee.
+      It works only if it confirms first; it is a race, not an undo.</td></tr>
+      <tr><td>receiver's side</td><td><span class="menu">Child pays for parent</span>: spend an
+      unconfirmed incoming payment with a high fee to pull it into a block. Useful when the
+      sender paid too little.</td></tr>
+      <tr><td>confirmed</td><td>Final. Only the recipient can send it back.</td></tr>
+    </table>
+
+    <h2 id="coins"><span class="n">9</span>Choosing coins</h2>
+    <p>Your balance is a set of separate received pieces, called UTXOs. A transaction that
+    spends two of them together tells the whole world that both belong to the same person.
+    That is how coins from different parts of your life get linked on-chain.</p>
+    <ul>
+      <li>Show them: <span class="menu">View</span> &rarr; <span class="menu">Coins</span>.</li>
+      <li>Select the ones to spend, right-click &rarr; <span class="menu">Add to coin
+      control</span>. The next transaction uses only those.</li>
+      <li>Right-click &rarr; <span class="menu">Freeze</span> keeps coins out of any spend until
+      you unfreeze them.</li>
+      <li>Merging many small coins into one (consolidation) saves fees later, but links them
+      for good. Do it only with coins that are already linked or come from the same source,
+      and when fees are low.</li>
+    </ul>
+    <p>If you keep money from separate sources apart, a separate wallet for each is simpler
+    than careful coin selection inside one.</p>
+
+    <h2 id="rehearse"><span class="n">10</span>Rehearse first</h2>
+    <p>The first loop is slow, and a first attempt is where mistakes happen. Make it one where
+    a mistake costs nothing.</p>
+    <ul>
+      <li><strong>Free:</strong> Bitcoin's test network. Start Electrum with
+      <code>electrum --testnet4</code> on both machines (on Tails, from the Terminal, together
+      with <code>--offline</code>), create a throwaway wallet, take free test coins from a
+      testnet4 faucet, and run the whole loop. Test coins have no value.</li>
+      <li><strong>Real but tiny:</strong> a separate throwaway wallet on the real network with a
+      few dollars in it. This also rehearses real fees and confirmation times.</li>
+    </ul>
+    <p>Either way, rehearse the bad case too: build a transaction to a wrong address on
+    purpose, and confirm that you catch it at the signing gate.</p>
+
+    <h2 id="trouble"><span class="n">11</span>When something goes wrong</h2>
+    <table>
+      <tr><th>Symptom</th><th>Likely cause, and what to do</th></tr>
+      <tr><td>wrong wallet</td><td>Signer shows zero or other addresses: a wrong or missing passphrase, a typo in
+      the words, or the wrong address type. Restore again until the first address matches.
+      Never sign from a wallet that does not match.</td></tr>
+      <tr><td>no Sign button</td><td>The wallet open offline is itself watch-only, or is not the
+      wallet that owns these coins. Open the one restored from the seed.</td></tr>
+      <tr><td>change unmarked</td><td>The change goes to an address your offline wallet
+      does not recognise. Treat it as tampering. Do not sign.</td></tr>
+      <tr><td>broadcast refused</td><td>Fee below the minimum, or one of the coins was spent in
+      the meantime. Build a new transaction.</td></tr>
+      <tr><td>stick lost</td><td>No coins at risk: a PSBT holds no key. Build again. The
+      finder learns what that transaction would have paid.</td></tr>
+      <tr><td>PC infected</td><td>Your coins are safe as long as you never sign
+      without the gate. Rebuild the computer, then the watch-only wallet, before the next
+      spend.</td></tr>
+    </table>
+
+    <h2 id="checklist"><span class="n">12</span>Checklist</h2>
+    <ul>
+      <li>Loop rehearsed once, on testnet4 or with a few dollars.</li>
+      <li>Recipient's address from a trusted channel, written down apart from the online
+      computer.</li>
+      <li>Coins chosen on purpose; fee chosen calmly.</li>
+      <li>Unsigned file named as such, on a stick used for nothing else.</li>
+      <li>Offline wallet's first address matches the record before loading anything.</li>
+      <li>On the offline screen: recipient, amount, change highlighted as yours, fee, inputs.</li>
+      <li>Signed file saved under a different name; nothing broadcast from Tails.</li>
+      <li>Broadcast online, confirmation seen, stick wiped.</li>
+    </ul>
+
+    <div class="next">
+      <p class="link"><strong>Builds on:</strong> <a href="/learn/watch-only/">A watch-only wallet and information hygiene</a>: the online half of this loop. The offline half is set up in <a href="/learn/self-custody/">Self-custody: the whole cycle</a>.</p>
+      <p class="link"><strong>Next:</strong> this closes the money cycle on the <a href="/learn/#map">map</a>. What remains is the part below it: what to do if something leaks, and whether to split money across wallets or a multisig. Both guides are in preparation.</p>
+      <p>This guide is educational. It is not financial, legal or tax advice. No one from this
+      project will ever ask for your seed phrase.</p>
+    </div>
+  </div>
+
+  <footer class="colophon">
+    Digital Hygiene Library &middot; mirlith.org<br>
+    <a href="mailto:vladyslav@mirlith.org">vladyslav@mirlith.org</a>
+  </footer>
+</main>
+</body>
+</html>
