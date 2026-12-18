@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<!--
+  SPDX-FileCopyrightText: 2026 Mirlward contributors
+  SPDX-License-Identifier: Apache-2.0
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>If something leaked: a response plan — Digital Hygiene Library</title>
+<meta name="description" content="Seed at risk, or only the computer, the channel or your privacy? A fast triage for Bitcoin self-custody, and what to do in each case."><meta name="robots" content="index, nofollow">
+<meta name="color-scheme" content="dark">
+<style>
+  :root{
+    --stone:#15191b;--stone-deep:#0f1314;--card:#121617;
+    --limestone:#e9e6df;--muted:#97a09d;--faint:#5b6562;
+    --patina:#6fb5a4;--patina-dim:#4a8678;--seam:#232a2c;
+    --alert:#d08a6e;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:radial-gradient(120% 90% at 50% -10%,#1b2123 0%,var(--stone) 46%,var(--stone-deep) 100%);background-attachment:fixed;color:var(--limestone);font-family:var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;display:flex;min-height:100%}
+  .frame{margin:auto;width:100%;max-width:760px;padding:72px 32px 56px;text-align:center}
+  .back{font-family:var(--mono);font-size:11px;letter-spacing:.12em;margin:0 0 40px}
+  .back a{color:var(--muted);text-decoration:none}
+  .back a:hover{color:var(--patina)}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:var(--patina);margin:0 0 26px;padding-left:.42em}
+  h1{font-family:var(--serif);font-weight:400;font-size:clamp(36px,8vw,58px);line-height:1.04;letter-spacing:.005em;margin:0;text-shadow:0 1px 0 #000}
+  .rule{width:54px;height:2px;margin:28px auto;background:var(--patina);box-shadow:0 0 18px -2px var(--patina-dim)}
+  .lede{font-family:var(--serif);font-size:clamp(18px,3.4vw,20px);line-height:1.6;max-width:31em;margin:0 auto}
+  .status{font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;color:var(--muted);margin:28px auto 0;max-width:40em;line-height:1.8}
+
+  .body{text-align:left;margin:46px auto 0;max-width:38em}
+  .body h2{font-family:var(--serif);font-weight:400;font-size:26px;line-height:1.25;margin:56px 0 14px;padding-bottom:10px;border-bottom:1px solid var(--seam)}
+  .body h2 .n{font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--patina);display:block;margin-bottom:6px}
+  .body h3{font-family:var(--serif);font-weight:600;font-size:19px;margin:30px 0 8px}
+  .body p,.body li{font-family:var(--serif);font-size:17px;line-height:1.62}
+  .body p{margin:0 0 14px}
+  .body ul,.body ol{margin:0 0 14px;padding-left:1.3em}
+  .body li{margin:0 0 8px}
+  .body a{color:var(--patina);text-decoration:none;border-bottom:1px solid var(--patina-dim)}
+  .body a:hover{color:#8fd0c0;border-color:#8fd0c0}
+  .body strong{font-weight:600}
+  code,.k{font-family:var(--mono);font-size:.82em;background:var(--stone-deep);border:1px solid var(--seam);border-radius:3px;padding:1px 5px;color:var(--limestone);white-space:nowrap}
+  .menu{font-family:var(--mono);font-size:.82em;color:#cfe5df;white-space:nowrap}
+  pre{font-family:var(--mono);font-size:12.5px;line-height:1.6;background:var(--stone-deep);border:1px solid var(--seam);border-radius:4px;padding:14px 16px;overflow-x:auto;margin:0 0 14px;color:var(--limestone)}
+
+  .box{margin:20px 0;padding:14px 18px;background:var(--card);border:1px solid var(--seam);border-left:2px solid var(--patina);border-radius:4px}
+  .box.warn{border-left-color:var(--alert)}
+  .box .lbl{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--patina);margin-bottom:6px}
+  .box.warn .lbl{color:var(--alert)}
+  .box p:last-child,.box ul:last-child,.box ol:last-child{margin-bottom:0}
+
+  .stage{margin:20px 0;padding:6px 20px 8px;background:var(--card);border:1px solid var(--seam);border-radius:4px}
+  .stage .tag{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;padding:3px 8px;border-radius:2px;margin:14px 0 4px;border:1px solid var(--seam);color:var(--muted)}
+  .stage .tag.on{color:var(--stone-deep);background:var(--patina);border-color:var(--patina)}
+  .stage h3{margin-top:8px}
+
+  .diagram pre{font-size:11.5px;color:var(--muted)}
+
+  .toc{margin:8px 0 0;padding:14px 18px;background:var(--card);border:1px solid var(--seam);border-radius:4px}
+  .toc .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .body .toc ol{margin:0;columns:2;column-gap:28px}
+  .body .toc li{font-size:15.5px;margin:0 0 4px}
+  .body .toc a{border-bottom:none}
+  @media (max-width:560px){.body .toc ol{columns:1}}
+
+  table{width:100%;border-collapse:collapse;margin:0 0 14px;font-size:15px}
+  th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--seam);font-family:var(--serif);line-height:1.5}
+  th{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:400}
+  td:first-child{font-family:var(--mono);font-size:13px;white-space:nowrap;color:#cfe5df}
+
+  .next{margin:56px 0 0;padding-top:20px;border-top:1px solid var(--seam)}
+  .colophon{margin-top:56px;padding-top:22px;border-top:1px solid var(--seam);font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--faint);line-height:1.9}
+  .colophon a{color:var(--faint);text-decoration:none}
+  .colophon a:hover{color:var(--muted)}
+  a:focus-visible{outline:2px solid var(--patina);outline-offset:3px;border-radius:2px}
+  @media (max-width:520px){.frame{padding:48px 18px 40px}.stage{padding:4px 14px 6px}code,.k,.menu{white-space:normal;overflow-wrap:anywhere}}
+
+  /* where this fits */
+  .fitslbl{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:34px auto 8px;max-width:608px;text-align:left}
+  .fitslbl a{color:var(--patina);text-decoration:none;border-bottom:1px solid var(--patina-dim)}
+  .fits{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:0 auto;max-width:38em;text-align:left}
+  .fits > div{background:#121617;border:1px solid var(--seam);border-radius:4px;padding:10px 12px}
+  .fits > .here{border-color:var(--patina)}
+  .fits span{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .fits a,.fits b{font-family:var(--serif);font-size:15px;line-height:1.35;font-weight:400;color:var(--limestone)}
+  .fits a{color:var(--patina);text-decoration:none;border-bottom:1px solid var(--patina-dim)}
+  .fits a:hover{color:#8fd0c0}
+  .next p.link{margin-bottom:10px}
+  @media (max-width:560px){.fits{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="frame">
+  <p class="back"><a href="/learn/">&larr; Library</a></p>
+  <p class="eyebrow">When something goes wrong</p>
+  <h1>If something leaked: a response plan</h1>
+  <div class="rule" aria-hidden="true"></div>
+  <p class="lede">Most scares are not emergencies, and the one real emergency is easy to
+  recognise. One question sorts them: could someone else now know your seed? This page
+  answers it first and gives a plan for each answer.</p>
+  <p class="status">All levels &middot; ~9 min read &middot; read it once now, before you need it<br>
+  Checked against: the procedures in this library&rsquo;s Electrum and Tails guides &middot; 18 December 2026</p>
+
+  <p class="fitslbl">Where this fits &middot; <a href="/learn/#map">see the map</a></p>
+  <nav class="fits" aria-label="Where this fits"><div><span>Builds on</span><a href="/learn/psbt/">Air-gapped PSBT</a></div><div class="here"><span>You are here</span><b>If something leaked</b></div><div><span>Leads to</span><b>Many wallets or one multisig? (in preparation)</b></div></nav>
+
+  <div class="body">
+
+    <div class="box warn">
+      <span class="lbl">In a hurry? Find your case</span>
+      <p>Someone may know your <strong>seed words</strong> &rarr; <a href="#red">section 3,
+      now</a>. Your <strong>computer</strong> may be infected &rarr; <a href="#machine">section
+      4</a>. An <strong>address</strong> may have been swapped &rarr; <a href="#channel">section
+      5</a>. Only your <strong>public key or addresses</strong> got out &rarr;
+      <a href="#privacy">section 6</a>. Not sure &rarr; <a href="#triage">section 2</a>, two
+      minutes.</p>
+    </div>
+
+    <div class="toc">
+      <p class="lbl">Contents</p>
+      <ol>
+        <li><a href="#question">The one question</a></li>
+        <li><a href="#triage">Triage: which case is yours</a></li>
+        <li><a href="#red">The seed is at risk: move everything</a></li>
+        <li><a href="#machine">The computer is at risk</a></li>
+        <li><a href="#channel">An address may have been swapped</a></li>
+        <li><a href="#privacy">Only privacy was lost</a></li>
+        <li><a href="#physical">Threats to you, not to the files</a></li>
+        <li><a href="#prepare">Prepare now: the lifeboat</a></li>
+        <li><a href="#after">Afterwards: reports and scams</a></li>
+      </ol>
+    </div>
+
+    <h2 id="question"><span class="n">1</span>The one question</h2>
+    <p>Bitcoin has no bank to call and no undo. Whoever knows the seed, and the passphrase if
+    there is one, can move the coins, and the network will not ask who they are. So the only
+    thing that decides how urgent this is: <strong>could anyone else now know the
+    seed?</strong></p>
+    <ul>
+      <li><strong>Yes, or you cannot rule it out</strong>: the coins are in danger. Move them, today.</li>
+      <li><strong>No</strong>: the coins are safe. Something else is at risk (a computer, an
+      address you hand out, your privacy), and you have time to fix it properly.</li>
+    </ul>
+    <p>Panic produces new mistakes: a rushed transaction to a wrong address, a seed typed
+    into a "recovery" website. Answer the question first, then act.</p>
+
+    <h2 id="triage"><span class="n">2</span>Triage: which case is yours</h2>
+    <table>
+      <tr><th>What happened</th><th>Case</th></tr>
+      <tr><td>words typed online</td><td><strong>Seed at risk.</strong> Into any website, app,
+      online computer, chat or "support" form, for any reason.</td></tr>
+      <tr><td>words in a file</td><td><strong>Seed at risk.</strong> A photo, a scan, a note app,
+      cloud storage, an e-mail draft, a password manager that syncs.</td></tr>
+      <tr><td>paper seen or gone</td><td><strong>Seed at risk.</strong> Someone saw or
+      photographed it, or it is missing and you cannot account for it.</td></tr>
+      <tr><td>unverified seed tool</td><td><strong>Seed at risk</strong> if you used it with your
+      real words. Not if you only tried the public test phrase.</td></tr>
+      <tr><td>passphrase only</td><td><strong>Seed weakened.</strong> The thief still needs the
+      words. Move, but calmly, within days.</td></tr>
+      <tr><td>malware online</td><td><strong>Computer at risk</strong>, if the seed was never on
+      that machine. Section 4.</td></tr>
+      <tr><td>offline stick doubtful</td><td>The Tails stick was lent, used online or never
+      verified, and you typed the seed into it: <strong>seed at risk</strong>.</td></tr>
+      <tr><td>address doubtful</td><td><strong>Channel at risk.</strong> A payer got an address
+      you did not send, or you are unsure of one you paid. Section 5.</td></tr>
+      <tr><td>zpub or labels out</td><td><strong>Privacy only.</strong> Coins safe. Section 6.</td></tr>
+      <tr><td>transport stick lost</td><td><strong>Privacy only.</strong> A PSBT holds no key.</td></tr>
+      <tr><td>nsec leaked</td><td><strong>Identity at risk</strong>, not coins: someone can sign
+      as you. Section 5.</td></tr>
+    </table>
+    <p>If you are between two rows, take the more serious one. Moving coins costs a fee; guessing
+    wrong costs the coins.</p>
+
+    <h2 id="red"><span class="n">3</span>The seed is at risk: move everything</h2>
+    <p>The goal is a single transaction that sends <em>all</em> coins from the exposed wallet to
+    a new one that nobody else has ever seen, before a thief acts. Do not try to "secure" the
+    old wallet. It cannot be fixed: a seed cannot be changed.</p>
+    <div class="stage">
+      <span class="tag">Offline &middot; a clean, verified Tails stick</span>
+      <h3>A. Make the new wallet</h3>
+      <ol>
+        <li>Use a Tails stick you have verified, not the computer or stick involved in the leak.
+        If you have a lifeboat wallet ready (section 8), skip to step 4.</li>
+        <li>Create a new seed offline, write it on new paper, and a new passphrase if you use
+        one, stored apart (<a href="/learn/self-custody/#create">Self-custody, section 4</a>).
+        Nothing from the old wallet is reused.</li>
+        <li>Restore it once to prove the paper is right. This takes ten minutes; skipping it is how
+        people move coins into a wallet they cannot open later.</li>
+        <li>Write down its first receiving address on paper. That is the destination.</li>
+      </ol>
+    </div>
+    <div class="stage">
+      <span class="tag on">Online, then offline</span>
+      <h3>B. Sweep the old wallet into it</h3>
+      <ol>
+        <li>In the old wallet's watch-only copy: <span class="menu">Send</span>, the new address,
+        <span class="menu">Max</span> for the amount.</li>
+        <li>Choose a <strong>high fee</strong>, the next-block rate. Today speed matters more
+        than cost.</li>
+        <li>Sign it offline as usual (<a href="/learn/psbt/#gate">Air-gapped PSBT, the signing
+        gate</a>). On the offline screen the recipient must be the address on your paper, and
+        there must be no change output: everything goes.</li>
+        <li>Broadcast, and watch it confirm. Until then, nothing else.</li>
+      </ol>
+    </div>
+    <p>If there is no watch-only copy, restore the old wallet on the clean offline machine, make
+    and sign the transaction there, and carry the signed file out to broadcast.</p>
+    <div class="box warn">
+      <span class="lbl">If you see a transaction you did not make</span>
+      <p>An outgoing payment you did not send means the thief has the key. While it is
+      unconfirmed you can still try to outbid it: send the same coins to your new wallet with a
+      much higher fee, and a miner may take yours instead. The thief can bid back, so this is a
+      race, not a fix. Once it confirms, those coins are gone.</p>
+    </div>
+    <p>After the sweep:</p>
+    <ul>
+      <li><strong>The old seed is dead.</strong> Never send to any of its addresses again. Destroy
+      the paper only once the new wallet has been restored and checked.</li>
+      <li><strong>Tell your payers.</strong> Anyone with an old address needs a new one, handed
+      over signed (<a href="/learn/signed-address/">Handing over a payment address</a>), with a
+      plain line that the old one is retired.</li>
+      <li><strong>Find the cause</strong> before you trust the setup again: which step put the
+      words where they did not belong.</li>
+    </ul>
+
+    <h2 id="machine"><span class="n">4</span>The computer is at risk</h2>
+    <p>Malware on the <em>online</em> computer, where only the watch-only wallet lives, cannot
+    spend: there is no key on it. What it can do:</p>
+    <ul>
+      <li>read your zpub, labels and history (your privacy, section 6);</li>
+      <li>show you a fake address when you go to receive, or swap the one you paste when you pay;</li>
+      <li>record what you type, which is why the seed must never be typed there.</li>
+    </ul>
+    <ol>
+      <li><strong>Stop receiving and paying from it.</strong> Any address it showed you recently,
+      check against the offline wallet before anyone pays it.</li>
+      <li><strong>Reinstall the system</strong>, or move to a clean computer. Cleaning tools are
+      not enough for a machine that handles money.</li>
+      <li><strong>Reinstall Electrum, verified</strong>
+      (<a href="/learn/verify-software/">Verify software</a>), and rebuild the watch-only wallet
+      from the zpub, Tor first (<a href="/learn/watch-only/">A watch-only wallet</a>).</li>
+      <li>If you ever typed the seed or passphrase on this computer, it is not this case: go to
+      <a href="#red">section 3</a>.</li>
+    </ol>
+    <p>If the doubt is about the <em>offline</em> side (a Tails stick you lent, or one you never
+    verified) and your real seed was typed into it, treat the seed as at risk.</p>
+
+    <h2 id="channel"><span class="n">5</span>An address may have been swapped</h2>
+    <p><strong>Before money moves:</strong> stop. Check the address through a second, independent
+    channel: the signed note, a call, another device. Do not use the message that brought the
+    address to check it.</p>
+    <p><strong>Your receiving address:</strong> make a new one from the offline wallet, sign it,
+    send it again, and ask the payer to verify the signature rather than trust the text.
+    A "new address" request in plain text is the classic scam; yours should never look like
+    one.</p>
+    <p><strong>Money already went to a wrong address:</strong> on-chain it is final. Save the
+    transaction ID, the message that carried the address and the times, then see
+    <a href="#after">section 9</a>.</p>
+    <p><strong>Your Nostr key (nsec) leaked:</strong> someone can now sign notes as you. Create a
+    new key, publish it through the same places you published the old one, tell your payers,
+    and treat any note from the old key after the leak as forged
+    (<a href="/learn/signed-address/#pitfalls">Handing over a payment address, pitfalls</a>).</p>
+
+    <h2 id="privacy"><span class="n">6</span>Only privacy was lost</h2>
+    <p>A leaked zpub, a list of your addresses, a wallet file or a lost transport stick: the
+    coins are safe, but someone can now follow your wallet's past, and with the zpub its
+    future.</p>
+    <ul>
+      <li><strong>Do not move the coins in a hurry.</strong> One big transaction that merges
+      them all links them even more firmly, for everyone, forever.</li>
+      <li><strong>Use a new wallet for new money.</strong> Future receipts go to a fresh seed
+      whose zpub nobody has.</li>
+      <li><strong>Move old coins later, one at a time</strong>, if their history matters to you,
+      when fees are low.</li>
+    </ul>
+
+    <h2 id="physical"><span class="n">7</span>Threats to you, not to the files</h2>
+    <p>Theft by force or threat is outside what any wallet tool can solve. A passphrase allows
+    one honest trick: the words alone open a wallet with a small amount, the words plus the
+    passphrase open the real one. That gives deniability, not safety. What actually helps is
+    older than Bitcoin: do not talk about your holdings, do not keep everything in one place,
+    and make a plan in advance with someone you trust. If you are in danger now, contact your
+    local emergency number first; coins come second.</p>
+
+    <h2 id="prepare"><span class="n">8</span>Prepare now: the lifeboat</h2>
+    <p>The slowest part of an evacuation is making a new wallet properly. Do it now, while
+    nothing is wrong.</p>
+    <ul>
+      <li><strong>A lifeboat wallet:</strong> a second seed, created and test-restored offline,
+      its paper stored somewhere other than the main one. Write its first address on a card
+      kept with your emergency notes. It holds nothing until the day you need it.</li>
+      <li><strong>A verified Tails stick</strong> kept for this, and a transport stick.</li>
+      <li><strong>One page, offline:</strong> where each paper is, which wallet is which (label,
+      first address, purpose), and who has which of your addresses.</li>
+      <li><strong>A rehearsal:</strong> one sweep on the test network
+      (<a href="/learn/psbt/#rehearse">Air-gapped PSBT, rehearse first</a>), so the real one is
+      not your first.</li>
+    </ul>
+
+    <h2 id="after"><span class="n">9</span>Afterwards: reports and scams</h2>
+    <ul>
+      <li><strong>Coins sent to an exchange</strong> can sometimes be frozen if the exchange
+      hears about it fast. Contact it with the transaction ID. Report the theft to the police
+      too; you may need the report later.</li>
+      <li><strong>A flaw in a tool</strong> (a wallet, a seed tool): report it privately to its
+      developers as their security policy says, not in a public post. For Mirlward, see its
+      <a href="https://github.com/mirlward/mirlward/blob/main/SECURITY.md" rel="noopener">security
+      policy</a>.</li>
+      <li><strong>"Recovery" offers are scams.</strong> Victims of theft are targeted next by
+      people who promise to trace and return coins for a fee, or ask for the seed to "check" the
+      wallet. Nobody can reverse a Bitcoin transaction, and nobody honest asks for a seed.</li>
+    </ul>
+
+    <div class="next">
+      <p class="link"><strong>Builds on:</strong> <a href="/learn/psbt/">Spending without exposing the key: air-gapped PSBT</a>. The evacuation in section 3 is that loop, run fast.</p>
+      <p class="link"><strong>Next:</strong> once things are calm, the natural question is how to arrange wallets so that one leak cannot take everything: <em>Many wallets or one multisig?</em> That guide is in preparation. Back to the <a href="/learn/#map">map</a>.</p>
+      <p>This guide is educational. It is not financial, legal or tax advice. No one from this
+      project will ever ask for your seed phrase.</p>
+    </div>
+  </div>
+
+  <footer class="colophon">
+    Digital Hygiene Library &middot; mirlith.org<br>
+    <a href="mailto:vladyslav@mirlith.org">vladyslav@mirlith.org</a>
+  </footer>
+</main>
+</body>
+</html>
