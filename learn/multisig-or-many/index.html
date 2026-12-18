@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<!--
+  SPDX-FileCopyrightText: 2026 Mirlward contributors
+  SPDX-License-Identifier: Apache-2.0
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Many wallets or one multisig? — Digital Hygiene Library</title>
+<meta name="description" content="Why splitting Bitcoin across many wallets usually adds risk, what two tiers give you cheaply, and when a 2-of-3 multisig is worth its complexity."><meta name="robots" content="index, nofollow">
+<meta name="color-scheme" content="dark">
+<style>
+  :root{
+    --stone:#15191b;--stone-deep:#0f1314;--card:#121617;
+    --limestone:#e9e6df;--muted:#97a09d;--faint:#5b6562;
+    --patina:#6fb5a4;--patina-dim:#4a8678;--seam:#232a2c;
+    --alert:#d08a6e;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:radial-gradient(120% 90% at 50% -10%,#1b2123 0%,var(--stone) 46%,var(--stone-deep) 100%);background-attachment:fixed;color:var(--limestone);font-family:var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;display:flex;min-height:100%}
+  .frame{margin:auto;width:100%;max-width:760px;padding:72px 32px 56px;text-align:center}
+  .back{font-family:var(--mono);font-size:11px;letter-spacing:.12em;margin:0 0 40px}
+  .back a{color:var(--muted);text-decoration:none}
+  .back a:hover{color:var(--patina)}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:var(--patina);margin:0 0 26px;padding-left:.42em}
+  h1{font-family:var(--serif);font-weight:400;font-size:clamp(36px,8vw,58px);line-height:1.04;letter-spacing:.005em;margin:0;text-shadow:0 1px 0 #000}
+  .rule{width:54px;height:2px;margin:28px auto;background:var(--patina);box-shadow:0 0 18px -2px var(--patina-dim)}
+  .lede{font-family:var(--serif);font-size:clamp(18px,3.4vw,20px);line-height:1.6;max-width:31em;margin:0 auto}
+  .status{font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;color:var(--muted);margin:28px auto 0;max-width:40em;line-height:1.8}
+
+  .body{text-align:left;margin:46px auto 0;max-width:38em}
+  .body h2{font-family:var(--serif);font-weight:400;font-size:26px;line-height:1.25;margin:56px 0 14px;padding-bottom:10px;border-bottom:1px solid var(--seam)}
+  .body h2 .n{font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--patina);display:block;margin-bottom:6px}
+  .body h3{font-family:var(--serif);font-weight:600;font-size:19px;margin:30px 0 8px}
+  .body p,.body li{font-family:var(--serif);font-size:17px;line-height:1.62}
+  .body p{margin:0 0 14px}
+  .body ul,.body ol{margin:0 0 14px;padding-left:1.3em}
+  .body li{margin:0 0 8px}
+  .body a{color:var(--patina);text-decoration:none;border-bottom:1px solid var(--patina-dim)}
+  .body a:hover{color:#8fd0c0;border-color:#8fd0c0}
+  .body strong{font-weight:600}
+  code,.k{font-family:var(--mono);font-size:.82em;background:var(--stone-deep);border:1px solid var(--seam);border-radius:3px;padding:1px 5px;color:var(--limestone);white-space:nowrap}
+  .menu{font-family:var(--mono);font-size:.82em;color:#cfe5df;white-space:nowrap}
+  pre{font-family:var(--mono);font-size:12.5px;line-height:1.6;background:var(--stone-deep);border:1px solid var(--seam);border-radius:4px;padding:14px 16px;overflow-x:auto;margin:0 0 14px;color:var(--limestone)}
+
+  .box{margin:20px 0;padding:14px 18px;background:var(--card);border:1px solid var(--seam);border-left:2px solid var(--patina);border-radius:4px}
+  .box.warn{border-left-color:var(--alert)}
+  .box .lbl{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--patina);margin-bottom:6px}
+  .box.warn .lbl{color:var(--alert)}
+  .box p:last-child,.box ul:last-child,.box ol:last-child{margin-bottom:0}
+
+  .stage{margin:20px 0;padding:6px 20px 8px;background:var(--card);border:1px solid var(--seam);border-radius:4px}
+  .stage .tag{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;padding:3px 8px;border-radius:2px;margin:14px 0 4px;border:1px solid var(--seam);color:var(--muted)}
+  .stage .tag.on{color:var(--stone-deep);background:var(--patina);border-color:var(--patina)}
+  .stage h3{margin-top:8px}
+
+  .diagram pre{font-size:11.5px;color:var(--muted)}
+
+  .toc{margin:8px 0 0;padding:14px 18px;background:var(--card);border:1px solid var(--seam);border-radius:4px}
+  .toc .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .body .toc ol{margin:0;columns:2;column-gap:28px}
+  .body .toc li{font-size:15.5px;margin:0 0 4px}
+  .body .toc a{border-bottom:none}
+  @media (max-width:560px){.body .toc ol{columns:1}}
+
+  table{width:100%;border-collapse:collapse;margin:0 0 14px;font-size:15px}
+  th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--seam);font-family:var(--serif);line-height:1.5}
+  th{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:400}
+  td:first-child{font-family:var(--mono);font-size:13px;white-space:nowrap;color:#cfe5df}
+
+  .next{margin:56px 0 0;padding-top:20px;border-top:1px solid var(--seam)}
+  .colophon{margin-top:56px;padding-top:22px;border-top:1px solid var(--seam);font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--faint);line-height:1.9}
+  .colophon a{color:var(--faint);text-decoration:none}
+  .colophon a:hover{color:var(--muted)}
+  a:focus-visible{outline:2px solid var(--patina);outline-offset:3px;border-radius:2px}
+  @media (max-width:520px){.frame{padding:48px 18px 40px}.stage{padding:4px 14px 6px}code,.k,.menu{white-space:normal;overflow-wrap:anywhere}}
+
+  /* where this fits */
+  .fitslbl{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:34px auto 8px;max-width:608px;text-align:left}
+  .fitslbl a{color:var(--patina);text-decoration:none;border-bottom:1px solid var(--patina-dim)}
+  .fits{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:0 auto;max-width:38em;text-align:left}
+  .fits > div{background:#121617;border:1px solid var(--seam);border-radius:4px;padding:10px 12px}
+  .fits > .here{border-color:var(--patina)}
+  .fits span{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .fits a,.fits b{font-family:var(--serif);font-size:15px;line-height:1.35;font-weight:400;color:var(--limestone)}
+  .fits a{color:var(--patina);text-decoration:none;border-bottom:1px solid var(--patina-dim)}
+  .fits a:hover{color:#8fd0c0}
+  .next p.link{margin-bottom:10px}
+  @media (max-width:560px){.fits{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="frame">
+  <p class="back"><a href="/learn/">&larr; Library</a></p>
+  <p class="eyebrow">When something goes wrong</p>
+  <h1>Many wallets or one multisig?</h1>
+  <div class="rule" aria-hidden="true"></div>
+  <p class="lede">"Spread it over several wallets, so one leak cannot take everything" is a
+  sound instinct with a bad usual execution. This guide shows what actually removes the single
+  point of failure, what it costs, and when it is worth it.</p>
+  <p class="status">Advanced &middot; ~8 min read<br>
+  Checked against: Electrum 4.9.0 (multisig wizard, from its source code), BIP174 &middot; 18 December 2026</p>
+
+  <p class="fitslbl">Where this fits &middot; <a href="/learn/#map">see the map</a></p>
+  <nav class="fits" aria-label="Where this fits"><div><span>Builds on</span><a href="/learn/compromise/">If something leaked</a></div><div class="here"><span>You are here</span><b>Many wallets or one multisig?</b></div><div><span>Leads to</span><a href="/learn/#map">Back to the map</a></div></nav>
+
+  <div class="body">
+
+    <div class="toc">
+      <p class="lbl">Contents</p>
+      <ol>
+        <li><a href="#two">Two different dangers</a></li>
+        <li><a href="#addresses">More addresses protect nothing</a></li>
+        <li><a href="#many">Many wallets: the same weakness, copied</a></li>
+        <li><a href="#models">Four arrangements side by side</a></li>
+        <li><a href="#tiers">Two tiers: the cheap upgrade</a></li>
+        <li><a href="#multisig">2-of-3 multisig</a></li>
+        <li><a href="#trap">The trap: the wallet description</a></li>
+        <li><a href="#when">When multisig is worth it</a></li>
+        <li><a href="#rehearse">Rehearse the recovery, not just the setup</a></li>
+      </ol>
+    </div>
+
+    <h2 id="two"><span class="n">1</span>Two different dangers</h2>
+    <p>Any arrangement of wallets has to survive two opposite failures:</p>
+    <ul>
+      <li><strong>Theft</strong>: someone else learns a key (a seed, a passphrase).</li>
+      <li><strong>Loss</strong>: you can no longer open your own wallet (a backup burns, a
+      passphrase is forgotten, a description is missing).</li>
+    </ul>
+    <p>The two pull against each other. More copies of a seed make loss less likely and theft
+    more likely; fewer copies do the opposite. The useful question is therefore not "how many
+    wallets", but <strong>how many independent things have to go wrong</strong> before you lose
+    money, to a thief or to an accident.</p>
+
+    <h2 id="addresses"><span class="n">2</span>More addresses protect nothing</h2>
+    <p>An address is public. Knowing it lets nobody spend. And all the addresses of one wallet
+    come from one seed, so a leaked seed opens every one of them at once, however many there
+    are. Spreading coins over many addresses of the same wallet is good for privacy, and does
+    nothing for safety.</p>
+
+    <h2 id="many"><span class="n">3</span>Many wallets: the same weakness, copied</h2>
+    <p>Splitting the money over five or ten wallets with their own seeds does change something,
+    but mostly for the worse:</p>
+    <ul>
+      <li><strong>Each wallet is still one seed away from theft.</strong> A thief who finds one
+      paper takes that part, and the places you keep the papers are often the same.</li>
+      <li><strong>There are now ten papers to lose</strong>, ten passphrases to remember, ten
+      backups to prove, ten wallets to keep apart.</li>
+      <li><strong>Routine creates mistakes</strong>: a payment to the wrong wallet's address, a
+      seed restored without its passphrase, a forgotten one.</li>
+    </ul>
+    <p>You have not removed the single point of failure. You have made ten of them.</p>
+
+    <h2 id="models"><span class="n">4</span>Four arrangements side by side</h2>
+    <table>
+      <tr><th>Arrangement</th><th>If one key leaks &middot; if one backup is lost &middot; effort</th></tr>
+      <tr><td>one wallet</td><td>Everything stolen &middot; everything lost (unless the backup is
+      duplicated) &middot; low. Fine for modest sums with good discipline.</td></tr>
+      <tr><td>two tiers</td><td>Only that tier &middot; only that tier &middot; low. Sensible almost
+      always (section 5).</td></tr>
+      <tr><td>2-of-3 multisig</td><td><strong>Nothing stolen</strong> &middot; <strong>nothing
+      lost</strong> &middot; high, with a new way to fail (section 7).</td></tr>
+      <tr><td>many wallets</td><td>That wallet stolen &middot; that wallet lost &middot; very high.
+      Never the right answer.</td></tr>
+    </table>
+
+    <h2 id="tiers"><span class="n">5</span>Two tiers: the cheap upgrade</h2>
+    <p>Separate the money by <em>how often you touch it</em>, not into equal parts:</p>
+    <ul>
+      <li><strong>Everyday wallet</strong>: a small amount for receiving and spending. It is used
+      often, so it is exposed more often. If something happens to it, the damage is small.</li>
+      <li><strong>Savings wallet</strong>: the rest. Its seed is created and kept offline, its
+      paper is stored somewhere else, and it is opened rarely: to receive a transfer from the
+      everyday wallet, or for a planned spend through the
+      <a href="/learn/psbt/">air-gapped loop</a>.</li>
+    </ul>
+    <p>Two seeds, two papers, two clearly different purposes: few enough to keep apart without
+    mistakes. Most of the comfort people look for in "many wallets" comes from this. The
+    <a href="/learn/compromise/#prepare">lifeboat wallet</a> from the response plan can be a
+    third, empty one.</p>
+
+    <h2 id="multisig"><span class="n">6</span>2-of-3 multisig</h2>
+    <p>A multisig wallet has three keys, each with its own seed, and any <strong>two</strong>
+    of them are needed to spend. That gives exactly the property the instinct was after:</p>
+    <ul>
+      <li><strong>One key stolen</strong>: the thief cannot spend. You move the coins to a new
+      multisig with the two keys you still have.</li>
+      <li><strong>One key lost</strong>: you can still spend with the other two, and move the
+      coins to a new multisig at leisure.</li>
+    </ul>
+    <p>To lose money, two independent things must now fail at once. That only holds if the three
+    keys really are independent:</p>
+    <ul>
+      <li><strong>three different places</strong>, so one fire, burglary or search cannot reach two;</li>
+      <li><strong>different devices or computers</strong> for at least two of the signers, so one
+      piece of malware or one faulty device cannot reach two;</li>
+      <li><strong>no two keys</strong> in the same person's pocket, safe or cloud.</li>
+    </ul>
+    <p>Spending works like the <a href="/learn/psbt/">air-gapped loop</a>, with one more stop: the
+    file goes to the first signer, comes back marked <em>Partially signed (1/2)</em>, goes to the
+    second, and only then can it be broadcast. <strong>Each signer runs the signing gate on its
+    own screen.</strong> That is the second benefit: a swapped address has to fool two separate
+    screens.</p>
+    <p>Electrum can do this: <span class="menu">Multi-signature wallet</span>, then
+    <span class="menu">From 3 cosigners</span> and <span class="menu">Require 2
+    signatures</span>, script type <span class="menu">native segwit multisig (p2wsh)</span>, then
+    for each cosigner its seed or its master public key. Dedicated multisig wallets exist too;
+    whichever you choose, use the same one for setup, rehearsal and recovery.</p>
+
+    <h2 id="trap"><span class="n">7</span>The trap: the wallet description</h2>
+    <p>A single-sig wallet is fully described by its seed. A multisig wallet is not. Its addresses
+    are built from <em>all three</em> public keys together, so two seeds are not enough to find
+    your coins: you also need the third key's public part, and the rules (2 of 3, which address
+    type). Without that description the coins are safe from everyone, including you.</p>
+    <div class="box warn">
+      <span class="lbl">Electrum says it on the setup screen</span>
+      <p>To be able to restore a multisig wallet, include the master public key of every
+      cosigner in all of your backups. This is the most common way multisig money is lost: not a
+      hack, but a description nobody kept.</p>
+    </div>
+    <p>So each of the three places holds <strong>two things</strong>:</p>
+    <table>
+      <tr><th>In each place</th><th>What it is</th></tr>
+      <tr><td>its own seed</td><td>One key's words, and passphrase if used. A different seed in each
+      place.</td></tr>
+      <tr><td>the description</td><td>The same in all three: "2 of 3", the address type, and all
+      three master public keys, each with its fingerprint and derivation path. Many wallets
+      export this as one text called a <em>descriptor</em>.</td></tr>
+    </table>
+    <p>The description cannot spend, but it reveals the whole wallet, like a zpub
+    (<a href="/learn/watch-only/#reveals">A watch-only wallet, section 2</a>). Keep it private.
+    Losing it is still worse than leaking it.</p>
+
+    <h2 id="when"><span class="n">8</span>When multisig is worth it</h2>
+    <p>There is no exact amount. Multisig earns its cost when all three are true:</p>
+    <ol>
+      <li>Losing the money to a <strong>single</strong> mistake or leak would be unacceptable to
+      you. People often place that point around a meaningful share of a year's income.</li>
+      <li>You have <strong>three genuinely separate places</strong>, and people you trust where
+      that is needed.</li>
+      <li>You will <strong>keep the description</strong> and rehearse recovery, not just set it up
+      once.</li>
+    </ol>
+    <p>If any of the three is missing, two tiers are the safer choice. A multisig you cannot
+    restore is worse than a single wallet you can. Stress matters too: a more complex procedure
+    is harder to get right in a hurry or under pressure, which is when it is most needed.</p>
+
+    <h2 id="rehearse"><span class="n">9</span>Rehearse the recovery, not just the setup</h2>
+    <p>On the test network first (<code>electrum --testnet4</code>,
+    <a href="/learn/psbt/#rehearse">as in the PSBT guide</a>), then with a small real amount:</p>
+    <ol>
+      <li>Create the 2-of-3 wallet. Write the three seeds and the description as you would for
+      real.</li>
+      <li>Receive a payment. Spend part of it with two signers, each checking the gate.</li>
+      <li><strong>Pretend one place is gone.</strong> On a clean machine, restore the wallet from
+      the two remaining seeds and the description only. The first address and the balance must
+      match.</li>
+      <li>Try once <em>without</em> the description, to see for yourself that the wallet cannot
+      be found. That lesson is worth the ten minutes.</li>
+    </ol>
+    <p>Repeat the recovery rehearsal once a year, and whenever something in the setup changes.</p>
+
+    <div class="next">
+      <p class="link"><strong>Builds on:</strong> <a href="/learn/compromise/">If something leaked: a response plan</a>. This guide is the calm version of the same question: how to arrange things so one leak cannot take everything.</p>
+      <p class="link"><strong>Next:</strong> this completes the map's money side. Go back to the <a href="/learn/#map">map</a>, or to the <a href="/learn/self-custody/">whole cycle</a> to check your setup against it.</p>
+      <p>This guide is educational. It is not financial, legal or tax advice. No one from this
+      project will ever ask for your seed phrase.</p>
+    </div>
+  </div>
+
+  <footer class="colophon">
+    Digital Hygiene Library &middot; mirlith.org<br>
+    <a href="mailto:vladyslav@mirlith.org">vladyslav@mirlith.org</a>
+  </footer>
+</main>
+</body>
+</html>
