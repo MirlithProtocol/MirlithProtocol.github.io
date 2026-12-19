@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<!--
+  SPDX-FileCopyrightText: 2026 Mirlward contributors
+  SPDX-License-Identifier: Apache-2.0
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glossary — Digital Hygiene Library</title>
+<meta name="description" content="Seed, passphrase, xpub, watch-only, PSBT, multisig, npub and the rest: the library's terms in plain words, each with a link to the guide that explains it."><meta name="robots" content="index, nofollow">
+<meta name="color-scheme" content="dark">
+<style>
+  :root{
+    --stone:#15191b;--stone-deep:#0f1314;--card:#121617;
+    --limestone:#e9e6df;--muted:#97a09d;--faint:#5b6562;
+    --patina:#6fb5a4;--patina-dim:#4a8678;--seam:#232a2c;
+    --alert:#d08a6e;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:radial-gradient(120% 90% at 50% -10%,#1b2123 0%,var(--stone) 46%,var(--stone-deep) 100%);background-attachment:fixed;color:var(--limestone);font-family:var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;display:flex;min-height:100%}
+  .frame{margin:auto;width:100%;max-width:760px;padding:72px 32px 56px;text-align:center}
+  .back{font-family:var(--mono);font-size:11px;letter-spacing:.12em;margin:0 0 40px}
+  .back a{color:var(--muted);text-decoration:none}
+  .back a:hover{color:var(--patina)}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:var(--patina);margin:0 0 26px;padding-left:.42em}
+  h1{font-family:var(--serif);font-weight:400;font-size:clamp(36px,8vw,58px);line-height:1.04;letter-spacing:.005em;margin:0;text-shadow:0 1px 0 #000}
+  .rule{width:54px;height:2px;margin:28px auto;background:var(--patina);box-shadow:0 0 18px -2px var(--patina-dim)}
+  .lede{font-family:var(--serif);font-size:clamp(18px,3.4vw,20px);line-height:1.6;max-width:31em;margin:0 auto}
+  .status{font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;color:var(--muted);margin:28px auto 0;max-width:40em;line-height:1.8}
+
+  .body{text-align:left;margin:46px auto 0;max-width:38em}
+  .body h2{font-family:var(--serif);font-weight:400;font-size:26px;line-height:1.25;margin:56px 0 14px;padding-bottom:10px;border-bottom:1px solid var(--seam)}
+  .body h2 .n{font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--patina);display:block;margin-bottom:6px}
+  .body h3{font-family:var(--serif);font-weight:600;font-size:19px;margin:30px 0 8px}
+  .body p,.body li{font-family:var(--serif);font-size:17px;line-height:1.62}
+  .body p{margin:0 0 14px}
+  .body ul,.body ol{margin:0 0 14px;padding-left:1.3em}
+  .body li{margin:0 0 8px}
+  .body a{color:var(--patina);text-decoration:none;border-bottom:1px solid var(--patina-dim)}
+  .body a:hover{color:#8fd0c0;border-color:#8fd0c0}
+  .body strong{font-weight:600}
+  code,.k{font-family:var(--mono);font-size:.82em;background:var(--stone-deep);border:1px solid var(--seam);border-radius:3px;padding:1px 5px;color:var(--limestone);white-space:nowrap}
+  .menu{font-family:var(--mono);font-size:.82em;color:#cfe5df;white-space:nowrap}
+  pre{font-family:var(--mono);font-size:12.5px;line-height:1.6;background:var(--stone-deep);border:1px solid var(--seam);border-radius:4px;padding:14px 16px;overflow-x:auto;margin:0 0 14px;color:var(--limestone)}
+
+  .box{margin:20px 0;padding:14px 18px;background:var(--card);border:1px solid var(--seam);border-left:2px solid var(--patina);border-radius:4px}
+  .box.warn{border-left-color:var(--alert)}
+  .box .lbl{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--patina);margin-bottom:6px}
+  .box.warn .lbl{color:var(--alert)}
+  .box p:last-child,.box ul:last-child,.box ol:last-child{margin-bottom:0}
+
+  .stage{margin:20px 0;padding:6px 20px 8px;background:var(--card);border:1px solid var(--seam);border-radius:4px}
+  .stage .tag{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;padding:3px 8px;border-radius:2px;margin:14px 0 4px;border:1px solid var(--seam);color:var(--muted)}
+  .stage .tag.on{color:var(--stone-deep);background:var(--patina);border-color:var(--patina)}
+  .stage h3{margin-top:8px}
+
+  .diagram pre{font-size:11.5px;color:var(--muted)}
+
+  .toc{margin:8px 0 0;padding:14px 18px;background:var(--card);border:1px solid var(--seam);border-radius:4px}
+  .toc .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .body .toc ol{margin:0;columns:2;column-gap:28px}
+  .body .toc li{font-size:15.5px;margin:0 0 4px}
+  .body .toc a{border-bottom:none}
+  @media (max-width:560px){.body .toc ol{columns:1}}
+
+  table{width:100%;border-collapse:collapse;margin:0 0 14px;font-size:15px}
+  th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--seam);font-family:var(--serif);line-height:1.5}
+  th{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:400}
+  td:first-child{font-family:var(--mono);font-size:13px;white-space:nowrap;color:#cfe5df}
+
+  .next{margin:56px 0 0;padding-top:20px;border-top:1px solid var(--seam)}
+  .colophon{margin-top:56px;padding-top:22px;border-top:1px solid var(--seam);font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--faint);line-height:1.9}
+  .colophon a{color:var(--faint);text-decoration:none}
+  .colophon a:hover{color:var(--muted)}
+  a:focus-visible{outline:2px solid var(--patina);outline-offset:3px;border-radius:2px}
+  @media (max-width:520px){.frame{padding:48px 18px 40px}.stage{padding:4px 14px 6px}code,.k,.menu{white-space:normal;overflow-wrap:anywhere}}
+
+  /* where this fits */
+  .fitslbl{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:34px auto 8px;max-width:608px;text-align:left}
+  .fitslbl a{color:var(--patina);text-decoration:none;border-bottom:1px solid var(--patina-dim)}
+  .fits{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:0 auto;max-width:38em;text-align:left}
+  .fits > div{background:#121617;border:1px solid var(--seam);border-radius:4px;padding:10px 12px}
+  .fits > .here{border-color:var(--patina)}
+  .fits span{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .fits a,.fits b{font-family:var(--serif);font-size:15px;line-height:1.35;font-weight:400;color:var(--limestone)}
+  .fits a{color:var(--patina);text-decoration:none;border-bottom:1px solid var(--patina-dim)}
+  .fits a:hover{color:#8fd0c0}
+  .next p.link{margin-bottom:10px}
+  @media (max-width:560px){.fits{grid-template-columns:1fr}}
+</style>
+<style>
+  .glnav{font-family:var(--mono);font-size:12px;letter-spacing:.04em;line-height:2;margin:8px 0 6px}
+  .glnav a{color:var(--patina)}
+  dl.gl{margin:14px 0 8px;font-family:var(--serif)}
+  dl.gl dt{font-weight:500;color:var(--limestone);margin:22px 0 4px;scroll-margin-top:16px}
+  dl.gl dt:target{color:var(--patina)}
+  dl.gl dd{margin:0;color:var(--muted)}
+  dl.gl dd .see{display:block;margin-top:4px;font-family:var(--mono);font-size:12px;letter-spacing:.02em}
+</style>
+</head>
+<body>
+<main class="frame">
+  <p class="back"><a href="/learn/">&larr; Library</a></p>
+  <p class="eyebrow">Reference</p>
+  <h1>Glossary</h1>
+  <div class="rule" aria-hidden="true"></div>
+  <p class="lede">The words this library uses, in plain language, grouped by topic. Each entry
+  links to the guide where the term does its work.</p>
+  <p class="status">All levels &middot; 60 terms &middot; 19 December 2026</p>
+
+  <div class="body">
+    <nav class="glnav" aria-label="Topics"><a href="#keys">Keys and wallets</a> &middot; <a href="#watching">Watching and receiving</a> &middot; <a href="#spending">Spending</a> &middot; <a href="#arrangements">Arrangements and emergencies</a> &middot; <a href="#software">Checking software</a> &middot; <a href="#identity">Signatures and identity</a></nav>
+
+    <h2 id="keys">Keys and wallets</h2>
+    <dl class="gl">
+      <dt id="seed">Seed (recovery phrase)</dt>
+      <dd>Usually 12 or 24 words from which every key and address of a wallet is calculated. Whoever has the words, and the passphrase if there is one, controls the coins. Offline only: paper, or an offline machine while it is being typed. <span class="see">&rarr; <a href="/learn/self-custody/#create">Self-custody, create</a></span></dd>
+      <dt id="passphrase">Passphrase</dt>
+      <dd>An optional extra secret added to the seed. Each passphrase opens a different wallet, and a wrong one opens an empty wallet without any error. Forgotten means lost; stored with the words means it adds little. <span class="see">&rarr; <a href="/learn/self-custody/#create">Self-custody, create</a></span></dd>
+      <dt id="bip39">BIP39</dt>
+      <dd>The common standard for turning a random number into a list of words. Most wallets and devices use it. Electrum's own seeds use a different format that only Electrum restores. <span class="see">&rarr; <a href="/learn/self-custody/#create">Self-custody, create</a></span></dd>
+      <dt id="secret-key">Secret key, public key</dt>
+      <dd>The two halves of a key pair. The secret (private) key acts: it spends or signs. The public key can only be used to check and to watch, so it can be shared. The library's one idea is to keep the first offline and share only the second. <span class="see">&rarr; <a href="/learn/#start">Start here</a></span></dd>
+      <dt id="derivation-path">Derivation path</dt>
+      <dd>The route from the seed to a particular set of keys, written like <code>m/84'/0'/0'</code>. Same seed, different path: different addresses. A wallet restored on the wrong path looks empty. <span class="see">&rarr; <a href="/learn/self-custody/#backup">Self-custody, prove the backup</a></span></dd>
+      <dt id="fingerprint">Fingerprint (wallet)</dt>
+      <dd>Eight hexadecimal characters that identify a wallet's root key, such as <code>73c5da0a</code>. Not secret. Useful for telling wallets apart and for checking that a restore found the right one. <span class="see">&rarr; <a href="/learn/self-custody/#backup">Self-custody, prove the backup</a></span></dd>
+      <dt id="xpub">xpub, ypub, zpub</dt>
+      <dd>An account public key. It cannot spend, but it shows every address the account will ever use and their whole history. The prefix tells Electrum the address type: <code>zpub</code> for <code>bc1q</code>, <code>ypub</code> for <code>3…</code>, <code>xpub</code> for <code>1…</code>. Treat it as private. <span class="see">&rarr; <a href="/learn/watch-only/#key">A watch-only wallet, the right key</a></span></dd>
+      <dt id="address">Address</dt>
+      <dd>Where coins are sent, derived from your public key. Public by design: knowing it lets nobody spend. Today's usual type starts with <code>bc1q</code> (native SegWit). <span class="see">&rarr; <a href="/learn/watch-only/#receive">A watch-only wallet, receiving</a></span></dd>
+      <dt id="address-reuse">Address reuse</dt>
+      <dd>Receiving more than once on the same address. It links all those payments together for anyone who looks. A fresh address per payer avoids it. <span class="see">&rarr; <a href="/learn/watch-only/#receive">A watch-only wallet, receiving</a></span></dd>
+      <dt id="wallet">Wallet</dt>
+      <dd>The software that holds or watches keys and builds transactions. The coins themselves are recorded on the blockchain; the wallet only holds the means to move them. <span class="see">&rarr; <a href="/learn/self-custody/">Self-custody: the whole cycle</a></span></dd>
+    </dl>
+    <h2 id="watching">Watching and receiving</h2>
+    <dl class="gl">
+      <dt id="watch-only">Watch-only wallet</dt>
+      <dd>A wallet made from a public key alone. It sees balances and payments and can prepare transactions, but it cannot sign. Safe for an everyday computer. <span class="see">&rarr; <a href="/learn/watch-only/">A watch-only wallet and information hygiene</a></span></dd>
+      <dt id="electrum-server">Electrum server</dt>
+      <dd>The server Electrum asks for the history of your addresses, instead of downloading the whole blockchain. It learns all the addresses of your wallet; Tor hides only your IP. <span class="see">&rarr; <a href="/learn/watch-only/#server">A watch-only wallet, the server</a></span></dd>
+      <dt id="own-node">Own node</dt>
+      <dd>Your own copy of the blockchain (Bitcoin Core) with your own Electrum server in front of it. Then no third party learns your addresses. <span class="see">&rarr; <a href="/learn/self-custody/#tor">Self-custody, Tor and your own node</a></span></dd>
+      <dt id="tor">Tor</dt>
+      <dd>A network that hides where a connection comes from. With Electrum set to use it, the server sees an anonymous exit instead of your IP. Turn it on before the wallet first connects. <span class="see">&rarr; <a href="/learn/watch-only/#setup">A watch-only wallet, set it up</a></span></dd>
+      <dt id="block-explorer">Block explorer</dt>
+      <dd>A website that shows transactions and addresses. Looking up your own address there links it to your IP, unless you use Tor. <span class="see">&rarr; <a href="/learn/watch-only/#server">A watch-only wallet, the server</a></span></dd>
+      <dt id="gap-limit">Gap limit</dt>
+      <dd>How far ahead a restored wallet looks for used addresses; in Electrum, 20 unused in a row. Payments to addresses beyond it do not show until the limit is raised. <span class="see">&rarr; <a href="/learn/watch-only/#receive">A watch-only wallet, receiving</a></span></dd>
+      <dt id="confirmation">Confirmation</dt>
+      <dd>A transaction included in a block has one confirmation; each later block adds one. Unconfirmed payments can still be replaced or dropped. <span class="see">&rarr; <a href="/learn/watch-only/#arrived">A watch-only wallet, has it arrived?</a></span></dd>
+      <dt id="mempool">Mempool</dt>
+      <dd>The queue of broadcast transactions waiting for a block. When it is full, fees rise. <span class="see">&rarr; <a href="/learn/psbt/#fees">Air-gapped PSBT, fees</a></span></dd>
+      <dt id="spv">SPV check</dt>
+      <dd>How Electrum confirms on its own that a transaction is in a block, using block headers and a short proof. A server can leave a payment out, but cannot invent a confirmed one. <span class="see">&rarr; <a href="/learn/watch-only/#arrived">A watch-only wallet, has it arrived?</a></span></dd>
+      <dt id="labels">Labels</dt>
+      <dd>Your own notes on addresses and transactions, kept in the wallet file. A private record of who paid you and why. <span class="see">&rarr; <a href="/learn/watch-only/#local">A watch-only wallet, the file and labels</a></span></dd>
+    </dl>
+    <h2 id="spending">Spending</h2>
+    <dl class="gl">
+      <dt id="utxo">UTXO</dt>
+      <dd>One received piece of coins that has not been spent yet. A balance is a set of them; a transaction spends whole pieces and returns the rest as change. <span class="see">&rarr; <a href="/learn/psbt/#coins">Air-gapped PSBT, choosing coins</a></span></dd>
+      <dt id="change">Change</dt>
+      <dd>The leftover of a payment, sent back to an address of your own wallet. On the offline signer it must be marked as yours; otherwise it is going to a stranger. <span class="see">&rarr; <a href="/learn/psbt/#gate">Air-gapped PSBT, the signing gate</a></span></dd>
+      <dt id="psbt">PSBT</dt>
+      <dd>Partially Signed Bitcoin Transaction (BIP174): the file that carries a transaction from the online builder to the offline signer and back. It holds no secret. <span class="see">&rarr; <a href="/learn/psbt/#inside">Air-gapped PSBT, what travels in the file</a></span></dd>
+      <dt id="air-gap">Air gap</dt>
+      <dd>A machine kept fully offline, where the seed may be typed and used to sign. <span class="see">&rarr; <a href="/learn/psbt/#idea">Air-gapped PSBT, the loop</a></span></dd>
+      <dt id="signing-gate">Signing gate</dt>
+      <dd>The check on the offline screen before signing: recipient, amount, change, fee, inputs. The one step that protects against a tampered transaction. <span class="see">&rarr; <a href="/learn/psbt/#gate">Air-gapped PSBT, the signing gate</a></span></dd>
+      <dt id="tails">Tails</dt>
+      <dd>A system you start from a USB stick that forgets everything when shut down and can run without a network. Used here as the offline signer. <span class="see">&rarr; <a href="/learn/self-custody/#tools">Self-custody, the tools</a></span></dd>
+      <dt id="fee-rate">Fee rate (sat/vB)</dt>
+      <dd>The fee per unit of transaction size, in satoshis per virtual byte. A transaction that spends many small coins is bigger and costs more. A satoshi (sat) is one hundred-millionth of a bitcoin. <span class="see">&rarr; <a href="/learn/psbt/#fees">Air-gapped PSBT, fees</a></span></dd>
+      <dt id="rbf">RBF (Replace-By-Fee)</dt>
+      <dd>Replacing an unconfirmed transaction with a new version that pays more. Electrum marks every transaction it builds as replaceable. <span class="see">&rarr; <a href="/learn/psbt/#fees">Air-gapped PSBT, fees</a></span></dd>
+      <dt id="cpfp">CPFP (Child Pays For Parent)</dt>
+      <dd>Spending an unconfirmed incoming payment with a high fee, so that miners take both together. <span class="see">&rarr; <a href="/learn/psbt/#fees">Air-gapped PSBT, fees</a></span></dd>
+      <dt id="double-spend">Cancel (double-spend)</dt>
+      <dd>Replacing your own unconfirmed transaction with one that sends the same coins back to you. A race against confirmation, not an undo. <span class="see">&rarr; <a href="/learn/psbt/#fees">Air-gapped PSBT, fees</a></span></dd>
+      <dt id="coin-control">Coin control</dt>
+      <dd>Choosing exactly which UTXOs a transaction spends, so that coins from different sources are not linked. <span class="see">&rarr; <a href="/learn/psbt/#coins">Air-gapped PSBT, choosing coins</a></span></dd>
+      <dt id="consolidation">Consolidation</dt>
+      <dd>Merging many small coins into one. Saves fees later, links them for good. <span class="see">&rarr; <a href="/learn/psbt/#coins">Air-gapped PSBT, choosing coins</a></span></dd>
+      <dt id="broadcast">Broadcast</dt>
+      <dd>Sending a signed transaction to the network. From then on it cannot be recalled, only possibly replaced while unconfirmed. <span class="see">&rarr; <a href="/learn/psbt/#broadcast">Air-gapped PSBT, broadcast</a></span></dd>
+      <dt id="testnet4">testnet4</dt>
+      <dd>Bitcoin's current test network. Its coins are free and worthless, which makes it the place to rehearse. Start Electrum with <code>--testnet4</code>. <span class="see">&rarr; <a href="/learn/psbt/#rehearse">Air-gapped PSBT, rehearse first</a></span></dd>
+    </dl>
+    <h2 id="arrangements">Arrangements and emergencies</h2>
+    <dl class="gl">
+      <dt id="single-point">Single point of failure</dt>
+      <dd>One thing whose failure loses the money: one seed, one paper, one place. Many wallets copy it; multisig removes it. <span class="see">&rarr; <a href="/learn/multisig-or-many/#two">Many wallets or one multisig?</a></span></dd>
+      <dt id="two-tiers">Two tiers</dt>
+      <dd>A small everyday wallet and a separate, rarely opened savings wallet. The cheap way to limit what one mistake can cost. <span class="see">&rarr; <a href="/learn/multisig-or-many/#tiers">Many wallets or one multisig?, two tiers</a></span></dd>
+      <dt id="multisig">Multisig (2-of-3)</dt>
+      <dd>A wallet with three keys of which any two must sign. One key stolen or one key lost does not lose the coins. <span class="see">&rarr; <a href="/learn/multisig-or-many/#multisig">Many wallets or one multisig?, 2-of-3</a></span></dd>
+      <dt id="descriptor">Descriptor (wallet description)</dt>
+      <dd>The full description of a wallet: the rules (such as 2 of 3), the address type and every public key with its fingerprint and path. For multisig it is needed to find the coins at all, so it is kept with every key. <span class="see">&rarr; <a href="/learn/multisig-or-many/#trap">Many wallets or one multisig?, the trap</a></span></dd>
+      <dt id="sweep">Sweep</dt>
+      <dd>Sending everything from one wallet to another in a single transaction, with no change. The emergency move when a seed may be known. <span class="see">&rarr; <a href="/learn/compromise/#red">If something leaked, move everything</a></span></dd>
+      <dt id="lifeboat">Lifeboat wallet</dt>
+      <dd>A spare wallet created and tested in advance, empty until the day a sweep is needed. <span class="see">&rarr; <a href="/learn/compromise/#prepare">If something leaked, prepare now</a></span></dd>
+    </dl>
+    <h2 id="software">Checking software</h2>
+    <dl class="gl">
+      <dt id="hash">Hash (SHA-256)</dt>
+      <dd>A fixed-length fingerprint of a file. Change one byte and it changes completely. Matching hashes mean identical files. <span class="see">&rarr; <a href="/learn/verify-software/#hash">Verify software, hashes</a></span></dd>
+      <dt id="pin">Pin</dt>
+      <dd>A published hash, written down in a place you can return to, so you can check a download against it. <span class="see">&rarr; <a href="/learn/verify-software/#where">Verify software, where the hash comes from</a></span></dd>
+      <dt id="software-signature">Release signature</dt>
+      <dd>A developer's signature on a release or its list of hashes. It proves the file came from the holder of that key, not just that two copies match. <span class="see">&rarr; <a href="/learn/verify-software/#sign">Verify software, signatures</a></span></dd>
+      <dt id="mirlward">Mirlward</dt>
+      <dd>The library's offline tool for BIP39 phrases: it checks a phrase and derives fingerprints and addresses without a network. <span class="see">&rarr; <a href="/mirlward/">Mirlward</a></span></dd>
+    </dl>
+    <h2 id="identity">Signatures and identity</h2>
+    <dl class="gl">
+      <dt id="signature">Digital signature</dt>
+      <dd>Proof that a text was signed with a particular secret key and has not changed since. It does not prove whose key it is, or that the text is true. <span class="see">&rarr; <a href="/learn/signing/#idea">Signing with PGP and Nostr</a></span></dd>
+      <dt id="pgp">PGP, OpenPGP</dt>
+      <dd>The long-established system for signing and encrypting messages and files. OpenPGP is the standard; GnuPG is the usual free program; Kleopatra is a window-based front end for it. <span class="see">&rarr; <a href="/learn/signing/#which">Signing, PGP or Nostr?</a></span></dd>
+      <dt id="key-fingerprint">Key fingerprint (PGP)</dt>
+      <dd>Forty hexadecimal characters that identify a PGP public key. Compared over a second channel to be sure a key is really someone's. <span class="see">&rarr; <a href="/learn/signing/#pgp-share">Signing, share the public key</a></span></dd>
+      <dt id="revocation">Revocation certificate</dt>
+      <dd>A file that, once published, declares a PGP key no longer valid. Made with the key, kept offline for the day it leaks. <span class="see">&rarr; <a href="/learn/signing/#pgp-key">Signing, make a key</a></span></dd>
+      <dt id="clearsign">Clearsigned, detached</dt>
+      <dd>Two forms of PGP signature: the text followed by its signature, or a separate <code>.asc</code> file next to the original. <span class="see">&rarr; <a href="/learn/signing/#pgp-sign">Signing, sign and verify</a></span></dd>
+      <dt id="web-of-trust">Web of trust</dt>
+      <dd>People certifying each other's PGP keys after checking them, with no central authority. <span class="see">&rarr; <a href="/learn/signing/#pgp-trust">Signing, whose key is it?</a></span></dd>
+      <dt id="nostr">Nostr</dt>
+      <dd>An open network where the identity is a key and every post is a signed event, passed on by relays. <span class="see">&rarr; <a href="/learn/first-nostr-signature/">Your first Nostr signature</a></span></dd>
+      <dt id="npub">npub, nsec</dt>
+      <dd>A Nostr public key (<code>npub1…</code>, shared) and secret key (<code>nsec1…</code>, never shared). Readable forms defined in NIP-19. <span class="see">&rarr; <a href="/learn/first-nostr-signature/#steps">Your first Nostr signature, the steps</a></span></dd>
+      <dt id="event">Event, note</dt>
+      <dd>The signed unit on Nostr: a small piece of JSON whose <code>id</code> is a hash of its fields and whose <code>sig</code> signs that id. A note is a text event. <span class="see">&rarr; <a href="/learn/signing/#nostr-what">Signing, what gets signed</a></span></dd>
+      <dt id="relay">Relay</dt>
+      <dd>A server that passes Nostr events on. It cannot change or forge them, and may not keep them forever. <span class="see">&rarr; <a href="/learn/signing/#nostr-what">Signing, what gets signed</a></span></dd>
+      <dt id="nip">NIP</dt>
+      <dd>Nostr Implementation Possibility: one of the numbered documents that define the protocol, such as NIP-01 for events. <span class="see">&rarr; <a href="/learn/signing/#nostr-what">Signing, what gets signed</a></span></dd>
+      <dt id="nip05">NIP-05</dt>
+      <dd>A readable name on your own domain that points to your <code>npub</code>. It ties the key to a domain you control; it does not verify you as a person. <span class="see">&rarr; <a href="/learn/signed-address/#bind">Handing over an address, publish your key first</a></span></dd>
+      <dt id="nip07">Signer extension (NIP-07)</dt>
+      <dd>A browser extension that keeps the Nostr secret key and signs for websites without handing the key to them. <span class="see">&rarr; <a href="/learn/signing/#hygiene">Signing, key hygiene</a></span></dd>
+      <dt id="nevent">nevent, njump</dt>
+      <dd><code>nevent1…</code> is a shareable code for one Nostr event; <code>njump.me</code> is a website that displays it in any browser. <span class="see">&rarr; <a href="/learn/signing/#nostr-verify">Signing, verify a note</a></span></dd>
+      <dt id="schnorr">Schnorr, secp256k1</dt>
+      <dd>Nostr's signature scheme and elliptic curve, the same ones Bitcoin uses. Same mathematics, separate keys: never use a wallet seed for Nostr. <span class="see">&rarr; <a href="/learn/signing/#nostr-what">Signing, what gets signed</a></span></dd>
+      <dt id="nak">nak</dt>
+      <dd>A command-line tool for Nostr that shows keys and events as they really are. <span class="see">&rarr; <a href="/learn/signing/#nostr-cli">Signing, by hand with nak</a></span></dd>
+    </dl>
+
+    <div class="next">
+      <p class="link"><strong>Missing a word?</strong> Write to the address below; the glossary grows with the library.</p>
+      <p class="link">Back to the <a href="/learn/#map">map</a> or the <a href="/learn/">library</a>.</p>
+    </div>
+  </div>
+
+  <footer class="colophon">
+    Digital Hygiene Library &middot; mirlith.org<br>
+    <a href="mailto:vladyslav@mirlith.org">vladyslav@mirlith.org</a>
+  </footer>
+</main>
+</body>
+</html>
