@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<!--
+  SPDX-FileCopyrightText: 2026 Mirlward contributors
+  SPDX-License-Identifier: Apache-2.0
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documenting where your funds came from — Digital Hygiene Library</title>
+<meta name="description" content="What to keep about bitcoin you receive, how a list of hashes and a timestamp turn that folder into evidence, and how not to spoil a clean trail yourself."><meta name="robots" content="index, follow">
+<meta name="color-scheme" content="dark">
+<style>
+  :root{
+    --stone:#15191b;--stone-deep:#0f1314;--card:#121617;
+    --limestone:#e9e6df;--muted:#97a09d;--faint:#5b6562;
+    --patina:#6fb5a4;--patina-dim:#4a8678;--seam:#232a2c;
+    --alert:#d08a6e;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:radial-gradient(120% 90% at 50% -10%,#1b2123 0%,var(--stone) 46%,var(--stone-deep) 100%);background-attachment:fixed;color:var(--limestone);font-family:var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;display:flex;min-height:100%}
+  .frame{margin:auto;width:100%;max-width:760px;padding:72px 32px 56px;text-align:center}
+  .back{font-family:var(--mono);font-size:11px;letter-spacing:.12em;margin:0 0 40px}
+  .back a{color:var(--muted);text-decoration:none}
+  .back a:hover{color:var(--patina)}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:var(--patina);margin:0 0 26px;padding-left:.42em}
+  h1{font-family:var(--serif);font-weight:400;font-size:clamp(36px,8vw,58px);line-height:1.04;letter-spacing:.005em;margin:0;text-shadow:0 1px 0 #000}
+  .rule{width:54px;height:2px;margin:28px auto;background:var(--patina);box-shadow:0 0 18px -2px var(--patina-dim)}
+  .lede{font-family:var(--serif);font-size:clamp(18px,3.4vw,20px);line-height:1.6;max-width:31em;margin:0 auto}
+  .status{font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;color:var(--muted);margin:28px auto 0;max-width:40em;line-height:1.8}
+
+  .body{text-align:left;margin:46px auto 0;max-width:38em}
+  .body h2{font-family:var(--serif);font-weight:400;font-size:26px;line-height:1.25;margin:56px 0 14px;padding-bottom:10px;border-bottom:1px solid var(--seam)}
+  .body h2 .n{font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--patina);display:block;margin-bottom:6px}
+  .body h3{font-family:var(--serif);font-weight:600;font-size:19px;margin:30px 0 8px}
+  .body p,.body li{font-family:var(--serif);font-size:17px;line-height:1.62}
+  .body p{margin:0 0 14px}
+  .body ul,.body ol{margin:0 0 14px;padding-left:1.3em}
+  .body li{margin:0 0 8px}
+  .body a{color:var(--patina);text-decoration:none;border-bottom:1px solid var(--patina-dim)}
+  .body a:hover{color:#8fd0c0;border-color:#8fd0c0}
+  .body strong{font-weight:600}
+  code,.k{font-family:var(--mono);font-size:.82em;background:var(--stone-deep);border:1px solid var(--seam);border-radius:3px;padding:1px 5px;color:var(--limestone);white-space:nowrap}
+  .menu{font-family:var(--mono);font-size:.82em;color:#cfe5df;white-space:nowrap}
+  pre{font-family:var(--mono);font-size:12.5px;line-height:1.6;background:var(--stone-deep);border:1px solid var(--seam);border-radius:4px;padding:14px 16px;overflow-x:auto;margin:0 0 14px;color:var(--limestone)}
+
+  .box{margin:20px 0;padding:14px 18px;background:var(--card);border:1px solid var(--seam);border-left:2px solid var(--patina);border-radius:4px}
+  .box.warn{border-left-color:var(--alert)}
+  .box .lbl{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--patina);margin-bottom:6px}
+  .box.warn .lbl{color:var(--alert)}
+  .box p:last-child,.box ul:last-child,.box ol:last-child{margin-bottom:0}
+
+  .stage{margin:20px 0;padding:6px 20px 8px;background:var(--card);border:1px solid var(--seam);border-radius:4px}
+  .stage .tag{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;padding:3px 8px;border-radius:2px;margin:14px 0 4px;border:1px solid var(--seam);color:var(--muted)}
+  .stage .tag.on{color:var(--stone-deep);background:var(--patina);border-color:var(--patina)}
+  .stage h3{margin-top:8px}
+
+  .diagram pre{font-size:11.5px;color:var(--muted)}
+
+  .toc{margin:8px 0 0;padding:14px 18px;background:var(--card);border:1px solid var(--seam);border-radius:4px}
+  .toc .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .body .toc ol{margin:0;columns:2;column-gap:28px}
+  .body .toc li{font-size:15.5px;margin:0 0 4px}
+  .body .toc a{border-bottom:none}
+  @media (max-width:560px){.body .toc ol{columns:1}}
+
+  table{width:100%;border-collapse:collapse;margin:0 0 14px;font-size:15px}
+  th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--seam);font-family:var(--serif);line-height:1.5}
+  th{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:400}
+  td:first-child{font-family:var(--mono);font-size:13px;white-space:nowrap;color:#cfe5df}
+
+  .next{margin:56px 0 0;padding-top:20px;border-top:1px solid var(--seam)}
+  .colophon{margin-top:56px;padding-top:22px;border-top:1px solid var(--seam);font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--faint);line-height:1.9}
+  .colophon a{color:var(--faint);text-decoration:none}
+  .colophon a:hover{color:var(--muted)}
+  a:focus-visible{outline:2px solid var(--patina);outline-offset:3px;border-radius:2px}
+  @media (max-width:520px){.frame{padding:48px 18px 40px}.stage{padding:4px 14px 6px}code,.k,.menu{white-space:normal;overflow-wrap:anywhere}}
+
+  /* where this fits */
+  .fitslbl{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:34px auto 8px;max-width:608px;text-align:left}
+  .fitslbl a{color:var(--patina);text-decoration:none;border-bottom:1px solid var(--patina-dim)}
+  .fits{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:0 auto;max-width:38em;text-align:left}
+  .fits > div{background:#121617;border:1px solid var(--seam);border-radius:4px;padding:10px 12px}
+  .fits > .here{border-color:var(--patina)}
+  .fits span{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .fits a,.fits b{font-family:var(--serif);font-size:15px;line-height:1.35;font-weight:400;color:var(--limestone)}
+  .fits a{color:var(--patina);text-decoration:none;border-bottom:1px solid var(--patina-dim)}
+  .fits a:hover{color:#8fd0c0}
+  .next p.link{margin-bottom:10px}
+  @media (max-width:560px){.fits{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="frame">
+  <p class="back"><a href="/learn/">&larr; Library</a> &middot; <a href="/learn/glossary/">Glossary</a></p>
+  <p class="eyebrow">Documents and proof</p>
+  <h1>Documenting where your funds came from</h1>
+  <div class="rule" aria-hidden="true"></div>
+  <p class="lede">Sooner or later someone asks where your bitcoin came from: an exchange when
+  you sell, a bank when the money arrives, a tax office, an heir. The coins cannot answer; your
+  records can. This guide shows what to keep, how to make that record provable, and how not to
+  spoil a clean history yourself.</p>
+  <p class="status">All levels &middot; ~8 min read &middot; ~20 min per payment received<br>
+  Builds on: <a href="/learn/proof-of-existence/">Prove a file existed</a> (OpenTimestamps client 0.8.0) &middot; 19 December 2026</p>
+
+  <p class="fitslbl">Where this fits &middot; <a href="/learn/#map">see the map</a></p>
+  <nav class="fits" aria-label="Where this fits"><div><span>Builds on</span><a href="/learn/proof-of-existence/">Prove a file existed</a></div><div class="here"><span>You are here</span><b>Where your funds came from</b></div><div><span>Leads to</span><a href="/learn/psbt/#coins">Choosing coins when you spend</a></div></nav>
+
+  <div class="body">
+
+    <div class="toc">
+      <p class="lbl">Contents</p>
+      <ol>
+        <li><a href="#why">Coins have no history you can show</a></li>
+        <li><a href="#keep">What to keep for each payment</a></li>
+        <li><a href="#provable">Make the folder provable</a></li>
+        <li><a href="#clean">Do not spoil a clean trail</a></li>
+        <li><a href="#payer">Check the payer, too</a></li>
+        <li><a href="#show">When someone asks</a></li>
+        <li><a href="#store">Where to keep it</a></li>
+        <li><a href="#checklist">Checklist</a></li>
+      </ol>
+    </div>
+
+    <h2 id="why"><span class="n">1</span>Coins have no history you can show</h2>
+    <p>On the blockchain a coin is just an amount moving between addresses. Nothing in it says
+    "salary", "invoice 14" or "sold my car". Exchanges and banks are required in most countries to
+    ask about the source of larger sums, and a tax office may want to know what income it was and
+    what it was worth on the day.</p>
+    <p>What answers them is a <strong>paper trail plus a legitimate reason</strong>: documents
+    showing who paid you, why and how much, and the on-chain record that the payment reached
+    your address. Kept from the start, that takes twenty minutes. Rebuilt years later, it may be
+    impossible.</p>
+
+    <h2 id="keep"><span class="n">2</span>What to keep for each payment</h2>
+    <p>One folder per payment received, named by date, for example
+    <code>2026-12-19_invoice-14</code>.</p>
+    <table>
+      <tr><th>Item</th><th>What it is</th></tr>
+      <tr><td>the reason</td><td>Contract, invoice, sale agreement, award letter, deed of gift: whatever
+      says why this money is yours.</td></tr>
+      <tr><td>the agreement</td><td>Messages confirming the amount and the address it was paid to,
+      as files (PDF or saved e-mail), not just screenshots.</td></tr>
+      <tr><td>the payer</td><td>Who they are: a company registration, a public profile, their
+      signed message with the address if you used one.</td></tr>
+      <tr><td>the payment</td><td>Transaction ID (txid), your receiving address, amount, date and
+      block. A plain text note is enough; the blockchain itself is the original.</td></tr>
+      <tr><td>the value</td><td>The exchange rate to your currency on the day of receipt, and where
+      you took it from. Tax is usually counted from this.</td></tr>
+      <tr><td>if bought</td><td>For coins you bought: the exchange's statement of the purchase and of
+      the withdrawal to your address. It ties your verified account to your wallet.</td></tr>
+    </table>
+    <div class="box">
+      <span class="lbl">Labels help, but do not replace this</span>
+      <p>A label in your <a href="/learn/watch-only/#local">watch-only wallet</a> reminds
+      <em>you</em> what a payment was. It proves nothing to anyone else and disappears with the wallet
+      file. The folder is the record.</p>
+    </div>
+
+    <h2 id="provable"><span class="n">3</span>Make the folder provable</h2>
+    <p>A folder can be assembled at any time, including the day before someone asks. Two small
+    steps show that it existed at the time of the payment and has not been edited since. They use
+    the same SHA-256 as <a href="/learn/proof-of-existence/">Prove a file existed</a>, applied to the
+    whole folder at once.</p>
+    <div class="stage">
+      <span class="tag on">Your computer</span>
+      <h3>A list of hashes, then one timestamp</h3>
+      <ol>
+        <li><strong>Freeze the documents</strong>: final versions, as PDF or original files. From now
+        on, do not edit them.</li>
+        <li><strong>Write a list of their hashes</strong>, one line per file, inside the folder:
+        <pre>cd 2026-12-19_invoice-14
+shasum -a 256 * &gt; MANIFEST.txt        # macOS
+sha256sum * &gt; MANIFEST.txt            # Linux</pre>
+        On Windows, <code>certutil -hashfile &lt;file&gt; SHA256</code> gives each hash; paste them into
+        <code>MANIFEST.txt</code> with the file names.</li>
+        <li><strong>Timestamp the list</strong>, not each document:
+        <pre>ots stamp MANIFEST.txt
+# a few hours later:
+ots upgrade MANIFEST.txt.ots</pre></li>
+        <li><strong>Optional: sign the list</strong> with your PGP key
+        (<code>gpg --armor --detach-sign MANIFEST.txt</code>), so it also shows who kept it
+        (<a href="/learn/signing/#pgp-sign">Signing with PGP</a>).</li>
+      </ol>
+    </div>
+    <p>Why a list: later you can show <em>one</em> document, say the invoice, together with
+    <code>MANIFEST.txt</code> and its proof. Anyone can hash the invoice, find that exact hash in the
+    list, and check that the list existed on that date. You never have to hand over the rest of the
+    folder. To check the whole folder yourself at any time:</p>
+    <pre>shasum -a 256 -c MANIFEST.txt     # macOS; on Linux: sha256sum -c MANIFEST.txt
+# every line must say OK</pre>
+    <p>One timestamp per payment, made separately: stamping unrelated folders in one go links them
+    together (<a href="/learn/proof-of-existence/#privacy">what leaks</a>).</p>
+
+    <h2 id="clean"><span class="n">4</span>Do not spoil a clean trail</h2>
+    <p>Documented coins are easy to explain as long as their path stays simple. Most problems
+    are self-inflicted:</p>
+    <ul>
+      <li><strong>Mixing them with unexplained coins.</strong> One transaction that spends a
+      documented coin together with one of unknown origin makes both harder to explain. Use
+      <a href="/learn/psbt/#coins">coin control</a>, or a separate wallet per source.</li>
+      <li><strong>Mixers, CoinJoin and hopping through other coins.</strong> They are privacy tools,
+      and in some places legitimate ones, but many exchanges treat them as a warning sign and
+      they break the very trail you are documenting. Privacy and provable origin pull in opposite
+      directions; decide per pot of money, and keep documented coins simple.</li>
+      <li><strong>Unknown middlemen.</strong> Passing coins through someone else's wallet, an
+      anonymous trade or a service you cannot name adds a link nobody can explain.</li>
+    </ul>
+
+    <h2 id="payer"><span class="n">5</span>Check the payer, too</h2>
+    <p>Your trail is only as clean as the money's source. Before accepting a larger sum from a
+    payer you do not know, find out who they are: a registered company, a known organisation, a
+    public track record. Payments from people or addresses under sanctions can freeze your funds
+    later at an exchange; which lists apply depends on where you and the exchange are.</p>
+
+    <h2 id="show"><span class="n">6</span>When someone asks</h2>
+    <ul>
+      <li><strong>Expect identity checks</strong> at a regulated exchange or bank. They are
+      routine, not an accusation.</li>
+      <li><strong>Show what is asked, not everything.</strong> Usually: the reason document, the
+      txid and the address that matches your deposit. The manifest lets you prove each document
+      belongs to a record made at the time, without opening the whole folder.</li>
+      <li><strong>Never send a seed, a passphrase or an <code>xpub</code></strong> as "proof" of
+      ownership. If ownership of an address must be shown, a message signed with that address's
+      key is the standard way, and only to a party you trust.</li>
+    </ul>
+
+    <h2 id="store"><span class="n">7</span>Where to keep it</h2>
+    <ul>
+      <li><strong>Not secret, but important.</strong> Several copies, in more than one place, like
+      other personal documents.</li>
+      <li><strong>Never in the same place as the seed.</strong> The folder points to the money;
+      the seed moves it. Someone who finds both has everything.</li>
+      <li><strong>Encrypted if it is sensitive</strong>: contracts and amounts are private matters.</li>
+      <li><strong>For as long as the law requires</strong>; how long that is depends on the country.</li>
+    </ul>
+    <p>Tax treatment of bitcoin income and sales differs widely between countries. This record
+    makes an accountant's job possible; it does not replace one.</p>
+
+    <h2 id="checklist"><span class="n">8</span>Checklist</h2>
+    <ul>
+      <li>One dated folder per payment received.</li>
+      <li>Reason, agreement, payer, txid and address, value on the day, purchase statement if bought.</li>
+      <li>Documents frozen; <code>MANIFEST.txt</code> of their hashes.</li>
+      <li>Manifest timestamped (and upgraded a few hours later); signed if you use PGP.</li>
+      <li>Documented coins kept apart from unexplained ones; no mixers or unknown middlemen.</li>
+      <li>Copies in several places, never next to the seed.</li>
+    </ul>
+
+    <div class="next">
+      <p class="link"><strong>Builds on:</strong> <a href="/learn/proof-of-existence/">Prove a file existed and was not changed</a>. The manifest is that method, applied to a whole folder at once.</p>
+      <p class="link"><strong>Next:</strong> keeping the trail clean happens when you spend: <a href="/learn/psbt/#coins">choosing coins</a> in the air-gapped PSBT guide. Back to the <a href="/learn/#map">map</a>.</p>
+      <p>This guide is educational. It is not legal, financial or tax advice.</p>
+    </div>
+  </div>
+
+  <footer class="colophon">
+    Digital Hygiene Library &middot; mirlith.org<br>
+    <a href="mailto:vladyslav@mirlith.org">vladyslav@mirlith.org</a>
+  </footer>
+</main>
+</body>
+</html>
