@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<!--
+  SPDX-FileCopyrightText: 2026 Mirlward contributors
+  SPDX-License-Identifier: Apache-2.0
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your first Nostr signature, no terminal — Digital Hygiene Library</title>
+<meta name="description" content="Create a Nostr key in an app, back it up offline, publish a signed note and let someone verify it. A short checklist, no terminal."><meta name="robots" content="index, nofollow">
+<meta name="color-scheme" content="dark">
+<style>
+  :root{
+    --stone:#15191b;--stone-deep:#0f1314;--card:#121617;
+    --limestone:#e9e6df;--muted:#97a09d;--faint:#5b6562;
+    --patina:#6fb5a4;--patina-dim:#4a8678;--seam:#232a2c;
+    --alert:#d08a6e;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:radial-gradient(120% 90% at 50% -10%,#1b2123 0%,var(--stone) 46%,var(--stone-deep) 100%);background-attachment:fixed;color:var(--limestone);font-family:var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;display:flex;min-height:100%}
+  .frame{margin:auto;width:100%;max-width:760px;padding:72px 32px 56px;text-align:center}
+  .back{font-family:var(--mono);font-size:11px;letter-spacing:.12em;margin:0 0 40px}
+  .back a{color:var(--muted);text-decoration:none}
+  .back a:hover{color:var(--patina)}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:var(--patina);margin:0 0 26px;padding-left:.42em}
+  h1{font-family:var(--serif);font-weight:400;font-size:clamp(36px,8vw,58px);line-height:1.04;letter-spacing:.005em;margin:0;text-shadow:0 1px 0 #000}
+  .rule{width:54px;height:2px;margin:28px auto;background:var(--patina);box-shadow:0 0 18px -2px var(--patina-dim)}
+  .lede{font-family:var(--serif);font-size:clamp(18px,3.4vw,20px);line-height:1.6;max-width:31em;margin:0 auto}
+  .status{font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;color:var(--muted);margin:28px auto 0;max-width:40em;line-height:1.8}
+
+  .body{text-align:left;margin:46px auto 0;max-width:38em}
+  .body h2{font-family:var(--serif);font-weight:400;font-size:26px;line-height:1.25;margin:56px 0 14px;padding-bottom:10px;border-bottom:1px solid var(--seam)}
+  .body h2 .n{font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--patina);display:block;margin-bottom:6px}
+  .body h3{font-family:var(--serif);font-weight:600;font-size:19px;margin:30px 0 8px}
+  .body p,.body li{font-family:var(--serif);font-size:17px;line-height:1.62}
+  .body p{margin:0 0 14px}
+  .body ul,.body ol{margin:0 0 14px;padding-left:1.3em}
+  .body li{margin:0 0 8px}
+  .body a{color:var(--patina);text-decoration:none;border-bottom:1px solid var(--patina-dim)}
+  .body a:hover{color:#8fd0c0;border-color:#8fd0c0}
+  .body strong{font-weight:600}
+  code,.k{font-family:var(--mono);font-size:.82em;background:var(--stone-deep);border:1px solid var(--seam);border-radius:3px;padding:1px 5px;color:var(--limestone);white-space:nowrap}
+  .menu{font-family:var(--mono);font-size:.82em;color:#cfe5df;white-space:nowrap}
+  pre{font-family:var(--mono);font-size:12.5px;line-height:1.6;background:var(--stone-deep);border:1px solid var(--seam);border-radius:4px;padding:14px 16px;overflow-x:auto;margin:0 0 14px;color:var(--limestone)}
+
+  .box{margin:20px 0;padding:14px 18px;background:var(--card);border:1px solid var(--seam);border-left:2px solid var(--patina);border-radius:4px}
+  .box.warn{border-left-color:var(--alert)}
+  .box .lbl{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--patina);margin-bottom:6px}
+  .box.warn .lbl{color:var(--alert)}
+  .box p:last-child,.box ul:last-child,.box ol:last-child{margin-bottom:0}
+
+  .stage{margin:20px 0;padding:6px 20px 8px;background:var(--card);border:1px solid var(--seam);border-radius:4px}
+  .stage .tag{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;padding:3px 8px;border-radius:2px;margin:14px 0 4px;border:1px solid var(--seam);color:var(--muted)}
+  .stage .tag.on{color:var(--stone-deep);background:var(--patina);border-color:var(--patina)}
+  .stage h3{margin-top:8px}
+
+  .diagram pre{font-size:11.5px;color:var(--muted)}
+
+  .toc{margin:8px 0 0;padding:14px 18px;background:var(--card);border:1px solid var(--seam);border-radius:4px}
+  .toc .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .body .toc ol{margin:0;columns:2;column-gap:28px}
+  .body .toc li{font-size:15.5px;margin:0 0 4px}
+  .body .toc a{border-bottom:none}
+  @media (max-width:560px){.body .toc ol{columns:1}}
+
+  table{width:100%;border-collapse:collapse;margin:0 0 14px;font-size:15px}
+  th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--seam);font-family:var(--serif);line-height:1.5}
+  th{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:400}
+  td:first-child{font-family:var(--mono);font-size:13px;white-space:nowrap;color:#cfe5df}
+
+  .next{margin:56px 0 0;padding-top:20px;border-top:1px solid var(--seam)}
+  .colophon{margin-top:56px;padding-top:22px;border-top:1px solid var(--seam);font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--faint);line-height:1.9}
+  .colophon a{color:var(--faint);text-decoration:none}
+  .colophon a:hover{color:var(--muted)}
+  a:focus-visible{outline:2px solid var(--patina);outline-offset:3px;border-radius:2px}
+  @media (max-width:520px){.frame{padding:48px 18px 40px}.stage{padding:4px 14px 6px}code,.k,.menu{white-space:normal;overflow-wrap:anywhere}}
+
+  /* where this fits */
+  .fitslbl{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:34px auto 8px;max-width:608px;text-align:left}
+  .fitslbl a{color:var(--patina);text-decoration:none;border-bottom:1px solid var(--patina-dim)}
+  .fits{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:0 auto;max-width:38em;text-align:left}
+  .fits > div{background:#121617;border:1px solid var(--seam);border-radius:4px;padding:10px 12px}
+  .fits > .here{border-color:var(--patina)}
+  .fits span{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .fits a,.fits b{font-family:var(--serif);font-size:15px;line-height:1.35;font-weight:400;color:var(--limestone)}
+  .fits a{color:var(--patina);text-decoration:none;border-bottom:1px solid var(--patina-dim)}
+  .fits a:hover{color:#8fd0c0}
+  .next p.link{margin-bottom:10px}
+  @media (max-width:560px){.fits{grid-template-columns:1fr}}
+</style>
+<style>
+  .csteps{list-style:none;margin:22px 0 8px;padding:0;counter-reset:done}
+  .cstep{margin:12px 0}
+  .cstep input{position:absolute;opacity:0;width:1px;height:1px}
+  .cstep label{display:block;position:relative;padding:16px 18px 16px 58px;border:1px solid var(--seam);
+    border-radius:6px;background:rgba(255,255,255,.015);cursor:pointer;transition:opacity .2s,border-color .2s}
+  .cstep label::before{content:"";position:absolute;left:18px;top:18px;width:20px;height:20px;
+    border:1px solid var(--patina);border-radius:4px}
+  .cstep label b.t{display:block;font-weight:500;font-size:1.05em;margin-bottom:4px;color:var(--limestone)}
+  .cstep label span.d{display:block;color:var(--muted)}
+  .cstep input:focus-visible + label{outline:2px solid var(--patina);outline-offset:3px}
+  .cstep input:checked{counter-increment:done}
+  .cstep input:checked + label{opacity:.6;border-color:var(--patina-dim)}
+  .cstep input:checked + label::before{background:var(--patina);box-shadow:inset 0 0 0 4px #121617}
+  .cstep input:checked + label b.t{text-decoration:line-through;text-decoration-color:var(--faint)}
+  .progress{font-family:var(--mono);font-size:12px;letter-spacing:.04em;color:var(--muted);margin:10px 0 0}
+  .progress::after{content:counter(done) " of 6 done \00B7  ticks are not saved"}
+</style>
+</head>
+<body>
+<main class="frame">
+  <p class="back"><a href="/learn/">&larr; Library</a></p>
+  <p class="eyebrow">Identity and signatures</p>
+  <h1>Your first Nostr signature, no terminal</h1>
+  <div class="rule" aria-hidden="true"></div>
+  <p class="lede">On Nostr, signing and posting are the same act: when you publish a note, the
+  app signs it with your key. So your first signature is six steps: create a key, back it up,
+  post a note, and let someone else check it.</p>
+  <p class="status">Beginner &middot; ~4 min read &middot; ~20 min to do<br>
+  Checked against: Nostur on the Mac App Store, Nostr NIP-01 and NIP-19, the njump.me note viewer &middot; 19 December 2026</p>
+
+  <p class="fitslbl">Where this fits &middot; <a href="/learn/#map">see the map</a></p>
+  <nav class="fits" aria-label="Where this fits"><div><span>Builds on</span><a href="/learn/#start">The one idea</a></div><div class="here"><span>You are here</span><b>Your first Nostr signature</b></div><div><span>Leads to</span><a href="/learn/signing/">Signing with PGP and Nostr</a></div></nav>
+
+  <div class="body">
+
+    <h2 id="app"><span class="n">1</span>Pick an app</h2>
+    <p>Any Nostr app will do; the steps are the same and only the labels differ. Examples:
+    <strong>Nostur</strong> for Mac and iPhone (Mac App Store), <strong>Amethyst</strong> for
+    Android, <strong>Primal</strong> on several platforms. Install it only from the official store
+    or the project's own site. Menu names below are descriptions, not exact labels: look for the
+    meaning.</p>
+    <div class="box">
+      <span class="lbl">Practice first, if you like</span>
+      <p>Nothing stops you from making a throwaway identity for this, then a real one later.
+      Notes are public and stay public, so keep the practice note harmless.</p>
+    </div>
+
+    <h2 id="steps"><span class="n">2</span>The six steps</h2>
+    <p>Tick each step as you go. Ticks are only on this page and disappear when you reload it.</p>
+    <ol class="csteps">
+      <li class="cstep"><input type="checkbox" id="s1"><label for="s1"><b class="t">1 &middot; Create a new account</b>
+        <span class="d">On first start, choose to <em>create</em> a new account or "sign up", not to log
+        in. The app generates your key pair right now: the <code>npub</code>, public, which is your
+        identity, and the <code>nsec</code>, secret, which signs. No e-mail, no password on a
+        server: the key is the account.</span></label></li>
+      <li class="cstep"><input type="checkbox" id="s2"><label for="s2"><b class="t">2 &middot; Back up the nsec offline, now</b>
+        <span class="d">Find it in the account or keys settings; it starts with <code>nsec1</code>.
+        Write it on paper, or put it on an offline medium, and store it like a house key.
+        <strong>Not</strong> in a screenshot, a note app, cloud storage, chat or e-mail. There is no
+        support desk: lose it and the identity is gone; leak it and someone else can sign as
+        you.</span></label></li>
+      <li class="cstep"><input type="checkbox" id="s3"><label for="s3"><b class="t">3 &middot; Note your npub</b>
+        <span class="d">Copy the <code>npub1…</code> from your profile. This one is meant to be
+        shared: it is how people find you and check your signatures.</span></label></li>
+      <li class="cstep"><input type="checkbox" id="s4"><label for="s4"><b class="t">4 &middot; Name and picture (optional)</b>
+        <span class="d">They make your notes recognisable, but they prove nothing: anyone can copy a
+        name and a picture. Only the key proves. You can skip this and come back later.</span></label></li>
+      <li class="cstep"><input type="checkbox" id="s5"><label for="s5"><b class="t">5 &middot; Post a note: this is the signature</b>
+        <span class="d">Use the new-post button, write something like <code>Hello Nostr, my first
+        signed note.</code> and publish. The app has signed it with your <code>nsec</code> and sent
+        it to relays. That is all signing is.</span></label></li>
+      <li class="cstep"><input type="checkbox" id="s6"><label for="s6"><b class="t">6 &middot; Let someone check it</b>
+        <span class="d">Open the note's menu and copy its link or ID (it starts with
+        <code>nevent1</code> or <code>note1</code>). Send it to a friend, or open it yourself on
+        <code>njump.me</code> in a browser where you are not logged in. It shows the text and your
+        <code>npub</code>: anyone can check the signature without you and without asking the
+        app.</span></label></li>
+    </ol>
+    <p class="progress" aria-hidden="true"></p>
+
+    <h2 id="means"><span class="n">3</span>What you just proved, and what not</h2>
+    <ul>
+      <li><strong>Proved:</strong> the note was signed by the key behind your <code>npub</code>, and
+      nobody has changed it since.</li>
+      <li><strong>Not proved:</strong> that this <code>npub</code> is <em>you</em>. A stranger could make
+      a key with your name in an hour. What ties the <code>npub</code> to you is publishing it,
+      early, in places that are already known to be yours: your website, an existing profile, an
+      e-mail signature.</li>
+    </ul>
+    <div class="box warn">
+      <span class="lbl">The nsec rules, once more</span>
+      <p>Only the <code>npub</code> ever goes out. Never paste the <code>nsec</code> into a website
+      to "log in": use an app, or a signer extension (NIP-07) that keeps the key out of the page.
+      And keep this key apart from any wallet seed: Nostr uses Bitcoin's curve, but its key is a
+      different key.</p>
+    </div>
+    <p>Two more things worth knowing: relays may keep a note even after you "delete" it, and one
+    key is one identity, so a separate role (a project, a job) gets its own key.</p>
+
+    <div class="next">
+      <p class="link"><strong>Builds on:</strong> <a href="/learn/#start">the one idea</a> of the library: a secret half that acts, a public half that is shared. Here the secret half signs and the public half lets anyone check.</p>
+      <p class="link"><strong>Next:</strong> what the app did for you, done by hand, and the other common way to sign, PGP: <a href="/learn/signing/">Signing messages with PGP and Nostr</a>. Or put this key to work: <a href="/learn/signed-address/">Handing over a payment address, tamper-evident</a>.</p>
+      <p>This guide is educational. It is not financial, legal or tax advice. No one from this
+      project will ever ask for your secret key.</p>
+    </div>
+  </div>
+
+  <footer class="colophon">
+    Digital Hygiene Library &middot; mirlith.org<br>
+    <a href="mailto:vladyslav@mirlith.org">vladyslav@mirlith.org</a>
+  </footer>
+</main>
+</body>
+</html>

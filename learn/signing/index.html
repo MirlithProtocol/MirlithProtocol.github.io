@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<!--
+  SPDX-FileCopyrightText: 2026 Mirlward contributors
+  SPDX-License-Identifier: Apache-2.0
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signing messages with PGP and Nostr — Digital Hygiene Library</title>
+<meta name="description" content="Two ways to make a signature anyone can check without a server: what PGP and Nostr signatures are, how they differ, and how to make and verify one."><meta name="robots" content="index, nofollow">
+<meta name="color-scheme" content="dark">
+<style>
+  :root{
+    --stone:#15191b;--stone-deep:#0f1314;--card:#121617;
+    --limestone:#e9e6df;--muted:#97a09d;--faint:#5b6562;
+    --patina:#6fb5a4;--patina-dim:#4a8678;--seam:#232a2c;
+    --alert:#d08a6e;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:radial-gradient(120% 90% at 50% -10%,#1b2123 0%,var(--stone) 46%,var(--stone-deep) 100%);background-attachment:fixed;color:var(--limestone);font-family:var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;display:flex;min-height:100%}
+  .frame{margin:auto;width:100%;max-width:760px;padding:72px 32px 56px;text-align:center}
+  .back{font-family:var(--mono);font-size:11px;letter-spacing:.12em;margin:0 0 40px}
+  .back a{color:var(--muted);text-decoration:none}
+  .back a:hover{color:var(--patina)}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:var(--patina);margin:0 0 26px;padding-left:.42em}
+  h1{font-family:var(--serif);font-weight:400;font-size:clamp(36px,8vw,58px);line-height:1.04;letter-spacing:.005em;margin:0;text-shadow:0 1px 0 #000}
+  .rule{width:54px;height:2px;margin:28px auto;background:var(--patina);box-shadow:0 0 18px -2px var(--patina-dim)}
+  .lede{font-family:var(--serif);font-size:clamp(18px,3.4vw,20px);line-height:1.6;max-width:31em;margin:0 auto}
+  .status{font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;color:var(--muted);margin:28px auto 0;max-width:40em;line-height:1.8}
+
+  .body{text-align:left;margin:46px auto 0;max-width:38em}
+  .body h2{font-family:var(--serif);font-weight:400;font-size:26px;line-height:1.25;margin:56px 0 14px;padding-bottom:10px;border-bottom:1px solid var(--seam)}
+  .body h2 .n{font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--patina);display:block;margin-bottom:6px}
+  .body h3{font-family:var(--serif);font-weight:600;font-size:19px;margin:30px 0 8px}
+  .body p,.body li{font-family:var(--serif);font-size:17px;line-height:1.62}
+  .body p{margin:0 0 14px}
+  .body ul,.body ol{margin:0 0 14px;padding-left:1.3em}
+  .body li{margin:0 0 8px}
+  .body a{color:var(--patina);text-decoration:none;border-bottom:1px solid var(--patina-dim)}
+  .body a:hover{color:#8fd0c0;border-color:#8fd0c0}
+  .body strong{font-weight:600}
+  code,.k{font-family:var(--mono);font-size:.82em;background:var(--stone-deep);border:1px solid var(--seam);border-radius:3px;padding:1px 5px;color:var(--limestone);white-space:nowrap}
+  .menu{font-family:var(--mono);font-size:.82em;color:#cfe5df;white-space:nowrap}
+  pre{font-family:var(--mono);font-size:12.5px;line-height:1.6;background:var(--stone-deep);border:1px solid var(--seam);border-radius:4px;padding:14px 16px;overflow-x:auto;margin:0 0 14px;color:var(--limestone)}
+
+  .box{margin:20px 0;padding:14px 18px;background:var(--card);border:1px solid var(--seam);border-left:2px solid var(--patina);border-radius:4px}
+  .box.warn{border-left-color:var(--alert)}
+  .box .lbl{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--patina);margin-bottom:6px}
+  .box.warn .lbl{color:var(--alert)}
+  .box p:last-child,.box ul:last-child,.box ol:last-child{margin-bottom:0}
+
+  .stage{margin:20px 0;padding:6px 20px 8px;background:var(--card);border:1px solid var(--seam);border-radius:4px}
+  .stage .tag{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;padding:3px 8px;border-radius:2px;margin:14px 0 4px;border:1px solid var(--seam);color:var(--muted)}
+  .stage .tag.on{color:var(--stone-deep);background:var(--patina);border-color:var(--patina)}
+  .stage h3{margin-top:8px}
+
+  .diagram pre{font-size:11.5px;color:var(--muted)}
+
+  .toc{margin:8px 0 0;padding:14px 18px;background:var(--card);border:1px solid var(--seam);border-radius:4px}
+  .toc .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .body .toc ol{margin:0;columns:2;column-gap:28px}
+  .body .toc li{font-size:15.5px;margin:0 0 4px}
+  .body .toc a{border-bottom:none}
+  @media (max-width:560px){.body .toc ol{columns:1}}
+
+  table{width:100%;border-collapse:collapse;margin:0 0 14px;font-size:15px}
+  th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--seam);font-family:var(--serif);line-height:1.5}
+  th{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:400}
+  td:first-child{font-family:var(--mono);font-size:13px;white-space:nowrap;color:#cfe5df}
+
+  .next{margin:56px 0 0;padding-top:20px;border-top:1px solid var(--seam)}
+  .colophon{margin-top:56px;padding-top:22px;border-top:1px solid var(--seam);font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--faint);line-height:1.9}
+  .colophon a{color:var(--faint);text-decoration:none}
+  .colophon a:hover{color:var(--muted)}
+  a:focus-visible{outline:2px solid var(--patina);outline-offset:3px;border-radius:2px}
+  @media (max-width:520px){.frame{padding:48px 18px 40px}.stage{padding:4px 14px 6px}code,.k,.menu{white-space:normal;overflow-wrap:anywhere}}
+
+  /* where this fits */
+  .fitslbl{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:34px auto 8px;max-width:608px;text-align:left}
+  .fitslbl a{color:var(--patina);text-decoration:none;border-bottom:1px solid var(--patina-dim)}
+  .fits{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:0 auto;max-width:38em;text-align:left}
+  .fits > div{background:#121617;border:1px solid var(--seam);border-radius:4px;padding:10px 12px}
+  .fits > .here{border-color:var(--patina)}
+  .fits span{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .fits a,.fits b{font-family:var(--serif);font-size:15px;line-height:1.35;font-weight:400;color:var(--limestone)}
+  .fits a{color:var(--patina);text-decoration:none;border-bottom:1px solid var(--patina-dim)}
+  .fits a:hover{color:#8fd0c0}
+  .next p.link{margin-bottom:10px}
+  @media (max-width:560px){.fits{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="frame">
+  <p class="back"><a href="/learn/">&larr; Library</a></p>
+  <p class="eyebrow">Identity and signatures</p>
+  <h1>Signing messages with PGP and Nostr</h1>
+  <div class="rule" aria-hidden="true"></div>
+  <p class="lede">A signature proves two things at once: the holder of a particular key wrote
+  this, and nobody has changed a single character since. Anyone can check it with your public
+  key alone, with no server and no permission from you. Here are the two common ways to do it,
+  side by side, with the commands.</p>
+  <p class="status">Intermediate &middot; ~9 min read &middot; ~30 min practice in a terminal<br>
+  Checked against: GnuPG 2.5, nak 1.0.2, Nostr NIP-01 and NIP-19 &middot; 19 December 2026</p>
+
+  <p class="fitslbl">Where this fits &middot; <a href="/learn/#map">see the map</a></p>
+  <nav class="fits" aria-label="Where this fits"><div><span>Builds on</span><a href="/learn/first-nostr-signature/">Your first Nostr signature</a></div><div class="here"><span>You are here</span><b>Signing with PGP and Nostr</b></div><div><span>Leads to</span><a href="/learn/signed-address/">Handing over a payment address</a></div></nav>
+
+  <div class="body">
+
+    <div class="toc">
+      <p class="lbl">Contents</p>
+      <ol>
+        <li><a href="#idea">What a signature proves, and what it does not</a></li>
+        <li><a href="#which">PGP or Nostr?</a></li>
+        <li><a href="#pgp-key">PGP: make a key</a></li>
+        <li><a href="#pgp-share">PGP: share the public key</a></li>
+        <li><a href="#pgp-sign">PGP: sign and verify</a></li>
+        <li><a href="#pgp-trust">PGP: whose key is it?</a></li>
+        <li><a href="#nostr-what">Nostr: what gets signed</a></li>
+        <li><a href="#nostr-cli">Nostr: by hand, with nak</a></li>
+        <li><a href="#nostr-verify">Nostr: verify a note</a></li>
+        <li><a href="#hygiene">Key hygiene for both</a></li>
+      </ol>
+    </div>
+
+    <h2 id="idea"><span class="n">1</span>What a signature proves, and what it does not</h2>
+    <p>Both systems work with a key pair. The <strong>secret key</strong> signs; whoever holds
+    it is "you" as far as the system is concerned. The <strong>public key</strong> is handed to
+    everyone and lets them check your signatures.</p>
+    <table>
+      <tr><th>Proves</th><th>Does not prove</th></tr>
+      <tr><td>who</td><td>The text was signed with the secret key that matches this public key.</td></tr>
+      <tr><td>unchanged</td><td>Not one character changed after signing. Edit a comma and the check fails.</td></tr>
+      <tr><td>not: person</td><td>That the key belongs to the person you think. That is a separate
+      question (section 6).</td></tr>
+      <tr><td>not: true</td><td>That the content is correct. A signed wrong address is still wrong.</td></tr>
+    </table>
+    <p>That third row is where most mistakes happen. A perfect signature from a key an impostor
+    made yesterday proves only that the impostor signed it.</p>
+
+    <h2 id="which"><span class="n">2</span>PGP or Nostr?</h2>
+    <table>
+      <tr><th>&nbsp;</th><th>PGP (OpenPGP, GnuPG) &middot; Nostr</th></tr>
+      <tr><td>age</td><td>Since 1991, mature &middot; since 2020, young and growing.</td></tr>
+      <tr><td>identity</td><td>A key with a name and e-mail attached &middot; the key itself is the
+      identity, the <code>npub</code>.</td></tr>
+      <tr><td>signs</td><td>Any text or file &middot; short JSON "events", usually public notes.</td></tr>
+      <tr><td>private?</td><td>Yes: you send the signed text only to the recipient &middot; usually
+      not: a note is published to relays for anyone to read.</td></tr>
+      <tr><td>algorithm</td><td>Ed25519 or RSA &middot; secp256k1 with Schnorr signatures, the same
+      curve as Bitcoin.</td></tr>
+      <tr><td>effort</td><td>A terminal or Kleopatra &middot; any Nostr app; a terminal only to see
+      the mechanics.</td></tr>
+    </table>
+    <p>Rule of thumb: <strong>PGP</strong> for a private message, a file or a software release;
+    <strong>Nostr</strong> for a public statement that should be checkable in a browser. The
+    address handover guide explains why that choice matters for payments
+    (<a href="/learn/signed-address/#public">public or private signing</a>).</p>
+
+    <h2 id="pgp-key"><span class="n">3</span>PGP: make a key</h2>
+    <p>Install GnuPG: <code>brew install gnupg</code> on macOS with Homebrew,
+    <code>sudo apt install gnupg</code> on Debian or Ubuntu, Gpg4win on Windows (it includes the
+    Kleopatra app, which does all of this with buttons). Check the download first, as in
+    <a href="/learn/verify-software/">Verify software before you trust it</a>.</p>
+    <pre>gpg --version
+gpg --quick-generate-key "Alice Example &lt;alice@example.org&gt;" ed25519 sign 2y</pre>
+    <ul>
+      <li><code>ed25519</code>: a modern, compact algorithm; <code>sign</code>: this key only
+      signs; <code>2y</code>: it expires in two years. You can extend it later; a key that never
+      expires lives on forever if you lose it.</li>
+      <li>GnuPG asks for a <strong>passphrase</strong>. It encrypts the secret key on your disk.
+      Make it long and memorable: without it, the key cannot sign.</li>
+      <li>GnuPG also writes a <strong>revocation certificate</strong> into
+      <code>~/.gnupg/openpgp-revocs.d/</code>. Publishing it later tells the world the key must
+      no longer be trusted. Copy it offline now.</li>
+    </ul>
+
+    <h2 id="pgp-share"><span class="n">4</span>PGP: share the public key</h2>
+    <pre>gpg --armor --export alice@example.org &gt; alice-public.asc
+gpg --fingerprint alice@example.org</pre>
+    <p>The <code>.asc</code> file is safe to publish anywhere. The <strong>fingerprint</strong>,
+    40 hexadecimal characters, is what people compare to be sure a public key is really yours.
+    Put it where you already have a reputation: your website, your profile, an e-mail signature.</p>
+    <p>A <strong>keyserver</strong> such as <code>keys.openpgp.org</code> lets people find your key
+    by e-mail; that one publishes the address only after you confirm by e-mail that it is yours.
+    It is optional: a file and a fingerprint are enough.</p>
+    <div class="box warn">
+      <span class="lbl">Back up the secret key, offline</span>
+      <pre>gpg --armor --export-secret-keys alice@example.org &gt; alice-secret.asc</pre>
+      <p>The file is protected by your passphrase, but treat it as a secret anyway: on an offline
+      medium, not in cloud storage, not next to the laptop. The passphrase is not a backup; you
+      need both.</p>
+    </div>
+
+    <h2 id="pgp-sign"><span class="n">5</span>PGP: sign and verify</h2>
+    <h3>A readable message: clearsign</h3>
+    <pre>gpg --clearsign message.txt
+# creates message.txt.asc: the text, followed by a signature block</pre>
+    <h3>A file you must not change: detached signature</h3>
+    <pre>gpg --armor --detach-sign report.pdf
+# creates report.pdf.asc next to report.pdf; send both</pre>
+    <h3>Checking, on the recipient's side</h3>
+    <pre>gpg --import alice-public.asc
+gpg --verify message.txt.asc              # clearsigned message
+gpg --verify report.pdf.asc report.pdf    # detached: signature, then file</pre>
+    <p><code>Good signature from "Alice Example …"</code> means: unchanged, and signed by that key.
+    A line saying <code>This key is not certified with a trusted signature</code> is normal. It
+    says only that you have not yet confirmed whose key it is (section 6); the signature itself is
+    valid. Anything else, including <code>BAD signature</code>, means: do not trust the text.</p>
+    <div class="box">
+      <span class="lbl">E-mail breaks signatures</span>
+      <p>Mail programs rewrap lines, change quotes and add spaces, and one changed character makes
+      a clearsigned text fail. Send the <code>.asc</code> as an attachment, not pasted into the body,
+      or use a mail program with built-in OpenPGP support.</p>
+    </div>
+
+    <h2 id="pgp-trust"><span class="n">6</span>PGP: whose key is it?</h2>
+    <p>The math is the easy part. The hard part is knowing that a public key belongs to the person
+    you think. Compare the fingerprint over a <strong>second, independent channel</strong>: in
+    person, on a call where you recognise the voice, or on a website you know is theirs. A key
+    downloaded "from the internet" proves nothing until you have done that.</p>
+    <p>Once you have checked a key yourself, you can certify it with your own key:</p>
+    <pre>gpg --sign-key alice@example.org</pre>
+    <p>That is the <em>web of trust</em>: people vouching for each other's keys, with no central
+    authority. Certify only keys you have checked yourself; others may rely on it.</p>
+
+    <h2 id="nostr-what"><span class="n">7</span>Nostr: what gets signed</h2>
+    <p>On Nostr you do not sign a file but an <strong>event</strong>, a small piece of JSON. The
+    usual one, a text note, is kind 1. Your app builds it, signs it, and sends it to
+    <strong>relays</strong>, plain servers that pass events on. Publishing <em>is</em> signing:
+    there is no separate step.</p>
+    <pre>{
+  "id":         "&lt;SHA-256 of the fields below&gt;",
+  "pubkey":     "&lt;your public key, hex&gt;",
+  "created_at": 1797600000,
+  "kind":       1,
+  "tags":       [],
+  "content":    "The text you signed.",
+  "sig":        "&lt;Schnorr signature over the id&gt;"
+}</pre>
+    <p>The <code>id</code> is the SHA-256 of <code>[0, pubkey, created_at, kind, tags,
+    content]</code> written out in an exact, fixed form, and <code>sig</code> signs that id. Anyone
+    can recompute the hash from the visible fields and check the signature. The relay only carries
+    the bytes; it cannot change them without breaking the signature.</p>
+    <p>Keys are shown in a readable form (NIP-19): <code>npub1…</code> is the public key, which you
+    hand out; <code>nsec1…</code> is the secret key, which never leaves your control.</p>
+
+    <h2 id="nostr-cli"><span class="n">8</span>Nostr: by hand, with nak</h2>
+    <p>Any Nostr app signs for you (the <a href="/learn/first-nostr-signature/">first-signature
+    guide</a> does it with no terminal). <code>nak</code>, a small command-line tool, shows what
+    happens underneath. Get it from its releases page and check the download, or with
+    <code>brew install nak</code>. Use a <strong>throwaway practice key</strong> here: commands
+    with a key on the command line leave it in your shell history.</p>
+    <pre>nak key generate                     # a new secret key, in hex
+nak key public &lt;secret-hex&gt;          # its public key, in hex
+nak encode npub &lt;public-hex&gt;         # the readable npub1…
+nak encode nsec &lt;secret-hex&gt;         # the readable nsec1…
+
+nak event --sec &lt;nsec-or-hex&gt; -c 'Practice note, please ignore.'
+# prints the signed event; add relay addresses at the end to publish it:
+nak event --sec &lt;nsec-or-hex&gt; -c 'Practice note, please ignore.' relay.damus.io nos.lol</pre>
+    <div class="box warn">
+      <span class="lbl">nak always signs</span>
+      <p>Without <code>--sec</code>, <code>nak event</code> does not stop: it signs with a default key
+      of its own for this computer. Always give the key explicitly, and check the
+      <code>pubkey</code> in the output before publishing.</p>
+    </div>
+
+    <h2 id="nostr-verify"><span class="n">9</span>Nostr: verify a note</h2>
+    <ul>
+      <li><strong>In a browser:</strong> open the note's link, for example on
+      <code>njump.me</code>. It shows the text and the author's <code>npub</code>. Check that
+      <code>npub</code> against one you know is theirs, from a place they control.</li>
+      <li><strong>Yourself, with nak:</strong> fetch the event from the note's code and check the
+      hash and signature on your own computer.
+      <pre>nak fetch nevent1…   | nak verify
+# no output means: valid. An error means: do not trust it.</pre></li>
+    </ul>
+    <p>The question from section 6 applies here too: a valid signature from an <code>npub</code>
+    you cannot tie to the person proves little. A <code>npub</code> published long ago on their
+    website, or a NIP-05 name on their own domain, is what gives it weight.</p>
+
+    <h2 id="hygiene"><span class="n">10</span>Key hygiene for both</h2>
+    <ul>
+      <li><strong>Only the public half goes out.</strong> <code>--export</code>, never
+      <code>--export-secret-keys</code>; <code>npub</code>, never <code>nsec</code>. No website
+      needs your secret key to "log in". For Nostr in a browser, a signer extension (NIP-07)
+      keeps the key out of the page.</li>
+      <li><strong>Back up the secret key offline</strong>, before you rely on it. Neither system has
+      a support desk: lost is lost, leaked is someone else signing as you.</li>
+      <li><strong>Prepare for a leak.</strong> PGP: keep the revocation certificate. Nostr has no
+      revocation: you announce a new key through the places you published the old one
+      (<a href="/learn/compromise/#channel">If something leaked, section 5</a>).</li>
+      <li><strong>One key, one identity.</strong> Separate roles, such as personal and project,
+      get separate keys.</li>
+      <li><strong>Not your wallet.</strong> Nostr uses Bitcoin's curve, but its key is a different
+      key. Never use a wallet seed for Nostr, or the other way round.</li>
+      <li><strong>Public is permanent.</strong> A published note can be copied by any relay;
+      deleting it is a request, not a guarantee.</li>
+    </ul>
+
+    <div class="next">
+      <p class="link"><strong>Builds on:</strong> <a href="/learn/first-nostr-signature/">Your first Nostr signature, no terminal</a>: the same idea in an app, before the mechanics.</p>
+      <p class="link"><strong>Next:</strong> the most useful thing to sign is the address someone is about to pay: <a href="/learn/signed-address/">Handing over a payment address, tamper-evident</a>.</p>
+      <p>This guide is educational. It is not financial, legal or tax advice. No one from this
+      project will ever ask for your seed phrase or secret key.</p>
+    </div>
+  </div>
+
+  <footer class="colophon">
+    Digital Hygiene Library &middot; mirlith.org<br>
+    <a href="mailto:vladyslav@mirlith.org">vladyslav@mirlith.org</a>
+  </footer>
+</main>
+</body>
+</html>
