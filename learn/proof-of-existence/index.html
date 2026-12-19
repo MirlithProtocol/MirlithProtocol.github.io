@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<!--
+  SPDX-FileCopyrightText: 2026 Mirlward contributors
+  SPDX-License-Identifier: Apache-2.0
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prove a file existed and was not changed — Digital Hygiene Library</title>
+<meta name="description" content="Hash your own file locally and anchor the hash in Bitcoin with OpenTimestamps. Free, open, checkable by anyone later. What it proves, what it does not, and how to keep the proof."><meta name="robots" content="index, follow">
+<meta name="color-scheme" content="dark">
+<style>
+  :root{
+    --stone:#15191b;--stone-deep:#0f1314;--card:#121617;
+    --limestone:#e9e6df;--muted:#97a09d;--faint:#5b6562;
+    --patina:#6fb5a4;--patina-dim:#4a8678;--seam:#232a2c;
+    --alert:#d08a6e;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:radial-gradient(120% 90% at 50% -10%,#1b2123 0%,var(--stone) 46%,var(--stone-deep) 100%);background-attachment:fixed;color:var(--limestone);font-family:var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;display:flex;min-height:100%}
+  .frame{margin:auto;width:100%;max-width:760px;padding:72px 32px 56px;text-align:center}
+  .back{font-family:var(--mono);font-size:11px;letter-spacing:.12em;margin:0 0 40px}
+  .back a{color:var(--muted);text-decoration:none}
+  .back a:hover{color:var(--patina)}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:var(--patina);margin:0 0 26px;padding-left:.42em}
+  h1{font-family:var(--serif);font-weight:400;font-size:clamp(36px,8vw,58px);line-height:1.04;letter-spacing:.005em;margin:0;text-shadow:0 1px 0 #000}
+  .rule{width:54px;height:2px;margin:28px auto;background:var(--patina);box-shadow:0 0 18px -2px var(--patina-dim)}
+  .lede{font-family:var(--serif);font-size:clamp(18px,3.4vw,20px);line-height:1.6;max-width:31em;margin:0 auto}
+  .status{font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;color:var(--muted);margin:28px auto 0;max-width:40em;line-height:1.8}
+
+  .body{text-align:left;margin:46px auto 0;max-width:38em}
+  .body h2{font-family:var(--serif);font-weight:400;font-size:26px;line-height:1.25;margin:56px 0 14px;padding-bottom:10px;border-bottom:1px solid var(--seam)}
+  .body h2 .n{font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--patina);display:block;margin-bottom:6px}
+  .body h3{font-family:var(--serif);font-weight:600;font-size:19px;margin:30px 0 8px}
+  .body p,.body li{font-family:var(--serif);font-size:17px;line-height:1.62}
+  .body p{margin:0 0 14px}
+  .body ul,.body ol{margin:0 0 14px;padding-left:1.3em}
+  .body li{margin:0 0 8px}
+  .body a{color:var(--patina);text-decoration:none;border-bottom:1px solid var(--patina-dim)}
+  .body a:hover{color:#8fd0c0;border-color:#8fd0c0}
+  .body strong{font-weight:600}
+  code,.k{font-family:var(--mono);font-size:.82em;background:var(--stone-deep);border:1px solid var(--seam);border-radius:3px;padding:1px 5px;color:var(--limestone);white-space:nowrap}
+  .menu{font-family:var(--mono);font-size:.82em;color:#cfe5df;white-space:nowrap}
+  pre{font-family:var(--mono);font-size:12.5px;line-height:1.6;background:var(--stone-deep);border:1px solid var(--seam);border-radius:4px;padding:14px 16px;overflow-x:auto;margin:0 0 14px;color:var(--limestone)}
+
+  .box{margin:20px 0;padding:14px 18px;background:var(--card);border:1px solid var(--seam);border-left:2px solid var(--patina);border-radius:4px}
+  .box.warn{border-left-color:var(--alert)}
+  .box .lbl{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--patina);margin-bottom:6px}
+  .box.warn .lbl{color:var(--alert)}
+  .box p:last-child,.box ul:last-child,.box ol:last-child{margin-bottom:0}
+
+  .stage{margin:20px 0;padding:6px 20px 8px;background:var(--card);border:1px solid var(--seam);border-radius:4px}
+  .stage .tag{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;padding:3px 8px;border-radius:2px;margin:14px 0 4px;border:1px solid var(--seam);color:var(--muted)}
+  .stage .tag.on{color:var(--stone-deep);background:var(--patina);border-color:var(--patina)}
+  .stage h3{margin-top:8px}
+
+  .diagram pre{font-size:11.5px;color:var(--muted)}
+
+  .toc{margin:8px 0 0;padding:14px 18px;background:var(--card);border:1px solid var(--seam);border-radius:4px}
+  .toc .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .body .toc ol{margin:0;columns:2;column-gap:28px}
+  .body .toc li{font-size:15.5px;margin:0 0 4px}
+  .body .toc a{border-bottom:none}
+  @media (max-width:560px){.body .toc ol{columns:1}}
+
+  table{width:100%;border-collapse:collapse;margin:0 0 14px;font-size:15px}
+  th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--seam);font-family:var(--serif);line-height:1.5}
+  th{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:400}
+  td:first-child{font-family:var(--mono);font-size:13px;white-space:nowrap;color:#cfe5df}
+
+  .next{margin:56px 0 0;padding-top:20px;border-top:1px solid var(--seam)}
+  .colophon{margin-top:56px;padding-top:22px;border-top:1px solid var(--seam);font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--faint);line-height:1.9}
+  .colophon a{color:var(--faint);text-decoration:none}
+  .colophon a:hover{color:var(--muted)}
+  a:focus-visible{outline:2px solid var(--patina);outline-offset:3px;border-radius:2px}
+  @media (max-width:520px){.frame{padding:48px 18px 40px}.stage{padding:4px 14px 6px}code,.k,.menu{white-space:normal;overflow-wrap:anywhere}}
+
+  /* where this fits */
+  .fitslbl{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:34px auto 8px;max-width:608px;text-align:left}
+  .fitslbl a{color:var(--patina);text-decoration:none;border-bottom:1px solid var(--patina-dim)}
+  .fits{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:0 auto;max-width:38em;text-align:left}
+  .fits > div{background:#121617;border:1px solid var(--seam);border-radius:4px;padding:10px 12px}
+  .fits > .here{border-color:var(--patina)}
+  .fits span{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .fits a,.fits b{font-family:var(--serif);font-size:15px;line-height:1.35;font-weight:400;color:var(--limestone)}
+  .fits a{color:var(--patina);text-decoration:none;border-bottom:1px solid var(--patina-dim)}
+  .fits a:hover{color:#8fd0c0}
+  .next p.link{margin-bottom:10px}
+  @media (max-width:560px){.fits{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="frame">
+  <p class="back"><a href="/learn/">&larr; Library</a> &middot; <a href="/learn/glossary/">Glossary</a></p>
+  <p class="eyebrow">Documents and proof</p>
+  <h1>Prove a file existed and was not changed</h1>
+  <div class="rule" aria-hidden="true"></div>
+  <p class="lede">A contract version, a manuscript, a photo of damage, a draft of your
+  wishes: sometimes you need to show later that this exact file already existed on a
+  certain day and has not been touched since. A SHA-256 hash and a free timestamp in
+  Bitcoin do that, without handing the file to anyone.</p>
+  <p class="status">Beginner &middot; ~8 min read &middot; ~10 min to do, then a few hours of waiting<br>
+  Checked against: OpenTimestamps client 0.8.0 (README and source), opentimestamps.org &middot; 19 December 2026</p>
+
+  <p class="fitslbl">Where this fits &middot; <a href="/learn/#map">see the map</a></p>
+  <nav class="fits" aria-label="Where this fits"><div><span>Builds on</span><a href="/learn/verify-software/">Verify software</a></div><div class="here"><span>You are here</span><b>Prove a file existed</b></div><div><span>Leads to</span><b>Where your funds came from (in preparation)</b></div></nav>
+
+  <div class="body">
+
+    <div class="toc">
+      <p class="lbl">Contents</p>
+      <ol>
+        <li><a href="#proves">What it proves, and what it does not</a></li>
+        <li><a href="#direction">The same SHA-256, the other way round</a></li>
+        <li><a href="#freeze">Freeze the file first</a></li>
+        <li><a href="#stamp">Stamp it</a></li>
+        <li><a href="#complete">Complete the proof</a></li>
+        <li><a href="#keep">Keep the pair together</a></li>
+        <li><a href="#check">How anyone checks it later</a></li>
+        <li><a href="#privacy">What leaks, and what does not</a></li>
+        <li><a href="#uses">Good uses, and the limits</a></li>
+        <li><a href="#checklist">Checklist</a></li>
+      </ol>
+    </div>
+
+    <h2 id="proves"><span class="n">1</span>What it proves, and what it does not</h2>
+    <table>
+      <tr><th>Proves</th><th>What it means</th></tr>
+      <tr><td>existed by</td><td>This exact file existed <strong>no later than</strong> the time of a
+      particular Bitcoin block.</td></tr>
+      <tr><td>unchanged</td><td>Not a single byte has changed since. A changed file has a different
+      hash, and the proof no longer fits it.</td></tr>
+      <tr><td>not: who</td><td>Who made the file or who stamped it. For that, sign it as well
+      (<a href="/learn/signing/">Signing with PGP and Nostr</a>).</td></tr>
+      <tr><td>not: when made</td><td>When the file was created. It may be older than the stamp.</td></tr>
+      <tr><td>not: true</td><td>That the content is correct, legal or yours.</td></tr>
+    </table>
+    <p>That is less than a notary, and much more than a date in a file's properties, which
+    anyone can change in a second.</p>
+
+    <h2 id="direction"><span class="n">2</span>The same SHA-256, the other way round</h2>
+    <p>When you <a href="/learn/verify-software/">verify software</a>, someone else publishes
+    the hash and you check your copy against it. Here you are the publisher: you record the hash
+    of <em>your</em> file in a place nobody can quietly rewrite, so that others can check your
+    file against it later. The hash reveals nothing about the content, and it changes completely
+    if a single byte does (<a href="/learn/verify-software/#hash">what a hash is</a>).</p>
+    <p>The place nobody can rewrite is the Bitcoin blockchain. <strong>OpenTimestamps</strong>, an
+    open, free protocol, collects many hashes, combines them into one, and records that one in a
+    Bitcoin transaction. Your proof file shows the path from your hash to that block.</p>
+    <div class="box">
+      <span class="lbl">The rule for any tool that offers this</span>
+      <p>It needs only the hash, never the file itself; the hash is computed on your own device;
+      and you can check its result yourself, for free, with the open client below. A tool or
+      service that wants your file, or a result you cannot check without it, is not doing this.</p>
+    </div>
+
+    <h2 id="freeze"><span class="n">3</span>Freeze the file first</h2>
+    <p>The proof fits one exact sequence of bytes. Opening a document and saving it again, even
+    without visible changes, usually changes the bytes.</p>
+    <ul>
+      <li>Stamp the <strong>final</strong> version, in the format you will keep: for documents,
+      usually a PDF.</li>
+      <li>Keep that file as it is: read-only, in an archive folder, and with a copy. Work on a
+      duplicate if you need to edit.</li>
+      <li>For many files, stamp an archive (<code>.zip</code>) of them, or a list of their hashes,
+      instead of each file separately (see section 8).</li>
+      <li>Write the file's SHA-256 down somewhere separate, for example on paper with the date
+      (commands in <a href="/learn/verify-software/#compute">Verify software, section 2</a>).</li>
+    </ul>
+
+    <h2 id="stamp"><span class="n">4</span>Stamp it</h2>
+    <p>Either way below is free and produces a small proof file, <code>yourfile.ots</code>,
+    next to your file.</p>
+    <div class="stage">
+      <span class="tag on">In a browser</span>
+      <h3>opentimestamps.org</h3>
+      <ol>
+        <li>Open <code>opentimestamps.org</code> and drop your file on the stamping area.</li>
+        <li>The site states that the hash is calculated in your browser; the hash is what it sends
+        on.</li>
+        <li>Save the <code>.ots</code> file it gives you next to the original.</li>
+      </ol>
+    </div>
+    <div class="stage">
+      <span class="tag on">In a terminal</span>
+      <h3>The open command-line client</h3>
+      <pre>pip3 install opentimestamps-client
+ots stamp contract.pdf
+# creates contract.pdf.ots, submitted to several public calendar servers</pre>
+      <p>The client is free software from the OpenTimestamps project. It needs Python 3; on Tails or
+      behind Tor, add <code>--socks5-proxy 127.0.0.1:9050</code> (or <code>:9150</code> with the Tor
+      Browser) before <code>stamp</code>.</p>
+    </div>
+
+    <h2 id="complete"><span class="n">5</span>Complete the proof</h2>
+    <p>Right after stamping, the proof is only a promise from the calendar servers: your hash
+    is waiting to be included in Bitcoin. That takes a few hours, because many timestamps share
+    one transaction.</p>
+    <pre>ots upgrade contract.pdf.ots
+# once the block exists: "Success! Timestamp is complete"</pre>
+    <p>Do this step. An upgraded proof contains the whole path to the Bitcoin block, so it can be
+    checked even if every calendar server disappears. A proof that was never upgraded depends on
+    those servers still being there.</p>
+
+    <h2 id="keep"><span class="n">6</span>Keep the pair together</h2>
+    <ul>
+      <li><strong>The file and its <code>.ots</code> travel together.</strong> Lose either and the
+      proof is gone; the <code>.ots</code> alone proves nothing, and the file alone has no
+      date.</li>
+      <li><strong>Several copies</strong>, in different places, like any important document.</li>
+      <li><strong>Never "tidy up" the original.</strong> Renaming the file is fine; changing its
+      content, metadata or format is not.</li>
+    </ul>
+
+    <h2 id="check"><span class="n">7</span>How anyone checks it later</h2>
+    <p>The person you show it to needs the file and the <code>.ots</code>, nothing from you.</p>
+    <ul>
+      <li><strong>In a browser:</strong> drop the <code>.ots</code> file (with the original) on
+      <code>opentimestamps.org</code>.</li>
+      <li><strong>With their own Bitcoin node</strong> (a pruned one is enough), the strongest
+      check:
+      <pre>ots verify contract.pdf.ots
+# "Success! Bitcoin block … attests existence as of …"</pre></li>
+      <li><strong>Without a node:</strong> the client can still do all the hashing and tell them
+      exactly what to look up:
+      <pre>ots --no-bitcoin verify contract.pdf.ots
+# prints a block number and the merkle root it must have</pre>
+      They then compare that root with the block as shown by two independent block explorers, or
+      any node they trust.</li>
+    </ul>
+
+    <h2 id="privacy"><span class="n">8</span>What leaks, and what does not</h2>
+    <ul>
+      <li><strong>The content does not.</strong> The calendar servers receive only a digest mixed
+      with random data; they learn nothing about your file.</li>
+      <li><strong>The time does.</strong> A timestamp records when you made it.</li>
+      <li><strong>Batches link.</strong> Files stamped in one command share most of their proof, so
+      anyone who sees two of those proofs can tell they came from the same moment and probably the
+      same person. Stamp unrelated files separately.</li>
+      <li><strong>Short, guessable files</strong>, such as "yes", a date or a small number, can be
+      found from their hash by trying candidates, if you ever publish the hash yourself. Stamp the
+      full document, not a one-word statement.</li>
+      <li><strong>Never stamp a secret you would not keep anyway.</strong> The proof is useless
+      without the file, so the file must be stored, and a seed phrase belongs only on paper.</li>
+    </ul>
+
+    <h2 id="uses"><span class="n">9</span>Good uses, and the limits</h2>
+    <p>Good uses: the version of a contract both sides agreed to; a manuscript, design or research
+    result where priority matters; photos of damage or of a handover; your own instructions for
+    heirs, so a later "corrected" version cannot pass as the original; a software release.</p>
+    <p>Limits: whether a court or an authority accepts such a proof, and how much weight it carries,
+    depends on the country and the case. It is evidence that something existed, not a notarised
+    act and not a registration of rights. Where that matters, ask a lawyer where you live.</p>
+
+    <h2 id="checklist"><span class="n">10</span>Checklist</h2>
+    <ul>
+      <li>Final version, in the format you will keep, frozen read-only, with a copy.</li>
+      <li>SHA-256 noted separately, with the date.</li>
+      <li>Stamped; the <code>.ots</code> saved next to the file.</li>
+      <li>A few hours later: <code>ots upgrade</code>, "Timestamp is complete".</li>
+      <li>File and <code>.ots</code> stored together, in more than one place.</li>
+      <li>Checked once yourself, the way someone else would check it.</li>
+    </ul>
+
+    <div class="next">
+      <p class="link"><strong>Builds on:</strong> <a href="/learn/verify-software/">Verify software before you trust it</a>: the same hash, used to check someone else's file instead of proving your own.</p>
+      <p class="link"><strong>Next:</strong> the same method applied to money: keeping a provable record of where your funds came from. That guide is in preparation. Back to the <a href="/learn/#map">map</a>.</p>
+      <p>This guide is educational. It is not legal, financial or tax advice.</p>
+    </div>
+  </div>
+
+  <footer class="colophon">
+    Digital Hygiene Library &middot; mirlith.org<br>
+    <a href="mailto:vladyslav@mirlith.org">vladyslav@mirlith.org</a>
+  </footer>
+</main>
+</body>
+</html>
