@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mirlward — questions and answers</title>
+<meta name="description" content="Mirlward FAQ: is it safe to type a real seed, does it need the internet, why trust the file, what to do if the pin or the addresses do not match."><meta name="robots" content="index, follow">
+<meta name="color-scheme" content="dark">
+<style>
+  :root{
+    /* Weathered stone + bronze patina — "identity that outlives its issuer" */
+    --stone:        #15191b;
+    --stone-deep:   #0f1314;
+    --limestone:    #e9e6df;
+    --muted:        #97a09d;
+    --faint:        #5b6562;
+    --patina:       #6fb5a4;   /* verdigris / aged bronze */
+    --patina-dim:   #4a8678;
+    --seam:         #232a2c;
+    --serif: "Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --sans: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,system-ui,sans-serif;
+    --mono: ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    background:
+      radial-gradient(120% 90% at 50% -10%, #1b2123 0%, var(--stone) 46%, var(--stone-deep) 100%);
+    color:var(--limestone);
+    font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    display:flex;
+    min-height:100%;
+  }
+
+  .frame{
+    margin:auto;
+    width:100%;
+    max-width:640px;
+    padding:72px 32px 56px;
+    text-align:center;
+    position:relative;
+  }
+
+  /* a single fine seam — self-containment, a sealed whole */
+  .frame::before{
+    content:"";
+    position:absolute;
+    top:0;bottom:0;left:50%;
+    width:1px;
+    background:linear-gradient(180deg,transparent,var(--seam) 14%,var(--seam) 86%,transparent);
+    opacity:.5;
+    z-index:-1;
+  }
+
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.42em;
+    text-transform:uppercase;
+    color:var(--patina);
+    margin:0 0 30px;
+    padding-left:.42em; /* optical centering for tracked caps */
+  }
+
+  .wordmark{
+    font-family:var(--serif);
+    font-weight:400;
+    font-size:clamp(52px,15vw,92px);
+    line-height:.96;
+    letter-spacing:.01em;
+    margin:0;
+    /* engraved into stone */
+    color:var(--limestone);
+    text-shadow:0 1px 0 #000, 0 -1px 0 rgba(255,255,255,.04);
+  }
+
+  .rule{
+    width:54px;height:2px;
+    margin:30px auto 30px;
+    background:var(--patina);
+    box-shadow:0 0 18px -2px var(--patina-dim);
+  }
+
+  .lede{
+    font-family:var(--serif);
+    font-weight:400;
+    font-size:clamp(18px,3.4vw,21px);
+    line-height:1.62;
+    color:var(--limestone);
+    max-width:30em;
+    margin:0 auto;
+  }
+
+  .status{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:.04em;
+    color:var(--muted);
+    margin:34px auto 0;
+    max-width:34em;
+  }
+
+  .contact{
+    margin:46px 0 0;
+    font-family:var(--mono);
+    font-size:13px;
+    letter-spacing:.03em;
+  }
+  .contact a{
+    color:var(--patina);
+    text-decoration:none;
+    border-bottom:1px solid var(--patina-dim);
+    padding-bottom:2px;
+    transition:color .18s ease,border-color .18s ease;
+  }
+  .contact a:hover{color:#8fd0c0;border-color:#8fd0c0}
+
+  .colophon{
+    margin-top:64px;
+    padding-top:22px;
+    border-top:1px solid var(--seam);
+    font-family:var(--mono);
+    font-size:10.5px;
+    letter-spacing:.08em;
+    color:var(--faint);
+    line-height:1.9;
+  }
+  .colophon a{color:var(--faint);text-decoration:none;border-bottom:1px solid transparent}
+  .colophon a:hover{color:var(--muted);border-bottom-color:var(--faint)}
+
+  /* focus + motion accessibility */
+  a:focus-visible{
+    outline:2px solid var(--patina);
+    outline-offset:3px;
+    border-radius:2px;
+  }
+
+  .frame > *{opacity:0;animation:settle .9s ease forwards}
+  .eyebrow{animation-delay:.05s}
+  .wordmark{animation-delay:.12s}
+  .rule{animation-delay:.20s}
+  .lede{animation-delay:.26s}
+  .status{animation-delay:.34s}
+  .contact{animation-delay:.40s}
+  .colophon{animation-delay:.48s}
+
+  @keyframes settle{
+    from{opacity:0;transform:translateY(10px)}
+    to{opacity:1;transform:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .frame > *{animation:none;opacity:1;transform:none}
+  }
+
+  /* Mirlward section */
+  .frame{max-width:720px}
+  .frame > *{opacity:1;animation:none}
+  .back{font-family:var(--mono);font-size:11px;letter-spacing:.12em;margin:0 0 40px}
+  .back a{color:var(--muted);text-decoration:none}
+  .back a:hover{color:var(--patina)}
+  .body{text-align:left;margin:46px auto 0;max-width:36em}
+  .body h2{font-family:var(--mono);font-weight:400;font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--patina);margin:44px 0 14px}
+  .body p,.body li{font-family:var(--serif);font-size:17px;line-height:1.62;color:var(--limestone)}
+  .body p{margin:0 0 14px}
+  .body ul,.body ol{margin:0 0 14px;padding-left:1.3em}
+  .body li{margin:0 0 8px}
+  .body a{color:var(--patina);text-decoration:none;border-bottom:1px solid var(--patina-dim)}
+  .body a:hover{color:#8fd0c0;border-color:#8fd0c0}
+  .body strong{font-weight:600}
+  code,pre{font-family:var(--mono);font-size:12.5px;color:var(--limestone)}
+  pre{background:var(--stone-deep);border:1px solid var(--seam);border-radius:4px;padding:14px 16px;overflow-x:auto;line-height:1.7;margin:0 0 14px}
+  .pin{display:block;word-break:break-all;background:var(--stone-deep);border:1px solid var(--seam);border-radius:4px;padding:12px 14px;margin:0 0 14px;color:var(--patina)}
+  .warn{border-left:2px solid var(--patina);padding:4px 0 4px 16px;margin:0 0 14px}
+</style>
+<style>
+  .qnav{font-family:var(--mono);font-size:12px;letter-spacing:.04em;line-height:2;margin:0 0 8px}
+  .qnav a{color:var(--patina)}
+  .lede a{color:var(--patina);text-decoration-color:var(--patina-dim)}
+  details.q{border:1px solid var(--seam);border-radius:6px;margin:10px 0;background:rgba(255,255,255,.012)}
+  details.q summary{cursor:pointer;padding:14px 18px;font-family:var(--serif);font-size:1.06em;color:var(--limestone);list-style:none;position:relative;padding-right:40px}
+  details.q summary::-webkit-details-marker{display:none}
+  details.q summary::after{content:"+";position:absolute;right:18px;top:12px;font-family:var(--mono);color:var(--patina)}
+  details.q[open] summary::after{content:"\2212"}
+  details.q summary:focus-visible{outline:2px solid var(--patina);outline-offset:2px}
+  details.q .a{padding:0 18px 14px}
+  details.q .a p{margin:0 0 10px}
+  details.q:target{border-color:var(--patina-dim)}
+</style>
+</head>
+<body>
+  <main class="frame">
+    <p class="back"><a href="../">&larr; Mirlward</a> &middot; <a href="/learn/">Library</a></p>
+
+    <p class="eyebrow">Mirlward &middot; FAQ</p>
+
+    <h1 class="wordmark" style="font-size:clamp(40px,10vw,64px)">Questions</h1>
+
+    <div class="rule" aria-hidden="true"></div>
+
+    <p class="lede">The questions people ask before trusting a tool with their seed phrase,
+    answered plainly. For step-by-step use, see the <a href="../guide/">hands-on guide</a> and the
+    <a href="../manual/">user manual</a>.</p>
+
+    <p class="status">18 questions &middot; applies to v0.1.0-beta &middot; checked against the repository&rsquo;s README, threat model and security policy, 19 December 2026</p>
+
+    <div class="body">
+      <nav class="qnav" aria-label="Sections"><a href="#start">Before you start</a> &middot; <a href="#using">Using it</a> &middot; <a href="#project">The project</a></nav>
+      <h2 id="start">Before you start</h2>
+      <details class="q" id="what"><summary>What is Mirlward, in one sentence?</summary><div class="a"><p>A single HTML file that works fully offline: it creates and checks BIP39 seed phrases, shows the fingerprint and first addresses a phrase leads to, and lets you prove the file itself is the genuine release.</p></div></details>
+      <details class="q" id="need"><summary>I already have a wallet. Why would I need it?</summary><div class="a"><p>To find out, before it matters, whether your paper backup really restores <em>your</em> wallet. A mistyped word, a forgotten passphrase or the wrong address type can quietly lead to a different, empty wallet. Mirlward shows you the addresses your words produce, so you can compare them with the ones your wallet shows. It can also create a new phrase on a machine that never goes online.</p></div></details>
+      <details class="q" id="internet"><summary>Does it need the internet? Can it see my coins?</summary><div class="a"><p>No to both. Mirlward makes no network requests at all: no accounts, no analytics, no fonts or code loaded from elsewhere. An automated browser test checks this on the built file. It never looks up balances and cannot send, receive or spend.</p></div></details>
+      <details class="q" id="real-seed"><summary>Is it safe to type my real seed phrase into it?</summary><div class="a"><p>Only on a computer you trust, and for real money, on one that is offline: ideally a clean live system started from USB, such as Tails. Mirlward sends nothing anywhere, but no program can protect a phrase on a computer that already has malware or a keylogger. To explore the tool, use the public test phrase from the <a href="../guide/">hands-on guide</a> instead of your own.</p></div></details>
+      <details class="q" id="trust"><summary>Why should I trust this file?</summary><div class="a"><p>You should not have to. You can check it instead: the release has a published SHA-256 <em>pin</em>, the build can be reproduced from readable sources, and its results are compared byte for byte with the official BIP32 and BIP39 test vectors. If your copy's hash matches the pin, it is exactly the published file.</p></div></details>
+      <details class="q" id="where"><summary>Where do I get the genuine file?</summary><div class="a"><p>From the <a href="https://github.com/mirlward/mirlward/releases/tag/v0.1.0-beta" rel="noopener">v0.1.0-beta release on GitHub</a>, together with its <code>.sha256</code> file. The same pin is printed on the <a href="../">Mirlward page</a> of this site. Two independent places agreeing is the point: a forger would have to change both.</p></div></details>
+      <details class="q" id="pin"><summary>How do I check the pin, and what if it does not match?</summary><div class="a"><pre>shasum -a 256 mirlward_beta.html                  # macOS
+sha256sum mirlward_beta.html                      # Linux
+certutil -hashfile mirlward_beta.html SHA256      # Windows</pre><p>The result must be exactly <code class="pin">55cb0b107bf19165a881b041316c8a124245efb2619778474db91d070065ddc2</code> for v0.1.0-beta. The in-page <em>Verify this tool</em> panel does the same check offline. If it differs by even one character, delete the file and do not type anything into it. Download it again from the release page; if the official files themselves seem inconsistent, report it privately (see below). The library explains hashes and pins step by step: <a href="/learn/verify-software/">Verify software before you trust it</a>.</p></div></details>
+      <h2 id="using">Using it</h2>
+      <details class="q" id="practice"><summary>Can I try it without any risk?</summary><div class="a"><p>Yes. The <a href="../guide/">hands-on guide</a> walks through every panel with the public BIP39 test phrase (<code>abandon</code> eleven times, then <code>about</code>), which protects nothing and is published in the standard itself, including deliberate mistakes so you see what the warnings look like.</p></div></details>
+      <details class="q" id="which-addresses"><summary>Which addresses should I compare?</summary><div class="a"><p>The type your wallet uses. Mirlward shows native SegWit addresses starting with <code>bc1q</code> (path <code>m/84'/0'/0'</code>), the default in most current wallets, and legacy addresses starting with <code>1</code> (<code>m/44'/0'/0'</code>). Compare the first few in order. They match: the backup restores this wallet. They do not: stop and find out why before relying on the paper.</p></div></details>
+      <details class="q" id="mismatch"><summary>The addresses do not match my wallet. What now?</summary><div class="a"><p>Most often, in this order: a passphrase your wallet used and you did not enter (or entered differently, since it is case-sensitive); the wrong address type; a wallet that uses a different derivation path; a wrong word or word order. Go through them one at a time. The <a href="../manual/">user manual</a> has a troubleshooting section.</p></div></details>
+      <details class="q" id="formats"><summary>Does it work with my hardware wallet, Electrum or another language?</summary><div class="a"><ul><li><strong>Hardware wallets</strong> that use standard English BIP39 phrases: yes, for native SegWit and legacy accounts.</li><li><strong>Other address types</strong> such as Taproot (<code>bc1p</code>) or nested SegWit (<code>3…</code>): the phrase is checked, but those addresses are not shown, so there is nothing to compare.</li><li><strong>Electrum's own seed format</strong> is not BIP39. Such a phrase will usually fail the checksum, and even if it passes, the addresses will not be your Electrum wallet's.</li><li><strong>Other languages</strong>, SLIP39 / Shamir shares and other coins: not supported in this version.</li></ul></div></details>
+      <details class="q" id="passphrase"><summary>What about the passphrase ("25th word")?</summary><div class="a"><p>Enter it exactly as your wallet uses it; every character and the case matter. Each passphrase leads to a completely different wallet, and a wrong one gives no error, only different addresses. That is exactly what the comparison is for. Mirlward masks it while you type, with a show/hide switch.</p></div></details>
+      <details class="q" id="stores"><summary>Does it save anything?</summary><div class="a"><p>No. Everything stays in the page's memory only: no cookies, no local storage, nothing written to disk. Closing or reloading the page wipes it. Write the phrase on paper, in order; never a photo or a cloud note.</p></div></details>
+      <details class="q" id="spend"><summary>Can it send, sign or move coins?</summary><div class="a"><p>No, by design. Its job ends at checking the backup and the receiving addresses. Watching a wallet and spending from it safely are covered in the library: <a href="/learn/watch-only/">a watch-only wallet</a> and <a href="/learn/psbt/">air-gapped spending</a>.</p></div></details>
+      <h2 id="project">The project</h2>
+      <details class="q" id="free"><summary>Is it free? Who makes it?</summary><div class="a"><p>Free and open source under Apache-2.0: no accounts, no payments, nothing to unlock. Anyone may read, copy, audit and build it. It is an independent project; the source, the threat model and the security policy are public in the <a href="https://github.com/mirlward/mirlward" rel="noopener">repository</a>.</p></div></details>
+      <details class="q" id="beta"><summary>Is it finished?</summary><div class="a"><p>It is a beta, v0.1.0-beta. The standards it implements are fixed and tested, but until version 1.0 only the latest published build is supported. Always use the newest release with its own pin; each release has a different one.</p></div></details>
+      <details class="q" id="limits"><summary>What does it not protect against?</summary><div class="a"><p>A computer that is already compromised, a browser or system that lies about what it shows, someone forcing you to hand over a phrase, and the physical safety of your paper. A passphrase can give some deniability, but no anti-coercion guarantee. The full list is in the <a href="https://github.com/mirlward/mirlward/blob/main/THREAT_MODEL.md" rel="noopener">threat model</a>; what to do if a phrase may have leaked is in <a href="/learn/compromise/">If something leaked</a>.</p></div></details>
+      <details class="q" id="report"><summary>I found a bug or a security problem. Where do I report it?</summary><div class="a"><p>Security issues privately, never in a public issue: e-mail <a href="mailto:mirlwardofficial@proton.me">mirlwardofficial@proton.me</a> with a subject starting <code>[Mirlward-SECURITY]</code>, as the <a href="https://github.com/mirlward/mirlward/blob/main/SECURITY.md" rel="noopener">security policy</a> describes. Include the file's pin, the steps and the impact. Ordinary bugs and ideas can go to the same address.</p></div></details>
+      <p style="margin-top:28px">Not answered here? Write to the address below. More on keeping keys and identity
+      safe is in the <a href="/learn/">Digital Hygiene Library</a>.</p>
+    </div>
+
+    <p class="contact">
+      <a href="mailto:mirlwardofficial@proton.me">mirlwardofficial@proton.me</a>
+    </p>
+
+    <footer class="colophon">
+      Independent research<br>
+      ORCID <a href="https://orcid.org/0009-0007-0632-1365" rel="noopener">0009-0007-0632-1365</a>
+    </footer>
+  </main>
+</body>
+</html>
