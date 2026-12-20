@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<!--
+  SPDX-FileCopyrightText: 2026 Mirlward contributors
+  SPDX-License-Identifier: Apache-2.0
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A hash checklist for important documents — Digital Hygiene Library</title>
+<meta name="description" content="A short routine for contracts, deeds, scans and instructions for your heirs: freeze, list the hashes, timestamp, keep three copies, check once a year."><meta name="robots" content="index, follow">
+<meta name="color-scheme" content="dark">
+<style>
+  :root{
+    --stone:#15191b;--stone-deep:#0f1314;--card:#121617;
+    --limestone:#e9e6df;--muted:#97a09d;--faint:#5b6562;
+    --patina:#6fb5a4;--patina-dim:#4a8678;--seam:#232a2c;
+    --alert:#d08a6e;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:radial-gradient(120% 90% at 50% -10%,#1b2123 0%,var(--stone) 46%,var(--stone-deep) 100%);background-attachment:fixed;color:var(--limestone);font-family:var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;display:flex;min-height:100%}
+  .frame{margin:auto;width:100%;max-width:760px;padding:72px 32px 56px;text-align:center}
+  .back{font-family:var(--mono);font-size:11px;letter-spacing:.12em;margin:0 0 40px}
+  .back a{color:var(--muted);text-decoration:none}
+  .back a:hover{color:var(--patina)}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:var(--patina);margin:0 0 26px;padding-left:.42em}
+  h1{font-family:var(--serif);font-weight:400;font-size:clamp(36px,8vw,58px);line-height:1.04;letter-spacing:.005em;margin:0;text-shadow:0 1px 0 #000}
+  .rule{width:54px;height:2px;margin:28px auto;background:var(--patina);box-shadow:0 0 18px -2px var(--patina-dim)}
+  .lede{font-family:var(--serif);font-size:clamp(18px,3.4vw,20px);line-height:1.6;max-width:31em;margin:0 auto}
+  .status{font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;color:var(--muted);margin:28px auto 0;max-width:40em;line-height:1.8}
+
+  .body{text-align:left;margin:46px auto 0;max-width:38em}
+  .body h2{font-family:var(--serif);font-weight:400;font-size:26px;line-height:1.25;margin:56px 0 14px;padding-bottom:10px;border-bottom:1px solid var(--seam)}
+  .body h2 .n{font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--patina);display:block;margin-bottom:6px}
+  .body h3{font-family:var(--serif);font-weight:600;font-size:19px;margin:30px 0 8px}
+  .body p,.body li{font-family:var(--serif);font-size:17px;line-height:1.62}
+  .body p{margin:0 0 14px}
+  .body ul,.body ol{margin:0 0 14px;padding-left:1.3em}
+  .body li{margin:0 0 8px}
+  .body a{color:var(--patina);text-decoration:none;border-bottom:1px solid var(--patina-dim)}
+  .body a:hover{color:#8fd0c0;border-color:#8fd0c0}
+  .body strong{font-weight:600}
+  code,.k{font-family:var(--mono);font-size:.82em;background:var(--stone-deep);border:1px solid var(--seam);border-radius:3px;padding:1px 5px;color:var(--limestone);white-space:nowrap}
+  .menu{font-family:var(--mono);font-size:.82em;color:#cfe5df;white-space:nowrap}
+  pre{font-family:var(--mono);font-size:12.5px;line-height:1.6;background:var(--stone-deep);border:1px solid var(--seam);border-radius:4px;padding:14px 16px;overflow-x:auto;margin:0 0 14px;color:var(--limestone)}
+
+  .box{margin:20px 0;padding:14px 18px;background:var(--card);border:1px solid var(--seam);border-left:2px solid var(--patina);border-radius:4px}
+  .box.warn{border-left-color:var(--alert)}
+  .box .lbl{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--patina);margin-bottom:6px}
+  .box.warn .lbl{color:var(--alert)}
+  .box p:last-child,.box ul:last-child,.box ol:last-child{margin-bottom:0}
+
+  .stage{margin:20px 0;padding:6px 20px 8px;background:var(--card);border:1px solid var(--seam);border-radius:4px}
+  .stage .tag{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;padding:3px 8px;border-radius:2px;margin:14px 0 4px;border:1px solid var(--seam);color:var(--muted)}
+  .stage .tag.on{color:var(--stone-deep);background:var(--patina);border-color:var(--patina)}
+  .stage h3{margin-top:8px}
+
+  .diagram pre{font-size:11.5px;color:var(--muted)}
+
+  .toc{margin:8px 0 0;padding:14px 18px;background:var(--card);border:1px solid var(--seam);border-radius:4px}
+  .toc .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .body .toc ol{margin:0;columns:2;column-gap:28px}
+  .body .toc li{font-size:15.5px;margin:0 0 4px}
+  .body .toc a{border-bottom:none}
+  @media (max-width:560px){.body .toc ol{columns:1}}
+
+  table{width:100%;border-collapse:collapse;margin:0 0 14px;font-size:15px}
+  th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--seam);font-family:var(--serif);line-height:1.5}
+  th{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:400}
+  td:first-child{font-family:var(--mono);font-size:13px;white-space:nowrap;color:#cfe5df}
+
+  .next{margin:56px 0 0;padding-top:20px;border-top:1px solid var(--seam)}
+  .colophon{margin-top:56px;padding-top:22px;border-top:1px solid var(--seam);font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--faint);line-height:1.9}
+  .colophon a{color:var(--faint);text-decoration:none}
+  .colophon a:hover{color:var(--muted)}
+  a:focus-visible{outline:2px solid var(--patina);outline-offset:3px;border-radius:2px}
+  @media (max-width:520px){.frame{padding:48px 18px 40px}.stage{padding:4px 14px 6px}code,.k,.menu{white-space:normal;overflow-wrap:anywhere}}
+
+  /* where this fits */
+  .fitslbl{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:34px auto 8px;max-width:608px;text-align:left}
+  .fitslbl a{color:var(--patina);text-decoration:none;border-bottom:1px solid var(--patina-dim)}
+  .fits{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:0 auto;max-width:38em;text-align:left}
+  .fits > div{background:#121617;border:1px solid var(--seam);border-radius:4px;padding:10px 12px}
+  .fits > .here{border-color:var(--patina)}
+  .fits span{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .fits a,.fits b{font-family:var(--serif);font-size:15px;line-height:1.35;font-weight:400;color:var(--limestone)}
+  .fits a{color:var(--patina);text-decoration:none;border-bottom:1px solid var(--patina-dim)}
+  .fits a:hover{color:#8fd0c0}
+  .next p.link{margin-bottom:10px}
+  @media (max-width:560px){.fits{grid-template-columns:1fr}}
+  .body a.term{color:inherit;text-decoration:underline dotted;text-decoration-color:var(--patina-dim);text-underline-offset:3px}
+  .body a.term:hover{color:var(--patina)}
+  .body a.term{color:inherit;text-decoration:underline dotted;text-decoration-color:var(--patina-dim);text-underline-offset:3px}
+  .body a.term:hover{color:var(--patina)}
+</style>
+</head>
+<body>
+<main class="frame">
+  <p class="back"><a href="/learn/">&larr; Library</a> &middot; <a href="/learn/glossary/">Glossary</a></p>
+  <p class="eyebrow">Documents and proof &middot; practice</p>
+  <h1>A hash checklist for important documents</h1>
+  <div class="rule" aria-hidden="true"></div>
+  <p class="lede">The two guides before this one explain why a hash and a timestamp prove that
+  a file existed and has not changed. This page is the routine: what to do with the papers that
+  matter, once, and then once a year. About an hour the first time, minutes afterwards.</p>
+  <p class="status">Beginner &middot; ~6 min read &middot; ~1 hour the first time<br>
+  Builds on: <a href="/learn/proof-of-existence/">Prove a file existed</a> and <a href="/learn/provenance/">Where your funds came from</a> &middot; 20 December 2026</p>
+
+  <p class="fitslbl">Where this fits &middot; <a href="/learn/#map">see the map</a></p>
+  <nav class="fits" aria-label="Where this fits"><div><span>Builds on</span><a href="/learn/proof-of-existence/">Prove a file existed</a></div><div class="here"><span>You are here</span><b>Hash checklist</b></div><div><span>Leads to</span><a href="/learn/compromise/#prepare">Prepare now: the lifeboat</a></div></nav>
+
+  <div class="body">
+
+    <div class="toc">
+      <p class="lbl">Contents</p>
+      <ol>
+        <li><a href="#which">Which documents</a></li>
+        <li><a href="#folders">One folder per matter</a></li>
+        <li><a href="#routine">The routine, five steps</a></li>
+        <li><a href="#windows">On Windows</a></li>
+        <li><a href="#heirs">Instructions for your heirs</a></li>
+        <li><a href="#yearly">Once a year</a></li>
+        <li><a href="#never">Never in these folders</a></li>
+      </ol>
+    </div>
+
+    <h2 id="which"><span class="n">1</span>Which documents</h2>
+    <p>Anything where, one day, someone may claim "that is not the version we agreed", or where
+    losing the original would be expensive:</p>
+    <ul>
+      <li><strong>Agreements:</strong> contracts, leases, loan agreements, the version both sides
+      signed.</li>
+      <li><strong>Property:</strong> deeds, registrations, purchase documents, photos of valuables and
+      their serial numbers.</li>
+      <li><strong>Money received:</strong> one folder per payment, as in
+      <a href="/learn/provenance/">Where your funds came from</a>.</li>
+      <li><strong>Evidence:</strong> photos of damage, of a handover, of a meter reading; insurance
+      claims.</li>
+      <li><strong>Your own work:</strong> manuscripts, designs, research, where priority may
+      matter.</li>
+      <li><strong>Instructions for your heirs</strong>: section 5.</li>
+    </ul>
+
+    <h2 id="folders"><span class="n">2</span>One folder per matter</h2>
+    <p>Name each folder by date and subject, for example <code>2026-12-20_flat-lease</code>. One
+    matter per folder keeps proofs separate: a timestamp made for several unrelated folders at
+    once links them together (<a href="/learn/proof-of-existence/#privacy">what leaks</a>).</p>
+
+    <h2 id="routine"><span class="n">3</span>The routine, five steps</h2>
+    <div class="stage">
+      <span class="tag on">Mac or Linux &middot; terminal</span>
+      <h3>For each folder</h3>
+      <ol>
+        <li><strong>Freeze.</strong> Final versions only, as PDF or original files. From now on,
+        nobody edits them; changes go into a new folder.</li>
+        <li><strong>List the hashes.</strong>
+        <pre>cd 2026-12-20_flat-lease
+shasum -a 256 * &gt; MANIFEST.txt     # macOS
+sha256sum * &gt; MANIFEST.txt         # Linux</pre></li>
+        <li><strong>Timestamp the list</strong> with the free <a class="term" href="/learn/glossary/#opentimestamps">OpenTimestamps</a> client, or by dropping
+        <code>MANIFEST.txt</code> on <code>opentimestamps.org</code>:
+        <pre>ots stamp MANIFEST.txt
+# a few hours later:
+ots upgrade MANIFEST.txt.ots</pre></li>
+        <li><strong>Write down the manifest's own hash</strong> on paper, with the date and the
+        folder name. That one line lets you, or anyone, check the whole folder without a
+        computer you trust today.
+        <pre>shasum -a 256 MANIFEST.txt</pre></li>
+        <li><strong>Keep three copies</strong>, on at least two kinds of storage (for example a
+        computer and a USB stick), one of them in another place. The folder, the manifest and its
+        <code>.ots</code> always travel together.</li>
+      </ol>
+    </div>
+    <div class="box">
+      <span class="lbl">Why the manifest, not every file</span>
+      <p>One timestamp covers the whole folder. Later you can still show a single document: it
+      is checked against its line in the manifest, and the manifest against its timestamp. Nobody
+      has to see the rest.</p>
+    </div>
+
+    <h2 id="windows"><span class="n">4</span>On Windows</h2>
+    <p>PowerShell, which comes with Windows, writes the same kind of list. Run it inside the
+    folder; it reads all files first and writes the list afterwards, with the line endings Mac
+    and Linux expect:</p>
+    <pre>$h = Get-ChildItem -File -Exclude 'MANIFEST*' | Get-FileHash -Algorithm SHA256
+$lines = $h | ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" }
+[IO.File]::WriteAllText("$PWD\MANIFEST.txt", ($lines -join "`n") + "`n")</pre>
+    <p>And to check a folder later on Windows:</p>
+    <pre>Get-Content MANIFEST.txt | ForEach-Object {
+  $hash, $name = $_ -split '  ', 2
+  if ((Get-FileHash $name -Algorithm SHA256).Hash.ToLower() -eq $hash) { "$name OK" } else { "$name FAILED" }
+}</pre>
+    <p>Keep file names to plain letters, digits, dashes and dots; that avoids surprises between
+    systems. For a single file, <code>certutil -hashfile &lt;file&gt; SHA256</code> also gives the
+    hash. Timestamp through <code>opentimestamps.org</code> in the browser.</p>
+
+    <h2 id="heirs"><span class="n">5</span>Instructions for your heirs</h2>
+    <p>The document people most often want to dispute, or quietly replace, is the one that says
+    what should happen when you cannot say it yourself. A dated, hashed and timestamped version
+    makes a later "corrected" copy easy to spot.</p>
+    <ul>
+      <li><strong>Write what they need to find things</strong>, not the secrets themselves:
+      which wallets exist, where each paper backup is kept, who your accountant is, where the
+      document folders are, and which guides to read.</li>
+      <li><strong>Treat it like the other folders</strong>: freeze, manifest, timestamp, three
+      copies. When you change it, make a new dated folder and keep the old one.</li>
+      <li><strong>Give a trusted person the manifest's hash</strong> on paper. With it, they can
+      later confirm that the version they are reading is the one you left.</li>
+      <li><strong>Legal force is a separate matter.</strong> A timestamp shows when a file existed;
+      whether a document counts as a will depends on the law where you live. Ask a lawyer.</li>
+    </ul>
+
+    <h2 id="yearly"><span class="n">6</span>Once a year</h2>
+    <p>Pick a fixed date. For each folder, on each copy:</p>
+    <pre>shasum -a 256 -c MANIFEST.txt      # macOS
+sha256sum -c MANIFEST.txt          # Linux
+# every line must say OK; on Windows, use the check in section 4</pre>
+    <ul>
+      <li><strong>All OK:</strong> the copy is intact. Nothing else to do.</li>
+      <li><strong>A line says FAILED:</strong> that file has changed or is damaged on this copy.
+      Replace it from another copy that passes, then check again.</li>
+      <li><strong>A file is missing:</strong> restore it from another copy. If no copy passes, the
+      proof for that document is gone; the rest of the folder is still fine.</li>
+      <li><strong>Old storage:</strong> USB sticks and old disks fail with age. When a copy lives on
+      one older than a few years, copy it to new storage and check the new copy.</li>
+    </ul>
+
+    <h2 id="never"><span class="n">7</span>Never in these folders</h2>
+    <p>Seed phrases, passphrases, private keys and passwords. These folders are meant to be copied
+    and shown; secrets are meant to stay in one controlled place. The instructions for your heirs
+    say <em>where</em> a backup is, never what it says
+    (<a href="/learn/self-custody/#create">Self-custody, creating the backup</a>).</p>
+
+    <div class="next">
+      <p class="link"><strong>Builds on:</strong> <a href="/learn/proof-of-existence/">Prove a file existed and was not changed</a> and <a href="/learn/provenance/">Documenting where your funds came from</a>: the why, and the same routine applied to money.</p>
+      <p class="link"><strong>Next:</strong> the other thing worth preparing before you need it: <a href="/learn/compromise/#prepare">the lifeboat wallet and the one-page plan</a>. Back to the <a href="/learn/#map">map</a>.</p>
+      <p>This guide is educational. It is not legal, financial or tax advice.</p>
+    </div>
+  </div>
+
+  <footer class="colophon">
+    Digital Hygiene Library &middot; mirlith.org<br>
+    <a href="mailto:vladyslav@mirlith.org">vladyslav@mirlith.org</a>
+  </footer>
+</main>
+</body>
+</html>

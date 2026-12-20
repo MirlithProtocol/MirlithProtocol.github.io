@@ -178,8 +178,8 @@
         <pre>cd 2026-12-19_invoice-14
 shasum -a 256 * &gt; MANIFEST.txt        # macOS
 sha256sum * &gt; MANIFEST.txt            # Linux</pre>
-        On Windows, <code>certutil -hashfile &lt;file&gt; SHA256</code> gives each hash; paste them into
-        <code>MANIFEST.txt</code> with the file names.</li>
+        On Windows, a three-line PowerShell command makes the same list: see
+        <a href="/learn/hash-checklist/#windows">the hash checklist, section 4</a>.</li>
         <li><strong>Timestamp the list</strong>, not each document:
         <pre>ots stamp MANIFEST.txt
 # a few hours later:
@@ -255,7 +255,7 @@ ots upgrade MANIFEST.txt.ots</pre></li>
 
     <div class="next">
       <p class="link"><strong>Builds on:</strong> <a href="/learn/proof-of-existence/">Prove a file existed and was not changed</a>. The manifest is that method, applied to a whole folder at once.</p>
-      <p class="link"><strong>Next:</strong> keeping the trail clean happens when you spend: <a href="/learn/psbt/#coins">choosing coins</a> in the air-gapped PSBT guide. Back to the <a href="/learn/#map">map</a>.</p>
+      <p class="link"><strong>Next:</strong> keeping the trail clean happens when you spend: <a href="/learn/psbt/#coins">choosing coins</a> in the air-gapped PSBT guide. For all your other important papers, the same routine as a checklist: <a href="/learn/hash-checklist/">A hash checklist for important documents</a>. Back to the <a href="/learn/#map">map</a>.</p>
       <p>This guide is educational. It is not legal, financial or tax advice.</p>
     </div>
   </div>
