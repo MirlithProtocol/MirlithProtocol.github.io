@@ -92,6 +92,8 @@
   .fits a:hover{color:#8fd0c0}
   .next p.link{margin-bottom:10px}
   @media (max-width:560px){.fits{grid-template-columns:1fr}}
+  .body a.term{color:inherit;text-decoration:underline dotted;text-decoration-color:var(--patina-dim);text-underline-offset:3px}
+  .body a.term:hover{color:var(--patina)}
 </style>
 </head>
 <body>
@@ -155,7 +157,7 @@
       on-chain. Whoever you give it to sees them.</td></tr>
       <tr><td>your IP</td><td>Where you are. Combined with the addresses you look up, it ties
       the coins to you.</td></tr>
-      <tr><td>wallet file</td><td>The zpub, your labels and your history, on this disk.</td></tr>
+      <tr><td>wallet file</td><td>The <a class="term" href="/learn/glossary/#xpub">zpub</a>, your labels and your history, on this disk.</td></tr>
       <tr><td>labels</td><td>Who paid you and why, in your own words.</td></tr>
     </table>
     <div class="box warn">
@@ -177,7 +179,7 @@
     <p>Some tools and hardware wallets export the key of a <code>bc1q</code> wallet with an
     <code>xpub</code> prefix. Paste that into Electrum and it watches the right key but the
     <em>wrong address type</em>: none of your payments show, and the balance stays at zero.</p>
-    <p>The safest source is Electrum itself, restored from your seed offline:
+    <p>The safest source is Electrum itself, restored from your <a class="term" href="/learn/glossary/#seed">seed</a> offline:
     <span class="menu">Wallet</span> &rarr; <span class="menu">Information</span> &rarr;
     <strong>Master Public Key</strong>. That is the same step that proves your backup
     (<a href="/learn/self-custody/#backup">Self-custody, section 5</a>), so you collect the zpub

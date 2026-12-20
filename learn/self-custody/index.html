@@ -92,6 +92,8 @@
   .fits a:hover{color:#8fd0c0}
   .next p.link{margin-bottom:10px}
   @media (max-width:560px){.fits{grid-template-columns:1fr}}
+  .body a.term{color:inherit;text-decoration:underline dotted;text-decoration-color:var(--patina-dim);text-underline-offset:3px}
+  .body a.term:hover{color:var(--patina)}
 </style>
 </head>
 <body>
@@ -104,7 +106,7 @@
   hand out an address, and spend without the secret ever touching the internet.
   One walkthrough, start to finish.</p>
   <p class="status">Beginner &middot; ~17 min read &middot; free, open software only<br>
-  Checked against: Electrum 4.8.4 (menu labels from its source code), Tails 7 with its bundled Electrum &middot; 15 December 2026</p>
+  Checked against: Electrum 4.9.0 (menu labels re-checked in its source code), Tails 7.19 with its bundled Electrum &middot; 20 December 2026</p>
 
     <p class="fitslbl">Where this fits &middot; <a href="/learn/#map">see the map</a></p>
   <nav class="fits" aria-label="Where this fits"><div><span>Builds on</span><a href="/learn/verify-software/">Verify software before you trust it</a></div><div class="here"><span>You are here</span><b>Self-custody: the whole cycle</b></div><div><span>Leads to</span><a href="/mirlward/guide/">Mirlward practice run</a></div></nav>
@@ -159,8 +161,8 @@
 
     <h2 id="model"><span class="n">1</span>The mental model</h2>
     <ul>
-      <li><strong>The secret</strong> is your seed: the 12 or 24 words, plus an optional
-      passphrase. It can sign, which means it can move money. It lives offline only: on
+      <li><strong>The secret</strong> is your <a class="term" href="/learn/glossary/#seed">seed</a>: the 12 or 24 words, plus an optional
+      <a class="term" href="/learn/glossary/#passphrase">passphrase</a>. It can sign, which means it can move money. It lives offline only: on
       paper, and on an offline machine when it has to be typed.</li>
       <li><strong>The public half</strong> is your account public key (an <code>xpub</code>
       or <code>zpub</code>) and the addresses derived from it. It can watch balances and
@@ -184,7 +186,7 @@
     use and their entire history</strong>. Hand it to someone and you have shown them your
     whole wallet, permanently.</p>
     <div class="box warn">
-      <span class="lbl">Never paste a zpub into a website</span>
+      <span class="lbl">Never paste a <a class="term" href="/learn/glossary/#xpub">zpub</a> into a website</span>
       <p>A website that "checks a balance" from your zpub receives two things: the zpub
       itself (a permanent map of your wallet) and your IP address (a link from that wallet to
       you). Tor hides only the IP. It does not take back the zpub you handed over. Put the
@@ -192,7 +194,7 @@
     </div>
 
     <h3>Address and IP: the quiet link</h3>
-    <p>When a wallet or block explorer looks up your address, the server on the other end
+    <p>When a wallet or <a class="term" href="/learn/glossary/#block-explorer">block explorer</a> looks up your address, the server on the other end
     learns which addresses you asked about and the IP you asked from. That ties your coins
     to your location, even for a watch-only setup. The fix is to ask through Tor or your own
     node (section 7), not to stop watching.</p>
@@ -205,13 +207,13 @@
 
     <h2 id="tools"><span class="n">3</span>The toolkit</h2>
     <ul>
-      <li><strong>Tails</strong>, a live operating system that starts from a USB stick and
+      <li><strong><a class="term" href="/learn/glossary/#tails">Tails</a></strong>, a live operating system that starts from a USB stick and
       forgets everything at shutdown. This is the only place the secret is allowed to exist.
       Tails already includes <strong>Electrum</strong>.</li>
       <li><strong>Electrum</strong> on your everyday computer, for the watch-only role. It
-      supports watch-only wallets and PSBT, the file format that carries a transaction
+      supports watch-only wallets and <a class="term" href="/learn/glossary/#psbt">PSBT</a>, the file format that carries a transaction
       between the two machines.</li>
-      <li><strong>A Nostr app</strong> (any desktop or mobile client) to make a signing
+      <li><strong>A <a class="term" href="/learn/glossary/#nostr">Nostr</a> app</strong> (any desktop or mobile client) to make a signing
       identity, used in section 9.</li>
       <li><strong>Two USB sticks</strong>: one for Tails, one used only to carry transaction
       files across the gap.</li>
@@ -258,7 +260,7 @@
       </ol>
     </div>
     <div class="box">
-      <span class="lbl">Electrum seeds are not BIP39</span>
+      <span class="lbl">Electrum seeds are not <a class="term" href="/learn/glossary/#bip39">BIP39</a></span>
       <p>Electrum uses its own seed format. An Electrum seed restores in Electrum, but most
       other wallets and hardware devices expect BIP39 phrases. If you want a phrase that is
       portable across wallets, make a BIP39 phrase with a BIP39 tool, for example the offline
@@ -324,7 +326,7 @@
         <li>Turn on Tor (section 7) before relying on it.</li>
       </ol>
     </div>
-    <p>The deeper version, with what the server still learns, the gap limit, labels and the
+    <p>The deeper version, with what the server still learns, the <a class="term" href="/learn/glossary/#gap-limit">gap limit</a>, labels and the
     order that keeps your IP out of it from the first second, is
     <a href="/learn/watch-only/">A watch-only wallet and information hygiene</a>.</p>
 
@@ -341,7 +343,7 @@
     <h3>Stronger: your own node</h3>
     <p>Tor hides your IP, but the server still sees which addresses you ask about. To remove
     that middleman, run your own node: <strong>Bitcoin Core</strong> plus an
-    <strong>Electrum server</strong> (<code>electrs</code> or <code>Fulcrum</code>) that your
+    <strong><a class="term" href="/learn/glossary/#electrum-server">Electrum server</a></strong> (<code>electrs</code> or <code>Fulcrum</code>) that your
     wallet connects to. Ready-made node systems install all of it on a small computer with
     a web dashboard: for example <strong>StartOS</strong> and <strong>RaspiBlitz</strong>,
     which are open source; <strong>umbrelOS</strong> is free to use but its licence is not
@@ -358,7 +360,7 @@
     <p>Nostr is the easiest way in. A Nostr identity <em>is</em> a key pair: a public key you
     share (<code>npub…</code>) and a private key you keep (<code>nsec…</code>). There is no
     account, e-mail or password. Publishing a note and signing it are the same action: every
-    note is signed with your key using Schnorr signatures on the same curve as Bitcoin keys.</p>
+    note is signed with your key using <a class="term" href="/learn/glossary/#schnorr">Schnorr</a> signatures on the same curve as Bitcoin keys.</p>
     <div class="stage">
       <span class="tag on">One-time setup</span>
       <h3>Create a signing identity, no terminal needed</h3>
@@ -442,7 +444,7 @@ date: &lt;today&gt;</pre></li>
       <span class="tag on">Online &middot; watch-only</span>
       <h3>Build the unsigned transaction</h3>
       <ol>
-        <li>Open the watch-only wallet, Tor on.</li>
+        <li>Open the <a class="term" href="/learn/glossary/#watch-only">watch-only wallet</a>, Tor on.</li>
         <li>Optional but recommended: choose which coins to spend (section 12).</li>
         <li><span class="menu">Send</span> tab: paste the recipient address and read it back against
         an independent copy. Enter the amount.</li>
@@ -511,7 +513,7 @@ date: &lt;today&gt;</pre></li>
     it in <span class="menu">History</span> &rarr; <span class="menu">Increase fee</span>, and
     sign the new file offline the same way.</p>
     <p><strong>Coins.</strong> Your balance is a set of separate pieces of received coins
-    (UTXOs). Show them with <span class="menu">View</span> &rarr; <span class="menu">Coins</span>.
+    (<a class="term" href="/learn/glossary/#utxo">UTXOs</a>). Show them with <span class="menu">View</span> &rarr; <span class="menu">Coins</span>.
     Right-click to spend exactly the ones you choose, or to freeze some. Keeping coins from
     different sources apart preserves a clear record of where they came from and avoids linking
     your addresses on-chain.</p>

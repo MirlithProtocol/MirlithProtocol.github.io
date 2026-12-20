@@ -92,6 +92,8 @@
   .fits a:hover{color:#8fd0c0}
   .next p.link{margin-bottom:10px}
   @media (max-width:560px){.fits{grid-template-columns:1fr}}
+  .body a.term{color:inherit;text-decoration:underline dotted;text-decoration-color:var(--patina-dim);text-underline-offset:3px}
+  .body a.term:hover{color:var(--patina)}
 </style>
 </head>
 <body>
@@ -164,7 +166,7 @@
     <h2 id="provable"><span class="n">3</span>Make the folder provable</h2>
     <p>A folder can be assembled at any time, including the day before someone asks. Two small
     steps show that it existed at the time of the payment and has not been edited since. They use
-    the same SHA-256 as <a href="/learn/proof-of-existence/">Prove a file existed</a>, applied to the
+    the same <a class="term" href="/learn/glossary/#hash">SHA-256</a> as <a href="/learn/proof-of-existence/">Prove a file existed</a>, applied to the
     whole folder at once.</p>
     <div class="stage">
       <span class="tag on">Your computer</span>
@@ -182,7 +184,7 @@ sha256sum * &gt; MANIFEST.txt            # Linux</pre>
         <pre>ots stamp MANIFEST.txt
 # a few hours later:
 ots upgrade MANIFEST.txt.ots</pre></li>
-        <li><strong>Optional: sign the list</strong> with your PGP key
+        <li><strong>Optional: sign the list</strong> with your <a class="term" href="/learn/glossary/#pgp">PGP</a> key
         (<code>gpg --armor --detach-sign MANIFEST.txt</code>), so it also shows who kept it
         (<a href="/learn/signing/#pgp-sign">Signing with PGP</a>).</li>
       </ol>
@@ -224,7 +226,7 @@ ots upgrade MANIFEST.txt.ots</pre></li>
       <li><strong>Show what is asked, not everything.</strong> Usually: the reason document, the
       txid and the address that matches your deposit. The manifest lets you prove each document
       belongs to a record made at the time, without opening the whole folder.</li>
-      <li><strong>Never send a seed, a passphrase or an <code>xpub</code></strong> as "proof" of
+      <li><strong>Never send a <a class="term" href="/learn/glossary/#seed">seed</a>, a <a class="term" href="/learn/glossary/#passphrase">passphrase</a> or an <code>xpub</code></strong> as "proof" of
       ownership. If ownership of an address must be shown, a message signed with that address's
       key is the standard way, and only to a party you trust.</li>
     </ul>

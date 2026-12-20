@@ -8,7 +8,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Glossary — Digital Hygiene Library</title>
-<meta name="description" content="Seed, passphrase, xpub, watch-only, PSBT, multisig, npub and the rest: the library's terms in plain words, each with a link to the guide that explains it."><meta name="robots" content="index, follow">
+<meta name="description" content="Seed, passphrase, xpub, watch-only, PSBT, multisig, npub and the rest: the library's terms in plain words, each with a link to the guide that explains it."><meta name="robots" content="index, nofollow">
 <meta name="color-scheme" content="dark">
 <style>
   :root{
@@ -111,10 +111,10 @@
   <div class="rule" aria-hidden="true"></div>
   <p class="lede">The words this library uses, in plain language, grouped by topic. Each entry
   links to the guide where the term does its work.</p>
-  <p class="status">All levels &middot; 60 terms &middot; 19 December 2026</p>
+  <p class="status">All levels &middot; 66 terms &middot; 20 December 2026</p>
 
   <div class="body">
-    <nav class="glnav" aria-label="Topics"><a href="#keys">Keys and wallets</a> &middot; <a href="#watching">Watching and receiving</a> &middot; <a href="#spending">Spending</a> &middot; <a href="#arrangements">Arrangements and emergencies</a> &middot; <a href="#software">Checking software</a> &middot; <a href="#identity">Signatures and identity</a></nav>
+    <nav class="glnav" aria-label="Topics"><a href="#keys">Keys and wallets</a> &middot; <a href="#watching">Watching and receiving</a> &middot; <a href="#spending">Spending</a> &middot; <a href="#arrangements">Arrangements and emergencies</a> &middot; <a href="#software">Hashes and proof</a> &middot; <a href="#identity">Signatures and identity</a></nav>
 
     <h2 id="keys">Keys and wallets</h2>
     <dl class="gl">
@@ -208,7 +208,7 @@
       <dt id="lifeboat">Lifeboat wallet</dt>
       <dd>A spare wallet created and tested in advance, empty until the day a sweep is needed. <span class="see">&rarr; <a href="/learn/compromise/#prepare">If something leaked, prepare now</a></span></dd>
     </dl>
-    <h2 id="software">Checking software</h2>
+    <h2 id="software">Hashes and proof</h2>
     <dl class="gl">
       <dt id="hash">Hash (SHA-256)</dt>
       <dd>A fixed-length fingerprint of a file. Change one byte and it changes completely. Matching hashes mean identical files. <span class="see">&rarr; <a href="/learn/verify-software/#hash">Verify software, hashes</a></span></dd>
@@ -216,6 +216,18 @@
       <dd>A published hash, written down in a place you can return to, so you can check a download against it. <span class="see">&rarr; <a href="/learn/verify-software/#where">Verify software, where the hash comes from</a></span></dd>
       <dt id="software-signature">Release signature</dt>
       <dd>A developer's signature on a release or its list of hashes. It proves the file came from the holder of that key, not just that two copies match. <span class="see">&rarr; <a href="/learn/verify-software/#sign">Verify software, signatures</a></span></dd>
+      <dt id="opentimestamps">OpenTimestamps</dt>
+      <dd>An open, free protocol that records hashes in Bitcoin. Many hashes are combined into one, and that one goes into a Bitcoin transaction; the proof file shows the path from your hash to the block. <span class="see">&rarr; <a href="/learn/proof-of-existence/#direction">Prove a file existed, the same SHA-256</a></span></dd>
+      <dt id="calendar">Calendar server</dt>
+      <dd>A public OpenTimestamps server that collects hashes and gets them into Bitcoin. It receives only a blinded digest, never the file. Once a proof is upgraded, it is no longer needed. <span class="see">&rarr; <a href="/learn/proof-of-existence/#complete">Prove a file existed, complete the proof</a></span></dd>
+      <dt id="ots">Timestamp proof (.ots)</dt>
+      <dd>The small file that proves when a hash existed. Useless without the original file; the two are kept together. <span class="see">&rarr; <a href="/learn/proof-of-existence/#keep">Prove a file existed, keep the pair</a></span></dd>
+      <dt id="manifest">Manifest</dt>
+      <dd>A text file listing the SHA-256 hash of every document in a folder. Timestamping the manifest dates the whole folder at once, and any single document can later be shown against it. <span class="see">&rarr; <a href="/learn/provenance/#provable">Where your funds came from, make it provable</a></span></dd>
+      <dt id="source-of-funds">Source of funds</dt>
+      <dd>The documented answer to where money came from: the reason, the payer, the payment and its value on the day. Exchanges and banks ask for it on larger sums. <span class="see">&rarr; <a href="/learn/provenance/">Documenting where your funds came from</a></span></dd>
+      <dt id="kyc">KYC</dt>
+      <dd>Know Your Customer: the identity checks regulated exchanges and banks are required to make. Routine, not an accusation. <span class="see">&rarr; <a href="/learn/provenance/#show">Where your funds came from, when someone asks</a></span></dd>
       <dt id="mirlward">Mirlward</dt>
       <dd>The library's offline tool for BIP39 phrases: it checks a phrase and derives fingerprints and addresses without a network. <span class="see">&rarr; <a href="/mirlward/">Mirlward</a></span></dd>
     </dl>

@@ -92,6 +92,8 @@
   .fits a:hover{color:#8fd0c0}
   .next p.link{margin-bottom:10px}
   @media (max-width:560px){.fits{grid-template-columns:1fr}}
+  .body a.term{color:inherit;text-decoration:underline dotted;text-decoration-color:var(--patina-dim);text-underline-offset:3px}
+  .body a.term:hover{color:var(--patina)}
 </style>
 </head>
 <body>
@@ -129,7 +131,7 @@
     <h2 id="two"><span class="n">1</span>Two different dangers</h2>
     <p>Any arrangement of wallets has to survive two opposite failures:</p>
     <ul>
-      <li><strong>Theft</strong>: someone else learns a key (a seed, a passphrase).</li>
+      <li><strong>Theft</strong>: someone else learns a key (a <a class="term" href="/learn/glossary/#seed">seed</a>, a <a class="term" href="/learn/glossary/#passphrase">passphrase</a>).</li>
       <li><strong>Loss</strong>: you can no longer open your own wallet (a backup burns, a
       passphrase is forgotten, a description is missing).</li>
     </ul>
@@ -230,10 +232,10 @@
       <tr><td>its own seed</td><td>One key's words, and passphrase if used. A different seed in each
       place.</td></tr>
       <tr><td>the description</td><td>The same in all three: "2 of 3", the address type, and all
-      three master public keys, each with its fingerprint and derivation path. Many wallets
+      three master public keys, each with its fingerprint and <a class="term" href="/learn/glossary/#derivation-path">derivation path</a>. Many wallets
       export this as one text called a <em>descriptor</em>.</td></tr>
     </table>
-    <p>The description cannot spend, but it reveals the whole wallet, like a zpub
+    <p>The description cannot spend, but it reveals the whole wallet, like a <a class="term" href="/learn/glossary/#xpub">zpub</a>
     (<a href="/learn/watch-only/#reveals">A watch-only wallet, section 2</a>). Keep it private.
     Losing it is still worse than leaking it.</p>
 

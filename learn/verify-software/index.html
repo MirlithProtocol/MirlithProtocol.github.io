@@ -92,6 +92,8 @@
   .fits a:hover{color:#8fd0c0}
   .next p.link{margin-bottom:10px}
   @media (max-width:560px){.fits{grid-template-columns:1fr}}
+  .body a.term{color:inherit;text-decoration:underline dotted;text-decoration-color:var(--patina-dim);text-underline-offset:3px}
+  .body a.term:hover{color:var(--patina)}
 </style>
 </head>
 <body>
@@ -272,7 +274,7 @@ gpg --fingerprint</pre>
       <code>SHA256SUMS.asc</code>. You check your file against the list
       (<code>sha256sum --ignore-missing --check SHA256SUMS</code>) and then check the list's
       signatures.</li>
-      <li><strong>Tails</strong> verifies the image for you in the browser on its download
+      <li><strong><a class="term" href="/learn/glossary/#tails">Tails</a></strong> verifies the image for you in the browser on its download
       page; a BitTorrent download is checked automatically; an OpenPGP signature is also
       provided.</li>
       <li><strong>Mirlward</strong> publishes a SHA-256 pin in several places, ships a

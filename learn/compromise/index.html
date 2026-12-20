@@ -92,6 +92,8 @@
   .fits a:hover{color:#8fd0c0}
   .next p.link{margin-bottom:10px}
   @media (max-width:560px){.fits{grid-template-columns:1fr}}
+  .body a.term{color:inherit;text-decoration:underline dotted;text-decoration-color:var(--patina-dim);text-underline-offset:3px}
+  .body a.term:hover{color:var(--patina)}
 </style>
 </head>
 <body>
@@ -113,7 +115,7 @@
 
     <div class="box warn">
       <span class="lbl">In a hurry? Find your case</span>
-      <p>Someone may know your <strong>seed words</strong> &rarr; <a href="#red">section 3,
+      <p>Someone may know your <strong><a class="term" href="/learn/glossary/#seed">seed</a> words</strong> &rarr; <a href="#red">section 3,
       now</a>. Your <strong>computer</strong> may be infected &rarr; <a href="#machine">section
       4</a>. An <strong>address</strong> may have been swapped &rarr; <a href="#channel">section
       5</a>. Only your <strong>public key or addresses</strong> got out &rarr;
@@ -137,7 +139,7 @@
     </div>
 
     <h2 id="question"><span class="n">1</span>The one question</h2>
-    <p>Bitcoin has no bank to call and no undo. Whoever knows the seed, and the passphrase if
+    <p>Bitcoin has no bank to call and no undo. Whoever knows the seed, and the <a class="term" href="/learn/glossary/#passphrase">passphrase</a> if
     there is one, can move the coins, and the network will not ask who they are. So the only
     thing that decides how urgent this is: <strong>could anyone else now know the
     seed?</strong></p>
@@ -164,12 +166,12 @@
       words. Move, but calmly, within days.</td></tr>
       <tr><td>malware online</td><td><strong>Computer at risk</strong>, if the seed was never on
       that machine. Section 4.</td></tr>
-      <tr><td>offline stick doubtful</td><td>The Tails stick was lent, used online or never
+      <tr><td>offline stick doubtful</td><td>The <a class="term" href="/learn/glossary/#tails">Tails</a> stick was lent, used online or never
       verified, and you typed the seed into it: <strong>seed at risk</strong>.</td></tr>
       <tr><td>address doubtful</td><td><strong>Channel at risk.</strong> A payer got an address
       you did not send, or you are unsure of one you paid. Section 5.</td></tr>
       <tr><td>zpub or labels out</td><td><strong>Privacy only.</strong> Coins safe. Section 6.</td></tr>
-      <tr><td>transport stick lost</td><td><strong>Privacy only.</strong> A PSBT holds no key.</td></tr>
+      <tr><td>transport stick lost</td><td><strong>Privacy only.</strong> A <a class="term" href="/learn/glossary/#psbt">PSBT</a> holds no key.</td></tr>
       <tr><td>nsec leaked</td><td><strong>Identity at risk</strong>, not coins: someone can sign
       as you. Section 5.</td></tr>
     </table>
@@ -229,10 +231,10 @@
     </ul>
 
     <h2 id="machine"><span class="n">4</span>The computer is at risk</h2>
-    <p>Malware on the <em>online</em> computer, where only the watch-only wallet lives, cannot
+    <p>Malware on the <em>online</em> computer, where only the <a class="term" href="/learn/glossary/#watch-only">watch-only wallet</a> lives, cannot
     spend: there is no key on it. What it can do:</p>
     <ul>
-      <li>read your zpub, labels and history (your privacy, section 6);</li>
+      <li>read your <a class="term" href="/learn/glossary/#xpub">zpub</a>, labels and history (your privacy, section 6);</li>
       <li>show you a fake address when you go to receive, or swap the one you paste when you pay;</li>
       <li>record what you type, which is why the seed must never be typed there.</li>
     </ul>
@@ -261,7 +263,7 @@
     <p><strong>Money already went to a wrong address:</strong> on-chain it is final. Save the
     transaction ID, the message that carried the address and the times, then see
     <a href="#after">section 9</a>.</p>
-    <p><strong>Your Nostr key (nsec) leaked:</strong> someone can now sign notes as you. Create a
+    <p><strong>Your <a class="term" href="/learn/glossary/#nostr">Nostr</a> key (<a class="term" href="/learn/glossary/#npub">nsec</a>) leaked:</strong> someone can now sign notes as you. Create a
     new key, publish it through the same places you published the old one, tell your payers,
     and treat any note from the old key after the leak as forged
     (<a href="/learn/signed-address/#pitfalls">Handing over a payment address, pitfalls</a>).</p>

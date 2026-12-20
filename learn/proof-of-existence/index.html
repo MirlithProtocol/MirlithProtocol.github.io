@@ -92,6 +92,8 @@
   .fits a:hover{color:#8fd0c0}
   .next p.link{margin-bottom:10px}
   @media (max-width:560px){.fits{grid-template-columns:1fr}}
+  .body a.term{color:inherit;text-decoration:underline dotted;text-decoration-color:var(--patina-dim);text-underline-offset:3px}
+  .body a.term:hover{color:var(--patina)}
 </style>
 </head>
 <body>
@@ -169,7 +171,7 @@
       duplicate if you need to edit.</li>
       <li>For many files, stamp an archive (<code>.zip</code>) of them, or a list of their hashes,
       instead of each file separately (see section 8).</li>
-      <li>Write the file's SHA-256 down somewhere separate, for example on paper with the date
+      <li>Write the file's <a class="term" href="/learn/glossary/#hash">SHA-256</a> down somewhere separate, for example on paper with the date
       (commands in <a href="/learn/verify-software/#compute">Verify software, section 2</a>).</li>
     </ul>
 
@@ -192,7 +194,7 @@
       <pre>pip3 install opentimestamps-client
 ots stamp contract.pdf
 # creates contract.pdf.ots, submitted to several public calendar servers</pre>
-      <p>The client is free software from the OpenTimestamps project. It needs Python 3; on Tails or
+      <p>The client is free software from the OpenTimestamps project. It needs Python 3; on <a class="term" href="/learn/glossary/#tails">Tails</a> or
       behind Tor, add <code>--socks5-proxy 127.0.0.1:9050</code> (or <code>:9150</code> with the Tor
       Browser) before <code>stamp</code>.</p>
     </div>
@@ -246,7 +248,7 @@ ots stamp contract.pdf
       found from their hash by trying candidates, if you ever publish the hash yourself. Stamp the
       full document, not a one-word statement.</li>
       <li><strong>Never stamp a secret you would not keep anyway.</strong> The proof is useless
-      without the file, so the file must be stored, and a seed phrase belongs only on paper.</li>
+      without the file, so the file must be stored, and a <a class="term" href="/learn/glossary/#seed">seed phrase</a> belongs only on paper.</li>
     </ul>
 
     <h2 id="uses"><span class="n">9</span>Good uses, and the limits</h2>

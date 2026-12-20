@@ -92,6 +92,8 @@
   .fits a:hover{color:#8fd0c0}
   .next p.link{margin-bottom:10px}
   @media (max-width:560px){.fits{grid-template-columns:1fr}}
+  .body a.term{color:inherit;text-decoration:underline dotted;text-decoration-color:var(--patina-dim);text-underline-offset:3px}
+  .body a.term:hover{color:var(--patina)}
 </style>
 </head>
 <body>
@@ -157,7 +159,7 @@
       machine compute the fee itself instead of trusting a number from the online one.</li>
       <li><strong>The outputs</strong>: who gets how much, and the change.</li>
       <li><strong>Key information</strong>: which of your keys each input and the change belong
-      to. The signer checks this against its own seed.</li>
+      to. The signer checks this against its own <a class="term" href="/learn/glossary/#seed">seed</a>.</li>
     </ul>
     <p>None of it is secret: no private key, no seed. A lost or copied PSBT cannot move your
     coins, and a signed PSBT cannot be changed without breaking the signature. Treat it like a
@@ -165,11 +167,11 @@
 
     <h2 id="ready"><span class="n">3</span>Before the first spend</h2>
     <ol>
-      <li><strong>The online half:</strong> a watch-only wallet from your zpub, first address
+      <li><strong>The online half:</strong> a <a class="term" href="/learn/glossary/#watch-only">watch-only wallet</a> from your <a class="term" href="/learn/glossary/#xpub">zpub</a>, first address
       checked, Tor on (<a href="/learn/watch-only/">A watch-only wallet and information
       hygiene</a>).</li>
-      <li><strong>The offline half:</strong> a Tails stick you have verified, started with no
-      network, and the paper backup, with the passphrase if you use one
+      <li><strong>The offline half:</strong> a <a class="term" href="/learn/glossary/#tails">Tails</a> stick you have verified, started with no
+      network, and the paper backup, with the <a class="term" href="/learn/glossary/#passphrase">passphrase</a> if you use one
       (<a href="/learn/self-custody/">Self-custody, sections 3–5</a>).</li>
       <li><strong>A transport stick</strong> used for nothing but PSBT files. It carries no
       secret, but it crosses the gap every time, so nothing else should ride on it.</li>

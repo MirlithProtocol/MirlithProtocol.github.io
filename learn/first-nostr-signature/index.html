@@ -92,6 +92,8 @@
   .fits a:hover{color:#8fd0c0}
   .next p.link{margin-bottom:10px}
   @media (max-width:560px){.fits{grid-template-columns:1fr}}
+  .body a.term{color:inherit;text-decoration:underline dotted;text-decoration-color:var(--patina-dim);text-underline-offset:3px}
+  .body a.term:hover{color:var(--patina)}
 </style>
 <style>
   .csteps{list-style:none;margin:22px 0 8px;padding:0;counter-reset:done}
@@ -186,8 +188,8 @@
     <div class="box warn">
       <span class="lbl">The nsec rules, once more</span>
       <p>Only the <code>npub</code> ever goes out. Never paste the <code>nsec</code> into a website
-      to "log in": use an app, or a signer extension (NIP-07) that keeps the key out of the page.
-      And keep this key apart from any wallet seed: Nostr uses Bitcoin's curve, but its key is a
+      to "log in": use an app, or a signer extension (<a class="term" href="/learn/glossary/#nip07">NIP-07</a>) that keeps the key out of the page.
+      And keep this key apart from any wallet <a class="term" href="/learn/glossary/#seed">seed</a>: Nostr uses Bitcoin's curve, but its key is a
       different key.</p>
     </div>
     <p>Two more things worth knowing: relays may keep a note even after you "delete" it, and one

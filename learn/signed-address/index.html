@@ -92,6 +92,8 @@
   .fits a:hover{color:#8fd0c0}
   .next p.link{margin-bottom:10px}
   @media (max-width:560px){.fits{grid-template-columns:1fr}}
+  .body a.term{color:inherit;text-decoration:underline dotted;text-decoration-color:var(--patina-dim);text-underline-offset:3px}
+  .body a.term:hover{color:var(--patina)}
 </style>
 </head>
 <body>
@@ -147,9 +149,9 @@
       <li><strong>Unchanged:</strong> not one character was altered afterwards. Change a
       single letter of the address and the check fails.</li>
     </ul>
-    <p>Nostr makes this easy without a terminal. Every Nostr note is signed: the app takes a
-    SHA-256 hash of the note's contents (your key, the time, the text) and signs that hash with
-    your private key, using Schnorr signatures on the same curve as Bitcoin. Anyone with your
+    <p><a class="term" href="/learn/glossary/#nostr">Nostr</a> makes this easy without a terminal. Every Nostr note is signed: the app takes a
+    <a class="term" href="/learn/glossary/#hash">SHA-256</a> hash of the note's contents (your key, the time, the text) and signs that hash with
+    your private key, using <a class="term" href="/learn/glossary/#schnorr">Schnorr</a> signatures on the same curve as Bitcoin. Anyone with your
     public key can redo the hash and check the signature, without a server and without you.</p>
     <div class="diagram"><pre>  address + context + date ──► Nostr note ──► signed with your nsec
                                                     │
@@ -198,7 +200,7 @@
       <li><strong>Public note: fine</strong> when the payment is public anyway, for example a
       grant from a foundation that publishes its grantees, or a donation address you advertise.</li>
       <li><strong>Sign privately</strong> when the payment should stay between you and the payer.
-      A PGP signature does the same job without publishing anything: you sign the message text
+      A <a class="term" href="/learn/glossary/#pgp">PGP</a> signature does the same job without publishing anything: you sign the message text
       and send it only to the payer. <a href="/learn/signing/">Signing messages with PGP and Nostr</a> covers
       how.</li>
     </ul>
@@ -223,7 +225,7 @@
     </div>
     <div class="box warn">
       <span class="lbl">Two key pairs, two jobs</span>
-      <p>The Nostr key signs <em>messages</em>; your wallet seed controls <em>coins</em>. Both
+      <p>The Nostr key signs <em>messages</em>; your wallet <a class="term" href="/learn/glossary/#seed">seed</a> controls <em>coins</em>. Both
       use the same curve, but they are separate keys. Never mix them, and never bring a wallet
       seed near a Nostr app.</p>
     </div>

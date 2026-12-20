@@ -92,6 +92,8 @@
   .fits a:hover{color:#8fd0c0}
   .next p.link{margin-bottom:10px}
   @media (max-width:560px){.fits{grid-template-columns:1fr}}
+  .body a.term{color:inherit;text-decoration:underline dotted;text-decoration-color:var(--patina-dim);text-underline-offset:3px}
+  .body a.term:hover{color:var(--patina)}
 </style>
 </head>
 <body>
@@ -154,7 +156,7 @@
       not: a note is published to relays for anyone to read.</td></tr>
       <tr><td>algorithm</td><td>Ed25519 or RSA &middot; secp256k1 with Schnorr signatures, the same
       curve as Bitcoin.</td></tr>
-      <tr><td>effort</td><td>A terminal or Kleopatra &middot; any Nostr app; a terminal only to see
+      <tr><td>effort</td><td>A terminal or Kleopatra &middot; any <a class="term" href="/learn/glossary/#nostr">Nostr</a> app; a terminal only to see
       the mechanics.</td></tr>
     </table>
     <p>Rule of thumb: <strong>PGP</strong> for a private message, a file or a software release;
@@ -173,7 +175,7 @@ gpg --quick-generate-key "Alice Example &lt;alice@example.org&gt;" ed25519 sign 
       <li><code>ed25519</code>: a modern, compact algorithm; <code>sign</code>: this key only
       signs; <code>2y</code>: it expires in two years. You can extend it later; a key that never
       expires lives on forever if you lose it.</li>
-      <li>GnuPG asks for a <strong>passphrase</strong>. It encrypts the secret key on your disk.
+      <li>GnuPG asks for a <strong><a class="term" href="/learn/glossary/#passphrase">passphrase</a></strong>. It encrypts the secret key on your disk.
       Make it long and memorable: without it, the key cannot sign.</li>
       <li>GnuPG also writes a <strong>revocation certificate</strong> into
       <code>~/.gnupg/openpgp-revocs.d/</code>. Publishing it later tells the world the key must
@@ -243,7 +245,7 @@ gpg --verify report.pdf.asc report.pdf    # detached: signature, then file</pre>
   "content":    "The text you signed.",
   "sig":        "&lt;Schnorr signature over the id&gt;"
 }</pre>
-    <p>The <code>id</code> is the SHA-256 of <code>[0, pubkey, created_at, kind, tags,
+    <p>The <code>id</code> is the <a class="term" href="/learn/glossary/#hash">SHA-256</a> of <code>[0, pubkey, created_at, kind, tags,
     content]</code> written out in an exact, fixed form, and <code>sig</code> signs that id. Anyone
     can recompute the hash from the visible fields and check the signature. The relay only carries
     the bytes; it cannot change them without breaking the signature.</p>
@@ -283,7 +285,7 @@ nak event --sec &lt;nsec-or-hex&gt; -c 'Practice note, please ignore.' relay.dam
     </ul>
     <p>The question from section 6 applies here too: a valid signature from an <code>npub</code>
     you cannot tie to the person proves little. A <code>npub</code> published long ago on their
-    website, or a NIP-05 name on their own domain, is what gives it weight.</p>
+    website, or a <a class="term" href="/learn/glossary/#nip05">NIP-05</a> name on their own domain, is what gives it weight.</p>
 
     <h2 id="hygiene"><span class="n">10</span>Key hygiene for both</h2>
     <ul>
@@ -299,7 +301,7 @@ nak event --sec &lt;nsec-or-hex&gt; -c 'Practice note, please ignore.' relay.dam
       <li><strong>One key, one identity.</strong> Separate roles, such as personal and project,
       get separate keys.</li>
       <li><strong>Not your wallet.</strong> Nostr uses Bitcoin's curve, but its key is a different
-      key. Never use a wallet seed for Nostr, or the other way round.</li>
+      key. Never use a wallet <a class="term" href="/learn/glossary/#seed">seed</a> for Nostr, or the other way round.</li>
       <li><strong>Public is permanent.</strong> A published note can be copied by any relay;
       deleting it is a request, not a guarantee.</li>
     </ul>
