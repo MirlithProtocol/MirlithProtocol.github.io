@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<!--
+  SPDX-FileCopyrightText: 2026 Mirlward contributors
+  SPDX-License-Identifier: Apache-2.0
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantum computers and your keys: what to do now — Digital Hygiene Library</title>
+<meta name="description" content="What a future quantum computer would break and what it would not: signatures, not hashes. Where Bitcoin stands, why your seed phrase is not the target, and the few habits that help today."><meta name="robots" content="index, follow">
+<meta name="color-scheme" content="dark">
+<style>
+  :root{
+    --stone:#15191b;--stone-deep:#0f1314;--card:#121617;
+    --limestone:#e9e6df;--muted:#97a09d;--faint:#5b6562;
+    --patina:#6fb5a4;--patina-dim:#4a8678;--seam:#232a2c;
+    --alert:#d08a6e;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:radial-gradient(120% 90% at 50% -10%,#1b2123 0%,var(--stone) 46%,var(--stone-deep) 100%);background-attachment:fixed;color:var(--limestone);font-family:var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;display:flex;min-height:100%}
+  .frame{margin:auto;width:100%;max-width:760px;padding:72px 32px 56px;text-align:center}
+  .back{font-family:var(--mono);font-size:11px;letter-spacing:.12em;margin:0 0 40px}
+  .back a{color:var(--muted);text-decoration:none}
+  .back a:hover{color:var(--patina)}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:var(--patina);margin:0 0 26px;padding-left:.42em}
+  h1{font-family:var(--serif);font-weight:400;font-size:clamp(36px,8vw,58px);line-height:1.04;letter-spacing:.005em;margin:0;text-shadow:0 1px 0 #000}
+  .rule{width:54px;height:2px;margin:28px auto;background:var(--patina);box-shadow:0 0 18px -2px var(--patina-dim)}
+  .lede{font-family:var(--serif);font-size:clamp(18px,3.4vw,20px);line-height:1.6;max-width:31em;margin:0 auto}
+  .status{font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;color:var(--muted);margin:28px auto 0;max-width:40em;line-height:1.8}
+
+  .body{text-align:left;margin:46px auto 0;max-width:38em}
+  .body h2{font-family:var(--serif);font-weight:400;font-size:26px;line-height:1.25;margin:56px 0 14px;padding-bottom:10px;border-bottom:1px solid var(--seam)}
+  .body h2 .n{font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--patina);display:block;margin-bottom:6px}
+  .body h3{font-family:var(--serif);font-weight:600;font-size:19px;margin:30px 0 8px}
+  .body p,.body li{font-family:var(--serif);font-size:17px;line-height:1.62}
+  .body p{margin:0 0 14px}
+  .body ul,.body ol{margin:0 0 14px;padding-left:1.3em}
+  .body li{margin:0 0 8px}
+  .body a{color:var(--patina);text-decoration:none;border-bottom:1px solid var(--patina-dim)}
+  .body a:hover{color:#8fd0c0;border-color:#8fd0c0}
+  .body strong{font-weight:600}
+  code,.k{font-family:var(--mono);font-size:.82em;background:var(--stone-deep);border:1px solid var(--seam);border-radius:3px;padding:1px 5px;color:var(--limestone);white-space:nowrap}
+  .menu{font-family:var(--mono);font-size:.82em;color:#cfe5df;white-space:nowrap}
+  pre{font-family:var(--mono);font-size:12.5px;line-height:1.6;background:var(--stone-deep);border:1px solid var(--seam);border-radius:4px;padding:14px 16px;overflow-x:auto;margin:0 0 14px;color:var(--limestone)}
+
+  .box{margin:20px 0;padding:14px 18px;background:var(--card);border:1px solid var(--seam);border-left:2px solid var(--patina);border-radius:4px}
+  .box.warn{border-left-color:var(--alert)}
+  .box .lbl{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--patina);margin-bottom:6px}
+  .box.warn .lbl{color:var(--alert)}
+  .box p:last-child,.box ul:last-child,.box ol:last-child{margin-bottom:0}
+
+  .stage{margin:20px 0;padding:6px 20px 8px;background:var(--card);border:1px solid var(--seam);border-radius:4px}
+  .stage .tag{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;padding:3px 8px;border-radius:2px;margin:14px 0 4px;border:1px solid var(--seam);color:var(--muted)}
+  .stage .tag.on{color:var(--stone-deep);background:var(--patina);border-color:var(--patina)}
+  .stage h3{margin-top:8px}
+
+  .diagram pre{font-size:11.5px;color:var(--muted)}
+
+  .toc{margin:8px 0 0;padding:14px 18px;background:var(--card);border:1px solid var(--seam);border-radius:4px}
+  .toc .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .body .toc ol{margin:0;columns:2;column-gap:28px}
+  .body .toc li{font-size:15.5px;margin:0 0 4px}
+  .body .toc a{border-bottom:none}
+  @media (max-width:560px){.body .toc ol{columns:1}}
+
+  table{width:100%;border-collapse:collapse;margin:0 0 14px;font-size:15px}
+  th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--seam);font-family:var(--serif);line-height:1.5}
+  th{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:400}
+  td:first-child{font-family:var(--mono);font-size:13px;white-space:nowrap;color:#cfe5df}
+
+  .next{margin:56px 0 0;padding-top:20px;border-top:1px solid var(--seam)}
+  .colophon{margin-top:56px;padding-top:22px;border-top:1px solid var(--seam);font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--faint);line-height:1.9}
+  .colophon a{color:var(--faint);text-decoration:none}
+  .colophon a:hover{color:var(--muted)}
+  a:focus-visible{outline:2px solid var(--patina);outline-offset:3px;border-radius:2px}
+  @media (max-width:520px){.frame{padding:48px 18px 40px}.stage{padding:4px 14px 6px}code,.k,.menu{white-space:normal;overflow-wrap:anywhere}}
+
+  /* where this fits */
+  .fitslbl{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:34px auto 8px;max-width:608px;text-align:left}
+  .fitslbl a{color:var(--patina);text-decoration:none;border-bottom:1px solid var(--patina-dim)}
+  .fits{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:0 auto;max-width:38em;text-align:left}
+  .fits > div{background:#121617;border:1px solid var(--seam);border-radius:4px;padding:10px 12px}
+  .fits > .here{border-color:var(--patina)}
+  .fits span{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .fits a,.fits b{font-family:var(--serif);font-size:15px;line-height:1.35;font-weight:400;color:var(--limestone)}
+  .fits a{color:var(--patina);text-decoration:none;border-bottom:1px solid var(--patina-dim)}
+  .fits a:hover{color:#8fd0c0}
+  .next p.link{margin-bottom:10px}
+  @media (max-width:560px){.fits{grid-template-columns:1fr}}
+  .body a.term{color:inherit;text-decoration:underline dotted;text-decoration-color:var(--patina-dim);text-underline-offset:3px}
+  .body a.term:hover{color:var(--patina)}
+</style>
+</head>
+<body>
+<main class="frame">
+  <p class="back"><a href="/learn/">&larr; Library</a> &middot; <a href="/learn/glossary/">Glossary</a></p>
+  <p class="eyebrow">Looking ahead</p>
+  <h1>Quantum computers and your keys: what to do now</h1>
+  <div class="rule" aria-hidden="true"></div>
+  <p class="lede">You will keep hearing that quantum computers will "break Bitcoin". Part of
+  that is true, part is not, and nobody knows when. This guide separates the two, shows where
+  your own keys stand, and lists the few habits that help today. None of them costs anything,
+  and most are good hygiene anyway.</p>
+  <p class="status">All levels &middot; ~10 min read<br>
+  Checked against: BIP-360 and BIP-361 in the BIP repository, published 2026 resource estimates, GnuPG 2.5 release notes &middot; 22 December 2026</p>
+
+  <p class="fitslbl">Where this fits &middot; <a href="/learn/#map">see the map</a></p>
+  <nav class="fits" aria-label="Where this fits"><div><span>Builds on</span><a href="/learn/#start">The one idea</a></div><div class="here"><span>You are here</span><b>Quantum computers and your keys</b></div><div><span>Leads to</span><a href="/learn/proof-of-existence/">Prove a file existed</a></div></nav>
+
+  <div class="body">
+
+    <div class="box">
+      <span class="lbl">The short version</span>
+      <p>No machine that can break today's signatures exists yet, and nobody can say when one
+      will. If it comes, it attacks <strong>public keys</strong>, not <a class="term" href="/learn/glossary/#seed">seed</a> phrases and not hashes.
+      So: keep public keys out of sight, keep your backup provably correct so you can move coins
+      when Bitcoin offers a safer address type, and ignore anyone selling "quantum-safe" anything
+      today.</p>
+    </div>
+
+    <div class="toc">
+      <p class="lbl">Contents</p>
+      <ol>
+        <li><a href="#now">Where things stand</a></li>
+        <li><a href="#breaks">What would break, and what would not</a></li>
+        <li><a href="#exposed">When your Bitcoin key is visible</a></li>
+        <li><a href="#today">What to do today</a></li>
+        <li><a href="#road">Bitcoin's road: the proposals</a></li>
+        <li><a href="#signatures">Signatures and messages</a></li>
+        <li><a href="#hashes">Why hashes and timestamps last</a></li>
+        <li><a href="#scams">"Quantum-safe" offers</a></li>
+        <li><a href="#checklist">Checklist</a></li>
+      </ol>
+    </div>
+
+    <h2 id="now"><span class="n">1</span>Where things stand</h2>
+    <p>Two numbers frame the question. The first is what an attack would need. Estimates have
+    fallen as algorithms improved: a March 2026 paper by researchers at Google Quantum AI, the
+    Ethereum Foundation and Stanford puts the curve Bitcoin uses within reach of about 1,200
+    error-corrected ("logical") qubits, on the order of half a million physical ones, running for
+    minutes. The second is what exists: machines with roughly a thousand physical qubits and at
+    most about a hundred logical ones.</p>
+    <p>The gap is large, and closing it needs hardware that does not exist yet. It is also smaller
+    than it was a few years ago. The honest summary is: not now, not provably never, and no one
+    can give you a date. This library makes no prediction; it helps you be ready whichever way it
+    goes.</p>
+
+    <h2 id="breaks"><span class="n">2</span>What would break, and what would not</h2>
+    <table>
+      <tr><th>Thing</th><th>Against a large quantum computer</th></tr>
+      <tr><td>signatures</td><td><strong>Broken from the public key.</strong> Shor's algorithm
+      would compute a secret key from its public key. This covers Bitcoin signatures (ECDSA and
+      <a class="term" href="/learn/glossary/#schnorr">Schnorr</a>), <a class="term" href="/learn/glossary/#nostr">Nostr</a> keys, and today's <a class="term" href="/learn/glossary/#pgp">PGP</a> and SSH signing keys.</td></tr>
+      <tr><td>key exchange</td><td><strong>Broken, and recordable now.</strong> Encrypted messages
+      captured today could be decrypted later ("harvest now, decrypt later"). This matters for
+      long-lived secrets sent encrypted, not for Bitcoin itself.</td></tr>
+      <tr><td>hashes</td><td><strong>Weakened only slightly.</strong> Grover's algorithm at best
+      halves the effective strength. <a class="term" href="/learn/glossary/#hash">SHA-256</a> stays far out of reach. This covers addresses,
+      mining, the hash checks in this library and timestamps.</td></tr>
+      <tr><td>seed phrase</td><td><strong>Not the target.</strong> It is protected by hash
+      functions. A 24-word phrase keeps a very wide margin; 12 words a smaller one.</td></tr>
+    </table>
+    <p>So the risk is not that someone guesses your words. It is that someone who can see your
+    <em>public key</em> computes the private key behind it.</p>
+
+    <h2 id="exposed"><span class="n">3</span>When your Bitcoin key is visible</h2>
+    <table>
+      <tr><th>Situation</th><th>Public key visible?</th></tr>
+      <tr><td>unused <code>bc1q</code></td><td>No. Only a hash of the key is on the blockchain. The
+      same holds for unused legacy (<code>1…</code>) addresses.</td></tr>
+      <tr><td>after a spend</td><td>Yes. Spending reveals the key; coins left at, or later sent to,
+      that address sit behind a known key.</td></tr>
+      <tr><td>Taproot <code>bc1p</code></td><td>Yes, from the moment it receives coins: the key is
+      part of the address.</td></tr>
+      <tr><td>xpub or zpub</td><td>Yes, for the whole account, every address at once. Another reason
+      to keep it private (<a href="/learn/watch-only/#reveals">A watch-only wallet</a>).</td></tr>
+      <tr><td>in the mempool</td><td>Yes, for the minutes until the spend confirms.</td></tr>
+    </table>
+    <p>The proposals call the first kind of risk a <strong>long-exposure</strong> attack: a key that
+    sits visible for months or years. The last row is a <strong>short-exposure</strong> attack, a
+    race against confirmation, which would need a much faster machine.</p>
+
+    <h2 id="today"><span class="n">4</span>What to do today</h2>
+    <ol>
+      <li><strong>Never reuse an address.</strong> A fresh address per payment, and change to a new
+      address, which Electrum does by default (<a href="/learn/watch-only/#receive">receiving</a>).
+      Your keys then stay hidden until the moment you spend.</li>
+      <li><strong>Keep long-term savings behind hidden keys.</strong> Native SegWit addresses
+      (<code>bc1q</code>) that have never been spent from show only a hash. Taproot addresses show
+      the key from day one.</li>
+      <li><strong>Keep the <a class="term" href="/learn/glossary/#xpub">xpub</a> private.</strong> It is the one thing that exposes all your keys at
+      once.</li>
+      <li><strong>Prefer 24 words</strong> for long-term storage.</li>
+      <li><strong>Keep your backup provably correct.</strong> Moving to a future safer address type
+      means spending your coins with the keys you hold today. A backup you have restored and
+      checked (<a href="/learn/self-custody/#backup">Self-custody, prove the backup</a>) is what
+      makes that move possible. A backup you are not sure of is the real quantum risk for most
+      people.</li>
+      <li><strong>Know how you would move everything.</strong> The same skill as an emergency
+      sweep (<a href="/learn/compromise/#red">If something leaked</a>), practised once on the test
+      network.</li>
+    </ol>
+
+    <h2 id="road"><span class="n">5</span>Bitcoin's road: the proposals</h2>
+    <p>Changes to Bitcoin go through public proposals (BIPs) and, for rules like these, a soft fork
+    that most of the network must adopt. Historically that takes years. As of the check date:</p>
+    <ul>
+      <li><strong>BIP-360, Pay-to-Merkle-Root (P2MR)</strong>, Draft. A new address type that works
+      like Taproot without exposing a key in the address. By its authors' own description it
+      protects against long-exposure attacks only; the <a class="term" href="/learn/glossary/#mempool">mempool</a> race may need post-quantum
+      signatures, which it does not add.</li>
+      <li><strong>BIP-361, Post-Quantum Migration and Legacy Signature Sunset</strong>, Draft. It
+      would, in phases, first stop payments <em>to</em> vulnerable addresses and later restrict
+      spending with today's signatures, pushing everyone to move. It depends on a post-quantum
+      signature proposal that has not been written yet, and it is openly debated.</li>
+      <li><strong>No post-quantum signature scheme</strong> has been proposed as a BIP so far, and
+      nothing above is active. A draft can change, stall or be replaced.</li>
+    </ul>
+    <p>The practical reading: if Bitcoin ever adopts something like BIP-361, coins whose owners
+    cannot move them in time may become hard or impossible to spend. That is one more reason the
+    backup in point 5 above matters more than any guess about dates.</p>
+
+    <h2 id="signatures"><span class="n">6</span>Signatures and messages</h2>
+    <p>The <a href="/learn/signing/">signatures in this library</a>, PGP and Nostr, use the same kind of
+    mathematics. Two consequences:</p>
+    <ul>
+      <li><strong>Future forgery.</strong> Once a public key can be broken, anyone could sign
+      <em>new</em> messages in its name, dated to look old. What keeps a signature made today
+      convincing later is proof that it existed <em>before</em> such machines did:
+      <a href="/learn/proof-of-existence/">timestamp it now</a>. A signed statement with a 2026
+      timestamp remains strong evidence even if its key is broken in 2040.</li>
+      <li><strong>Encryption.</strong> GnuPG 2.5, the current stable series, adds the post-quantum
+      algorithm ML-KEM (Kyber, standardised as FIPS 203) for encryption, combined with a classical
+      algorithm so that both would have to fail. Signing in GnuPG is not post-quantum yet. Nostr
+      has no post-quantum option. If you send secrets that must stay secret for decades, a GnuPG
+      2.5 key with a Kyber encryption subkey is worth setting up.</li>
+    </ul>
+
+    <h2 id="hashes"><span class="n">7</span>Why hashes and timestamps last</h2>
+    <p>A hash proof does not rely on anyone's secret key. Checking that a file matches its
+    SHA-256, that the hash sits in an <a class="term" href="/learn/glossary/#opentimestamps">OpenTimestamps</a> proof, and that the proof reaches a Bitcoin
+    block uses only hash functions and the chain of blocks, which is itself built from hashes.
+    Grover's algorithm does not bring any of that within reach.</p>
+    <p>That makes the <a href="/learn/#documents">Documents and proof</a> shelf the part of this
+    library that ages best. A <a href="/learn/hash-checklist/">hash checklist</a> you keep today
+    still proves what it proves on the day quantum computers arrive.</p>
+
+    <h2 id="scams"><span class="n">8</span>"Quantum-safe" offers</h2>
+    <p>Fear sells. Expect offers of "quantum-proof wallets", "quantum migration services" and
+    tokens with "quantum" in the name. As long as Bitcoin has no post-quantum address type,
+    <strong>no wallet can make your coins quantum-safe</strong>, and no service needs your seed
+    to "upgrade" anything. Anyone asking for your seed, or asking you to move coins to their
+    address "for protection", is stealing. When a real migration exists, it will be a public
+    change in open wallet software, and you will do it yourself, with your own keys.</p>
+
+    <h2 id="checklist"><span class="n">9</span>Checklist</h2>
+    <ul>
+      <li>No address reused; long-term savings on <code>bc1q</code> addresses never spent from.</li>
+      <li>xpub and zpub kept private.</li>
+      <li>24 words for long-term storage; backup restored and checked.</li>
+      <li>A sweep practised once on the test network.</li>
+      <li>Important signed statements timestamped.</li>
+      <li>Long-lived secrets encrypted with a Kyber subkey, if you send any.</li>
+      <li>No "quantum-safe" product bought; seed never handed to anyone.</li>
+      <li>Once a year: check the status of BIP-360 and BIP-361.</li>
+    </ul>
+
+    <div class="next">
+      <p class="link"><strong>Builds on:</strong> <a href="/learn/#start">the one idea</a> of the library: keep the secret half offline and share only the public half. Here the lesson sharpens: share even the public half as little as you can.</p>
+      <p class="link"><strong>Next:</strong> the part that does not age: <a href="/learn/proof-of-existence/">Prove a file existed and was not changed</a>. For Mirlward's own position, see section 8 of its <a href="https://github.com/mirlward/mirlward/blob/main/THREAT_MODEL.md#8-long-horizon-risk-quantum-computers" rel="noopener">threat model</a>.</p>
+      <p>This guide is educational. It makes no prediction about when quantum computers will exist,
+      and it is not financial or investment advice.</p>
+    </div>
+  </div>
+
+  <footer class="colophon">
+    Digital Hygiene Library &middot; mirlith.org<br>
+    <a href="mailto:vladyslav@mirlith.org">vladyslav@mirlith.org</a>
+  </footer>
+</main>
+</body>
+</html>

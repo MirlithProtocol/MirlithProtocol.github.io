@@ -92,6 +92,8 @@
   .fits a:hover{color:#8fd0c0}
   .next p.link{margin-bottom:10px}
   @media (max-width:560px){.fits{grid-template-columns:1fr}}
+  .body a.term{color:inherit;text-decoration:underline dotted;text-decoration-color:var(--patina-dim);text-underline-offset:3px}
+  .body a.term:hover{color:var(--patina)}
 </style>
 <style>
   .glnav{font-family:var(--mono);font-size:12px;letter-spacing:.04em;line-height:2;margin:8px 0 6px}
@@ -111,10 +113,10 @@
   <div class="rule" aria-hidden="true"></div>
   <p class="lede">The words this library uses, in plain language, grouped by topic. Each entry
   links to the guide where the term does its work.</p>
-  <p class="status">All levels &middot; 66 terms &middot; 20 December 2026</p>
+  <p class="status">All levels &middot; 71 terms &middot; 22 December 2026</p>
 
   <div class="body">
-    <nav class="glnav" aria-label="Topics"><a href="#keys">Keys and wallets</a> &middot; <a href="#watching">Watching and receiving</a> &middot; <a href="#spending">Spending</a> &middot; <a href="#arrangements">Arrangements and emergencies</a> &middot; <a href="#software">Hashes and proof</a> &middot; <a href="#identity">Signatures and identity</a></nav>
+    <nav class="glnav" aria-label="Topics"><a href="#keys">Keys and wallets</a> &middot; <a href="#watching">Watching and receiving</a> &middot; <a href="#spending">Spending</a> &middot; <a href="#arrangements">Arrangements and emergencies</a> &middot; <a href="#software">Hashes and proof</a> &middot; <a href="#identity">Signatures and identity</a> &middot; <a href="#ahead">Looking ahead</a></nav>
 
     <h2 id="keys">Keys and wallets</h2>
     <dl class="gl">
@@ -265,6 +267,19 @@
       <dd>Nostr's signature scheme and elliptic curve, the same ones Bitcoin uses. Same mathematics, separate keys: never use a wallet seed for Nostr. <span class="see">&rarr; <a href="/learn/signing/#nostr-what">Signing, what gets signed</a></span></dd>
       <dt id="nak">nak</dt>
       <dd>A command-line tool for Nostr that shows keys and events as they really are. <span class="see">&rarr; <a href="/learn/signing/#nostr-cli">Signing, by hand with nak</a></span></dd>
+    </dl>
+    <h2 id="ahead">Looking ahead</h2>
+    <dl class="gl">
+      <dt id="quantum">Quantum computer (CRQC)</dt>
+      <dd>A machine that computes with quantum effects. A large, error-corrected one, a "cryptographically relevant quantum computer", could break today's signatures. None exists yet, and nobody can say when one will. <span class="see">&rarr; <a href="/learn/quantum/#now">Quantum computers and your keys, where things stand</a></span></dd>
+      <dt id="shor">Shor's algorithm</dt>
+      <dd>The quantum method that would compute a secret key from its public key. It threatens Bitcoin, Nostr, PGP and SSH signatures alike, not hashes. <span class="see">&rarr; <a href="/learn/quantum/#breaks">Quantum computers, what would break</a></span></dd>
+      <dt id="grover">Grover's algorithm</dt>
+      <dd>The quantum speed-up for brute-force search. Against hashes such as SHA-256 it at best halves the effective strength, which leaves them far out of reach. <span class="see">&rarr; <a href="/learn/quantum/#breaks">Quantum computers, what would break</a></span></dd>
+      <dt id="exposure">Long and short exposure</dt>
+      <dd>Two kinds of quantum attack on Bitcoin. Long exposure: a public key visible for months or years, as after address reuse or on Taproot. Short exposure: a key visible only while a spend waits in the mempool. <span class="see">&rarr; <a href="/learn/quantum/#exposed">Quantum computers, when your key is visible</a></span></dd>
+      <dt id="p2mr">P2MR (BIP-360)</dt>
+      <dd>Pay-to-Merkle-Root, a draft proposal for a Bitcoin address type that works like Taproot without exposing a key in the address. A draft, not active. <span class="see">&rarr; <a href="/learn/quantum/#road">Quantum computers, Bitcoin's road</a></span></dd>
     </dl>
 
     <div class="next">
