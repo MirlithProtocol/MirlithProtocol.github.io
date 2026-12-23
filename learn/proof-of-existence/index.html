@@ -107,7 +107,7 @@
   certain day and has not been touched since. A SHA-256 hash and a free timestamp in
   Bitcoin do that, without handing the file to anyone.</p>
   <p class="status">Beginner &middot; ~8 min read &middot; ~10 min to do, then a few hours of waiting<br>
-  Checked against: OpenTimestamps client 0.8.0 (README and source), opentimestamps.org &middot; 19 December 2026</p>
+  Checked against: OpenTimestamps client 0.8.0 (README and source), opentimestamps.org &middot; 22 December 2026</p>
 
   <p class="fitslbl">Where this fits &middot; <a href="/learn/#map">see the map</a></p>
   <nav class="fits" aria-label="Where this fits"><div><span>Builds on</span><a href="/learn/verify-software/">Verify software</a></div><div class="here"><span>You are here</span><b>Prove a file existed</b></div><div><span>Leads to</span><a href="/learn/provenance/">Where your funds came from</a></div></nav>
@@ -208,6 +208,20 @@ ots stamp contract.pdf
     <p>Do this step. An upgraded proof contains the whole path to the Bitcoin block, so it can be
     checked even if every calendar server disappears. A proof that was never upgraded depends on
     those servers still being there.</p>
+    <div class="box" id="cost">
+      <span class="lbl">What does it cost?</span>
+      <p><strong>Nothing, when you use the public calendar servers.</strong> A calendar gathers the
+      hashes of many people into one tree and records only the top of that tree in a single
+      Bitcoin transaction. The operators of the calendars pay that transaction's fee and keep the
+      service free, with no account or key. Your proof is your path through the tree up to that
+      transaction.</p>
+      <p>Until you upgrade, you rely on the calendars to keep their promise. They can fail to
+      include your hash, which is why the client asks several of them at once. They cannot fake a
+      timestamp: a completed proof is checked against Bitcoin itself, not against their word.</p>
+      <p>You can also pay for a transaction of your own. With a local Bitcoin Core wallet,
+      <code>ots stamp -b</code> stamps without any calendar, and you pay the usual network fee.
+      It is never required. It only removes the calendars from the picture.</p>
+    </div>
 
     <h2 id="keep"><span class="n">6</span>Keep the pair together</h2>
     <ul>
