@@ -107,7 +107,7 @@
   certain day and has not been touched since. A SHA-256 hash and a free timestamp in
   Bitcoin do that, without handing the file to anyone.</p>
   <p class="status">Beginner &middot; ~8 min read &middot; ~10 min to do, then a few hours of waiting<br>
-  Checked against: OpenTimestamps client 0.8.0 (README and source), opentimestamps.org &middot; 22 December 2026</p>
+  Checked against: OpenTimestamps client 0.8.0 (README and source), opentimestamps.org &middot; 23 December 2026</p>
 
   <p class="fitslbl">Where this fits &middot; <a href="/learn/#map">see the map</a></p>
   <nav class="fits" aria-label="Where this fits"><div><span>Builds on</span><a href="/learn/verify-software/">Verify software</a></div><div class="here"><span>You are here</span><b>Prove a file existed</b></div><div><span>Leads to</span><a href="/learn/provenance/">Where your funds came from</a></div></nav>
@@ -204,7 +204,7 @@ ots stamp contract.pdf
     is waiting to be included in Bitcoin. That takes a few hours, because many timestamps share
     one transaction.</p>
     <pre>ots upgrade contract.pdf.ots
-# once the block exists: "Success! Timestamp is complete"</pre>
+# once the block exists: "Success! Timestamp complete"</pre>
     <p>Do this step. An upgraded proof contains the whole path to the Bitcoin block, so it can be
     checked even if every calendar server disappears. A proof that was never upgraded depends on
     those servers still being there.</p>
@@ -218,9 +218,11 @@ ots stamp contract.pdf
       <p>Until you upgrade, you rely on the calendars to keep their promise. They can fail to
       include your hash, which is why the client asks several of them at once. They cannot fake a
       timestamp: a completed proof is checked against Bitcoin itself, not against their word.</p>
-      <p>You can also pay for a transaction of your own. With a local Bitcoin Core wallet,
-      <code>ots stamp -b</code> stamps without any calendar, and you pay the usual network fee.
-      It is never required. It only removes the calendars from the picture.</p>
+      <p>You can also record a hash in a transaction of your own, from a Bitcoin Core wallet, and pay
+      the usual network fee. It is never required, and the proof is not stronger; it only removes
+      the calendars from the picture. (The client's own option for this, <code>ots stamp -b</code>,
+      does not work with current Bitcoin Core.) How to do it, and what it costs:
+      <a href="/learn/timestamp-cost/">What a timestamp costs</a>.</p>
     </div>
 
     <h2 id="keep"><span class="n">6</span>Keep the pair together</h2>
@@ -278,14 +280,14 @@ ots stamp contract.pdf
       <li>Final version, in the format you will keep, frozen read-only, with a copy.</li>
       <li>SHA-256 noted separately, with the date.</li>
       <li>Stamped; the <code>.ots</code> saved next to the file.</li>
-      <li>A few hours later: <code>ots upgrade</code>, "Timestamp is complete".</li>
+      <li>A few hours later: <code>ots upgrade</code>, "Timestamp complete".</li>
       <li>File and <code>.ots</code> stored together, in more than one place.</li>
       <li>Checked once yourself, the way someone else would check it.</li>
     </ul>
 
     <div class="next">
       <p class="link"><strong>Builds on:</strong> <a href="/learn/verify-software/">Verify software before you trust it</a>: the same hash, used to check someone else's file instead of proving your own.</p>
-      <p class="link"><strong>Next:</strong> the same method applied to money: <a href="/learn/provenance/">Documenting where your funds came from</a>; and as a routine for all important papers: <a href="/learn/hash-checklist/">A hash checklist</a>. Back to the <a href="/learn/#map">map</a>.</p>
+      <p class="link"><strong>Next:</strong> the same method applied to money: <a href="/learn/provenance/">Documenting where your funds came from</a>; and as a routine for all important papers: <a href="/learn/hash-checklist/">A hash checklist</a>. To see inside a proof and why it is free: <a href="/learn/timestamp-cost/">What a timestamp costs</a>. Back to the <a href="/learn/#map">map</a>.</p>
       <p>This guide is educational. It is not legal, financial or tax advice.</p>
     </div>
   </div>

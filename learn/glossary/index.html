@@ -113,7 +113,7 @@
   <div class="rule" aria-hidden="true"></div>
   <p class="lede">The words this library uses, in plain language, grouped by topic. Each entry
   links to the guide where the term does its work.</p>
-  <p class="status">All levels &middot; 71 terms &middot; 22 December 2026</p>
+  <p class="status">All levels &middot; 73 terms &middot; 23 December 2026</p>
 
   <div class="body">
     <nav class="glnav" aria-label="Topics"><a href="#keys">Keys and wallets</a> &middot; <a href="#watching">Watching and receiving</a> &middot; <a href="#spending">Spending</a> &middot; <a href="#arrangements">Arrangements and emergencies</a> &middot; <a href="#software">Hashes and proof</a> &middot; <a href="#identity">Signatures and identity</a> &middot; <a href="#ahead">Looking ahead</a></nav>
@@ -224,6 +224,10 @@
       <dd>A public OpenTimestamps server that collects hashes and gets them into Bitcoin. It receives only a blinded digest, never the file. Once a proof is upgraded, it is no longer needed. <span class="see">&rarr; <a href="/learn/proof-of-existence/#complete">Prove a file existed, complete the proof</a></span></dd>
       <dt id="ots">Timestamp proof (.ots)</dt>
       <dd>The small file that proves when a hash existed. Useless without the original file; the two are kept together. <span class="see">&rarr; <a href="/learn/proof-of-existence/#keep">Prove a file existed, keep the pair</a></span></dd>
+      <dt id="merkle-tree">Merkle tree</dt>
+      <dd>Many hashes joined pair by pair until one is left at the top. Recording the top records all of them, and each one needs only a short list of neighbours to prove it belongs. Used by OpenTimestamps and by Bitcoin itself. <span class="see">&rarr; <a href="/learn/timestamp-cost/#tree">What a timestamp costs, one transaction, many files</a></span></dd>
+      <dt id="op-return">OP_RETURN</dt>
+      <dd>A transaction output that carries a little data instead of coins. A 32-byte hash placed there is dated by the block and stays public for good. <span class="see">&rarr; <a href="/learn/timestamp-cost/#own">What a timestamp costs, make your own</a></span></dd>
       <dt id="manifest">Manifest</dt>
       <dd>A text file listing the SHA-256 hash of every document in a folder. Timestamping the manifest dates the whole folder at once, and any single document can later be shown against it. <span class="see">&rarr; <a href="/learn/provenance/#provable">Where your funds came from, make it provable</a></span></dd>
       <dt id="source-of-funds">Source of funds</dt>

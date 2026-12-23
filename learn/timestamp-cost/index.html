@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<!--
+  SPDX-FileCopyrightText: 2026 Mirlward contributors
+  SPDX-License-Identifier: Apache-2.0
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What a timestamp costs: shared or your own — Digital Hygiene Library</title>
+<meta name="description" content="Why a Bitcoin timestamp can be free, how to read an OpenTimestamps proof line by line, what a transaction of your own would cost, and how to make one on testnet4."><meta name="robots" content="index, follow">
+<meta name="color-scheme" content="dark">
+<style>
+  :root{
+    --stone:#15191b;--stone-deep:#0f1314;--card:#121617;
+    --limestone:#e9e6df;--muted:#97a09d;--faint:#5b6562;
+    --patina:#6fb5a4;--patina-dim:#4a8678;--seam:#232a2c;
+    --alert:#d08a6e;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:radial-gradient(120% 90% at 50% -10%,#1b2123 0%,var(--stone) 46%,var(--stone-deep) 100%);background-attachment:fixed;color:var(--limestone);font-family:var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;display:flex;min-height:100%}
+  .frame{margin:auto;width:100%;max-width:760px;padding:72px 32px 56px;text-align:center}
+  .back{font-family:var(--mono);font-size:11px;letter-spacing:.12em;margin:0 0 40px}
+  .back a{color:var(--muted);text-decoration:none}
+  .back a:hover{color:var(--patina)}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:var(--patina);margin:0 0 26px;padding-left:.42em}
+  h1{font-family:var(--serif);font-weight:400;font-size:clamp(36px,8vw,58px);line-height:1.04;letter-spacing:.005em;margin:0;text-shadow:0 1px 0 #000}
+  .rule{width:54px;height:2px;margin:28px auto;background:var(--patina);box-shadow:0 0 18px -2px var(--patina-dim)}
+  .lede{font-family:var(--serif);font-size:clamp(18px,3.4vw,20px);line-height:1.6;max-width:31em;margin:0 auto}
+  .status{font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;color:var(--muted);margin:28px auto 0;max-width:40em;line-height:1.8}
+
+  .body{text-align:left;margin:46px auto 0;max-width:38em}
+  .body h2{font-family:var(--serif);font-weight:400;font-size:26px;line-height:1.25;margin:56px 0 14px;padding-bottom:10px;border-bottom:1px solid var(--seam)}
+  .body h2 .n{font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--patina);display:block;margin-bottom:6px}
+  .body h3{font-family:var(--serif);font-weight:600;font-size:19px;margin:30px 0 8px}
+  .body p,.body li{font-family:var(--serif);font-size:17px;line-height:1.62}
+  .body p{margin:0 0 14px}
+  .body ul,.body ol{margin:0 0 14px;padding-left:1.3em}
+  .body li{margin:0 0 8px}
+  .body a{color:var(--patina);text-decoration:none;border-bottom:1px solid var(--patina-dim)}
+  .body a:hover{color:#8fd0c0;border-color:#8fd0c0}
+  .body strong{font-weight:600}
+  code,.k{font-family:var(--mono);font-size:.82em;background:var(--stone-deep);border:1px solid var(--seam);border-radius:3px;padding:1px 5px;color:var(--limestone);white-space:nowrap}
+  .menu{font-family:var(--mono);font-size:.82em;color:#cfe5df;white-space:nowrap}
+  pre{font-family:var(--mono);font-size:12.5px;line-height:1.6;background:var(--stone-deep);border:1px solid var(--seam);border-radius:4px;padding:14px 16px;overflow-x:auto;margin:0 0 14px;color:var(--limestone)}
+
+  .box{margin:20px 0;padding:14px 18px;background:var(--card);border:1px solid var(--seam);border-left:2px solid var(--patina);border-radius:4px}
+  .box.warn{border-left-color:var(--alert)}
+  .box .lbl{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--patina);margin-bottom:6px}
+  .box.warn .lbl{color:var(--alert)}
+  .box p:last-child,.box ul:last-child,.box ol:last-child{margin-bottom:0}
+
+  .stage{margin:20px 0;padding:6px 20px 8px;background:var(--card);border:1px solid var(--seam);border-radius:4px}
+  .stage .tag{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;padding:3px 8px;border-radius:2px;margin:14px 0 4px;border:1px solid var(--seam);color:var(--muted)}
+  .stage .tag.on{color:var(--stone-deep);background:var(--patina);border-color:var(--patina)}
+  .stage h3{margin-top:8px}
+
+  .diagram pre{font-size:11.5px;color:var(--muted)}
+
+  .toc{margin:8px 0 0;padding:14px 18px;background:var(--card);border:1px solid var(--seam);border-radius:4px}
+  .toc .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .body .toc ol{margin:0;columns:2;column-gap:28px}
+  .body .toc li{font-size:15.5px;margin:0 0 4px}
+  .body .toc a{border-bottom:none}
+  @media (max-width:560px){.body .toc ol{columns:1}}
+
+  table{width:100%;border-collapse:collapse;margin:0 0 14px;font-size:15px}
+  th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--seam);font-family:var(--serif);line-height:1.5}
+  th{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:400}
+  td:first-child{font-family:var(--mono);font-size:13px;white-space:nowrap;color:#cfe5df}
+
+  .next{margin:56px 0 0;padding-top:20px;border-top:1px solid var(--seam)}
+  .colophon{margin-top:56px;padding-top:22px;border-top:1px solid var(--seam);font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--faint);line-height:1.9}
+  .colophon a{color:var(--faint);text-decoration:none}
+  .colophon a:hover{color:var(--muted)}
+  a:focus-visible{outline:2px solid var(--patina);outline-offset:3px;border-radius:2px}
+  @media (max-width:520px){.frame{padding:48px 18px 40px}.stage{padding:4px 14px 6px}code,.k,.menu{white-space:normal;overflow-wrap:anywhere}}
+
+  /* where this fits */
+  .fitslbl{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:34px auto 8px;max-width:608px;text-align:left}
+  .fitslbl a{color:var(--patina);text-decoration:none;border-bottom:1px solid var(--patina-dim)}
+  .fits{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:0 auto;max-width:38em;text-align:left}
+  .fits > div{background:#121617;border:1px solid var(--seam);border-radius:4px;padding:10px 12px}
+  .fits > .here{border-color:var(--patina)}
+  .fits span{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .fits a,.fits b{font-family:var(--serif);font-size:15px;line-height:1.35;font-weight:400;color:var(--limestone)}
+  .fits a{color:var(--patina);text-decoration:none;border-bottom:1px solid var(--patina-dim)}
+  .fits a:hover{color:#8fd0c0}
+  .next p.link{margin-bottom:10px}
+  @media (max-width:560px){.fits{grid-template-columns:1fr}}
+  .body a.term{color:inherit;text-decoration:underline dotted;text-decoration-color:var(--patina-dim);text-underline-offset:3px}
+  .body a.term:hover{color:var(--patina)}
+  .tree{display:block;width:100%;height:auto;margin:14px 0 18px}
+  .tree .tt{fill:var(--limestone);font-family:var(--serif);font-size:16px}
+  .tree .st{fill:var(--muted);font-family:var(--mono);font-size:12px}
+  .cm{color:var(--muted)}
+  table.wide td:first-child{white-space:normal;width:32%}
+  @media (max-width:520px){td:first-child{white-space:normal}.tree .st{font-size:15px}.tree .tt{font-size:19px}}
+</style>
+</head>
+<body>
+<main class="frame">
+  <p class="back"><a href="/learn/">&larr; Library</a> &middot; <a href="/learn/glossary/">Glossary</a></p>
+  <p class="eyebrow">Documents and proof &middot; practice</p>
+  <h1>What a timestamp costs: shared or your own</h1>
+  <div class="rule" aria-hidden="true"></div>
+  <p class="lede">A timestamp in Bitcoin can be free, although every Bitcoin transaction costs a
+  fee. This practice shows how: you read a real proof line by line, work out what a transaction
+  of your own would cost, and make one on a test network, where the coins are worth nothing.</p>
+  <p class="status">Intermediate &middot; ~10 min read &middot; ~20 min practice, plus a long download for the test network<br>
+  Checked against: OpenTimestamps client 0.8.0 (source), Bitcoin Core 32.1 (source; every wallet command run on a private test chain) &middot; 23 December 2026</p>
+
+  <p class="fitslbl">Where this fits &middot; <a href="/learn/#map">see the map</a></p>
+  <nav class="fits" aria-label="Where this fits"><div><span>Builds on</span><a href="/learn/proof-of-existence/">Prove a file existed</a></div><div class="here"><span>You are here</span><b>What a timestamp costs</b></div><div><span>Leads to</span><a href="/learn/hash-checklist/">Hash checklist</a></div></nav>
+
+  <div class="body">
+
+    <div class="toc">
+      <p class="lbl">Contents</p>
+      <ol>
+        <li><a href="#short">The short answer</a></li>
+        <li><a href="#tree">One transaction, many files</a></li>
+        <li><a href="#info">Read a proof: <span class="menu">ots info</span></a></li>
+        <li><a href="#who">Who pays</a></li>
+        <li><a href="#formula">What your own would cost</a></li>
+        <li><a href="#own">Make your own on testnet4</a></li>
+        <li><a href="#check">How others check it</a></li>
+        <li><a href="#worth">When it is worth it</a></li>
+        <li><a href="#checklist">Checklist</a></li>
+      </ol>
+    </div>
+
+    <h2 id="short"><span class="n">1</span>The short answer</h2>
+    <table>
+      <tr><th></th><th>Shared (calendars)</th><th>Your own transaction</th></tr>
+      <tr><td>you pay</td><td>Nothing</td><td>A network fee, about 153 &times; the fee rate, in satoshis</td></tr>
+      <tr><td>you need</td><td>The free client or a browser</td><td>A Bitcoin Core wallet with some coins</td></tr>
+      <tr><td>you wait</td><td>Usually a few hours</td><td>One block, if you pay enough</td></tr>
+      <tr><td>you reveal</td><td>A blinded digest</td><td>The hash itself, tied to your coins</td></tr>
+      <tr><td>it proves</td><td colspan="2">The same thing: the file existed no later than that block</td></tr>
+    </table>
+    <p>For almost everyone the shared, free way is the right one. The rest of this page is for
+    understanding why it can be free, and for the rare case where your own is justified.</p>
+
+    <h2 id="tree"><span class="n">2</span>One transaction, many files</h2>
+    <p>Two hashes can be joined into one: put them side by side and hash the result. Join the
+    results again, and any number of files ends in a single hash at the top. This is a
+    <a class="term" href="/learn/glossary/#merkle-tree">Merkle tree</a>. Change any file and the top changes, so whoever records the top has
+    recorded every file below it.</p>
+    <p>Here is a real one. The OpenTimestamps project publishes three example files that were
+    stamped together in 2016:</p>
+    <svg class="tree" viewBox="0 0 600 330" role="img" aria-labelledby="tree-t"><title id="tree-t">Merkle tree of three files: files 1 and 2 are joined into 0bca1ed1, which is joined with file 3 into the top, c8f78972; the top goes to the calendars</title>
+      <g fill="none" stroke="#5b6562"><path d="M105 246V222H195V196M285 246V222H195V196"/><path d="M195 146V122H330V96M465 246V122H330V96"/><path d="M330 46V26"/></g>
+      <g fill="#121617"><rect x="20" y="246" width="170" height="50" rx="5" stroke="#8a9592"/><rect x="200" y="246" width="170" height="50" rx="5" stroke="#c9b26e"/><rect x="380" y="246" width="170" height="50" rx="5" stroke="#c9b26e"/><rect x="110" y="146" width="170" height="50" rx="5" stroke="#8a9592"/><rect x="245" y="46" width="170" height="50" rx="5" stroke="#6fb5a4"/></g>
+      <g text-anchor="middle"><text class="tt" x="105" y="268">file 1</text><text class="st" x="105" y="286">ae59d2c0&hellip;</text><text class="tt" x="285" y="268">file 2</text><text class="st" x="285" y="286">9f42984c&hellip;</text><text class="tt" x="465" y="268">file 3</text><text class="st" x="465" y="286">026356e7&hellip;</text><text class="tt" x="195" y="168">1 and 2</text><text class="st" x="195" y="186">0bca1ed1&hellip;</text><text class="tt" x="330" y="68">the top</text><text class="st" x="330" y="86">c8f78972&hellip;</text><text class="st" x="330" y="18">to the calendars, then to Bitcoin</text></g>
+      <text class="st" x="20" y="322">gold: all that the owner of file 1 needs to climb to the top</text>
+    </svg>
+    <p>The owner of file 1 does not need files 2 and 3, only the two gold hashes. That is the whole
+    proof: a short list of neighbours on the way up. It stays short, because each doubling of
+    the number of files adds one line: a thousand files need about 10, a million about 20.</p>
+    <p>And the transaction does not grow at all. It carries one 32-byte hash, whether three files
+    or a million stand below it. <strong>That is why sharing makes it practically
+    free.</strong></p>
+
+    <h2 id="info"><span class="n">3</span>Read a proof: <code>ots info</code></h2>
+    <p>With the client installed (<a href="/learn/proof-of-existence/#stamp">how</a>), fetch the
+    proof of file 1 and open it. Nothing is sent anywhere by <code>ots info</code>; it only reads
+    the file.</p>
+    <pre>curl -LO https://raw.githubusercontent.com/opentimestamps/opentimestamps-client/opentimestamps-client-v0.8.0/examples/merkle1.txt.ots
+ots info merkle1.txt.ots</pre>
+    <pre>File sha256 hash: d32fee9a827f5a0d580f80beb7edce662dd99fcd6591e4ef8a6244403df0b7c9
+Timestamp:
+append 0201a36ac0c73692d1cedcabff0609eb
+sha256
+append 9f42984ccdb96addb79884e714cc6b6b059c68f2ac3a2e07c5198c22d904de14
+sha256
+append 026356e7972f023930ec84c213adedc4050460973935bbd2f4df3d7bd5dec55f
+sha256
+ -&gt; append 2e12050afd7a10ea4f591ed717d35de6
+    sha256
+    prepend 57d982df
+    append b1f26e2e55590477
+    verify PendingAttestation('https://alice.btc.calendar.opentimestamps.org')
+ -&gt; append 4aaade9c2ffb853ccff9c07681d019fd
+    <span class="cm">… the same steps for a second calendar, bob</span></pre>
+    <p>It is a recipe. Start with the hash of the file and do what each line says:</p>
+    <table class="wide">
+      <tr><th>Line</th><th>What it is</th></tr>
+      <tr><td>append (short)</td><td>Random data added by your client. It blinds the hash, so
+      neighbours and calendars cannot recognise your file.</td></tr>
+      <tr><td>append, prepend (long)</td><td>A neighbour in the tree, placed on the right or on the
+      left. Here: file 2, then file 3, the gold boxes above.</td></tr>
+      <tr><td>sha256</td><td>Hash what you have so far.</td></tr>
+      <tr><td>-&gt;</td><td>A fork: the same top went to several calendars. Any one branch is
+      enough.</td></tr>
+      <tr><td>prepend 57d982df</td><td>The moment the calendar received it, as a computer clock
+      value: 14 September 2016. The short line after it is the calendar's own check code.</td></tr>
+      <tr><td>Pending&shy;Attestation</td><td>A promise by that calendar. Not yet a proof:
+      <a href="/learn/proof-of-existence/#complete">run <code>ots upgrade</code></a>.</td></tr>
+    </table>
+    <div class="box">
+      <span class="lbl">Do one step by hand</span>
+      <p>Join file 1 and file 2 yourself. The result must be the box above them,
+      <code>0bca1ed1…</code>:</p>
+      <pre>L=ae59d2c0d2f5efa97df8f3cca7e85845880c102237f1a6a1b0b4c6a5ab77f494
+R=9f42984ccdb96addb79884e714cc6b6b059c68f2ac3a2e07c5198c22d904de14
+echo $L$R | xxd -r -p | shasum -a 256     # Linux: sha256sum</pre>
+      <p>To see every intermediate result, use <code>ots -v info merkle1.txt.ots</code>. No trust in
+      the tool is needed: the whole proof is steps like this one.</p>
+    </div>
+    <p>A <strong>completed</strong> proof goes on, through a second tree. Bitcoin joins all
+    transactions of a block in the same way, and the top of that tree is in the block's header.
+    The end of such a proof looks like this:</p>
+    <pre>prepend 0200000002…6a20          <span class="cm"># the transaction, up to the recorded hash</span>
+append d25a00000000…             <span class="cm"># the rest of the transaction</span>
+# Transaction id fcf172401ca9d89013f13f5bbf0fc7577cb8a3588bf5cbc3b458ff36635fec00
+sha256
+sha256
+append cf3c3c38…                 <span class="cm"># neighbours in the block, 12 in all</span>
+…
+verify BitcoinBlockHeaderAttestation(912095)
+# Bitcoin block merkle root 93613199…e1250039ae</pre>
+    <p>The last two lines are what anyone can look up: block 912095 must have that root. Remember
+    the transaction in this example; it comes back in section 8.</p>
+
+    <h2 id="who"><span class="n">4</span>Who pays</h2>
+    <p>The operators of the <a class="term" href="/learn/glossary/#calendar">calendar servers</a>. They send an ordinary Bitcoin transaction with
+    the top hash in it and pay the ordinary fee. A few people and companies run these servers and accept
+    donations; you need no account.</p>
+    <p>The sums are public. On 23 December 2026 the calendar <em>Alice</em> reported 1,416 entries
+    waiting for its next transaction, one transaction every 1.28 hours on average, and 11,831
+    satoshis in fees for the whole last week. That is roughly 90 satoshis per transaction, for
+    everyone in it together.</p>
+    <div class="box warn">
+      <span class="lbl">So if someone charges for it</span>
+      <p>The stamp itself costs its maker next to nothing. A paid offer can only be charging for
+      convenience, and its result must still be a proof that you can check for free, without
+      them.</p>
+    </div>
+
+    <h2 id="formula"><span class="n">5</span>What your own would cost</h2>
+    <p>Bitcoin charges for size, not for value: <strong>fee = size (vB) &times;
+    <a class="term" href="/learn/glossary/#fee-rate">fee rate (sat/vB)</a></strong>. The size of a stamp is always about the same:</p>
+    <table>
+      <tr><th>Part</th><th>vB</th></tr>
+      <tr><td>frame</td><td>10.5</td></tr>
+      <tr><td>each coin spent</td><td>68 (a coin on a <code>bc1q</code> address)</td></tr>
+      <tr><td>the hash</td><td>43 (an <a class="term" href="/learn/glossary/#op-return">OP_RETURN</a> output with 32 bytes)</td></tr>
+      <tr><td>your change</td><td>31 (back to <code>bc1q</code>; 43 to <code>bc1p</code>)</td></tr>
+      <tr><td>together</td><td><strong>153</strong> with one coin, 220 with two</td></tr>
+    </table>
+    <p>The rate changes by the hour, so take it on the day, from your own node
+    (<code>bitcoin-cli estimatesmartfee 6</code> answers in BTC per 1,000 vB; multiply by 100,000)
+    or from a <a class="term" href="/learn/glossary/#block-explorer">block explorer</a>. Then:</p>
+    <table>
+      <tr><th>Rate, sat/vB</th><th>Fee, 153 vB</th></tr>
+      <tr><td>1</td><td>153 sats</td></tr>
+      <tr><td>10</td><td>1,530 sats</td></tr>
+      <tr><td>50</td><td>7,650 sats</td></tr>
+      <tr><td>200</td><td>30,600 sats</td></tr>
+    </table>
+    <!-- FEE RATE OF THE DAY: re-check on the day of publication (mempool.space, own node) and update the date -->
+    <p id="rate-today"><strong>On 23 December 2026</strong> the network was quiet: mempool.space suggested
+    1 sat/vB for the next block and 0.2 within the hour. Bitcoin Core's wallet does not go below
+    1 sat/vB unless you change its <code>-mintxfee</code> setting, so the answer that day was
+    <strong>153 satoshis, or 0.00000153 BTC</strong>. For your currency, multiply by the price of
+    one bitcoin. On crowded days in recent years the same stamp would have cost a hundred times
+    more.</p>
+    <p>The fee is the small part. The real price is the rest: a synchronised node (about 600&nbsp;GB
+    to download once, about 10&nbsp;GB to keep with pruning), and a coin to spend.</p>
+
+    <h2 id="own"><span class="n">6</span>Make your own on testnet4</h2>
+    <div class="box warn">
+      <span class="lbl">Not with <span style="text-transform:none">ots stamp -b</span></span>
+      <p>The OpenTimestamps client has an option <code>-b</code> for stamping from a local wallet.
+      In version 0.8.0 it does not work with current Bitcoin Core: it stops with an error, because
+      it relies on commands that Bitcoin Core has changed or removed. Nothing is spent. Even
+      where it runs, it still contacts the calendars afterwards. The way below uses Bitcoin Core
+      alone.</p>
+    </div>
+    <p>You need <code>bitcoind</code> and <code>bitcoin-cli</code> from
+    <code>bitcoincore.org</code> (on a Mac, the <code>.tar.gz</code> download), checked first as in
+    <a href="/learn/verify-software/">Verify software</a>. The commands are for a Mac or Linux
+    terminal.</p>
+    <div class="box">
+      <span class="lbl">Rehearse first, in five minutes</span>
+      <p><a class="term" href="/learn/glossary/#testnet4">testnet4</a> is a public test network, and joining it means downloading its history, about
+      31&nbsp;GB. To try the same steps at once, use <code>-regtest</code> instead of
+      <code>-testnet4</code> everywhere: a private chain on your own computer, with no download and
+      no faucet. There you make the coins, and each block, yourself:</p>
+      <pre>bitcoin-cli -regtest generatetoaddress 101 ADDRESS   <span class="cm"># coins to spend</span>
+bitcoin-cli -regtest generatetoaddress 1 ADDRESS     <span class="cm"># "wait for a block"</span></pre>
+    </div>
+
+    <div class="stage">
+      <span class="tag on">Prepare</span>
+      <h3>A node, a wallet, a test coin</h3>
+      <pre>bitcoind -testnet4 -prune=2000 -daemon
+<span class="cm"># repeat until it says "initialblockdownload": false</span>
+bitcoin-cli -testnet4 getblockchaininfo
+bitcoin-cli -testnet4 createwallet stamp
+bitcoin-cli -testnet4 getnewaddress      <span class="cm"># tb1q…</span></pre>
+      <p>Ask a testnet4 faucet for coins to that address. The one at
+      <code>mempool.space/testnet4/faucet</code> asks you to sign in with GitHub; its smallest
+      amount, 5,000 satoshis, is plenty. Faucets come and go. Never pay for test coins.</p>
+    </div>
+    <div class="stage">
+      <span class="tag on">Build</span>
+      <h3>Put the hash in, look, do not send yet</h3>
+      <pre>shasum -a 256 MANIFEST.txt                  <span class="cm"># Linux: sha256sum</span>
+
+bitcoin-cli -testnet4 -named send \
+  outputs='{"data":"HASH"}' \
+  fee_rate=1 change_type=bech32 add_to_wallet=false</pre>
+      <p>Replace <code>HASH</code> with the 64 characters. <code>add_to_wallet=false</code> means the
+      transaction is signed and shown, but not sent. Copy the long value of <code>"hex"</code> and
+      read it:</p>
+      <pre>bitcoin-cli -testnet4 decoderawtransaction HEX</pre>
+      <ul>
+        <li><code>"vsize": 153</code> with one coin. That times the rate is your fee.</li>
+        <li>One output reads <code>OP_RETURN</code> and then <strong>your hash, character for
+        character</strong>. Its value is 0.</li>
+        <li>The other output is your change, back to your own wallet.</li>
+      </ul>
+    </div>
+    <div class="stage">
+      <span class="tag on">Send</span>
+      <h3>Broadcast, wait, note the block</h3>
+      <pre><span class="cm"># prints the transaction id:</span>
+bitcoin-cli -testnet4 sendrawtransaction HEX
+<span class="cm"># later, shows "blockhash" and "blockheight":</span>
+bitcoin-cli -testnet4 gettransaction TXID</pre>
+      <p>Once it has a block, save the path from the transaction to that block, the second tree
+      of section 3:</p>
+      <pre>bitcoin-cli -testnet4 gettxoutproof '["TXID"]' BLOCKHASH \
+  &gt; MANIFEST.txoutproof</pre>
+      <p>Keep it with the file, and write down the transaction id and the block number. When you
+      are done: <code>bitcoin-cli -testnet4 stop</code>.</p>
+    </div>
+    <p><strong>A test stamp proves nothing.</strong> Test networks are cheap to rewrite and are
+    replaced from time to time. On the real network the commands are the same without
+    <code>-testnet4</code>, with the fee rate of the day, and what is recorded stays there for
+    good.</p>
+    <h3>How much data fits</h3>
+    <p>Since version 30, Bitcoin Core passes on OP_RETURN data up to the size limit of the
+    transaction itself (<code>-datacarriersize</code>, 100,000 bytes by default). Before that the
+    limit was 83 bytes, and node operators can still set it lower. A SHA-256 hash is 32 bytes and
+    fits either way. Record only the hash: more data costs more, stays public for ever, and
+    proves nothing extra.</p>
+
+    <h2 id="check"><span class="n">7</span>How others check it</h2>
+    <p>Give them the file, the transaction id and the block number. They:</p>
+    <ol>
+      <li>compute the file's SHA-256 themselves;</li>
+      <li>open the transaction on two independent block explorers, or on their own node, and find
+      the same 64 characters after <code>OP_RETURN</code>;</li>
+      <li>read the time of the block. The file existed by then.</li>
+    </ol>
+    <p>With their own node, <code>bitcoin-cli verifytxoutproof "$(cat MANIFEST.txoutproof)"</code>
+    prints the transaction id if the saved path leads to a block their node knows. That confirms
+    the transaction; the hash inside it still has to be compared, as in step 2.</p>
+    <p>This is less convenient than an <code>.ots</code> file, which holds everything in one place
+    and is checked with one command.</p>
+
+    <h2 id="worth"><span class="n">8</span>When it is worth it</h2>
+    <p><strong>Not to get a stronger proof.</strong> A completed shared proof rests on the same
+    block and the same mathematics, and no longer needs the calendars. Your own transaction is
+    justified when:</p>
+    <ul>
+      <li><strong>The hour matters.</strong> You need the stamp in the next block, not some hours
+      later.</li>
+      <li><strong>You must not depend on anyone</strong> between stamping and confirmation, not even
+      on several calendars at once.</li>
+      <li><strong>The stamp is a public act.</strong> You want people to see one particular
+      transaction, announced by you. The transaction in section 3 is such a case: according to
+      the OpenTimestamps project, the US Department of Commerce made it by hand in August 2025
+      for its GDP report. It spent two coins, 220 vB, and paid 1,105 satoshis. A contributor later
+      turned it into an ordinary <code>.ots</code> proof.</li>
+    </ul>
+    <p>And it has two costs of its own:</p>
+    <ul>
+      <li><strong>Privacy.</strong> The transaction links the stamp to the coins that paid for it,
+      and to their history. Use a separate small coin.</li>
+      <li><strong>No blinding.</strong> The hash is published as it is. Anyone who already has the file, or
+      can guess its content, can recognise it. Stamp a <a class="term" href="/learn/glossary/#manifest">manifest</a> of several files, not one short
+      document.</li>
+    </ul>
+    <div class="box">
+      <span class="lbl">Many files, one fee</span>
+      <p>If you do pay, pay once. The hash of one <code>MANIFEST.txt</code> covers a whole folder
+      (<a href="/learn/hash-checklist/#routine">the routine</a>): your own small version of what the
+      calendars do for everybody.</p>
+    </div>
+
+    <h2 id="checklist"><span class="n">9</span>Checklist</h2>
+    <ul>
+      <li>Read one proof with <code>ots info</code> and did one step by hand.</li>
+      <li>Default choice: shared and free, then <code>ots upgrade</code>.</li>
+      <li>Your own only for a reason from section 8, and rehearsed on a test network first.</li>
+      <li>Fee rate taken today; size read from <code>decoderawtransaction</code> before sending.</li>
+      <li>Hash in the output compared with the file, character for character.</li>
+      <li>File, transaction id, block number and saved path kept together.</li>
+    </ul>
+
+    <div class="next">
+      <p class="link"><strong>Builds on:</strong> <a href="/learn/proof-of-existence/">Prove a file existed and was not changed</a>: the free method itself, step by step.</p>
+      <p class="link"><strong>Next:</strong> make it a habit: <a href="/learn/hash-checklist/">A hash checklist for important documents</a>, one manifest and one stamp per folder. Back to the <a href="/learn/#map">map</a>.</p>
+      <p>This guide is educational. It is not legal, financial or tax advice.</p>
+    </div>
+  </div>
+
+  <footer class="colophon">
+    Digital Hygiene Library &middot; mirlith.org<br>
+    <a href="mailto:vladyslav@mirlith.org">vladyslav@mirlith.org</a>
+  </footer>
+</main>
+</body>
+</html>
